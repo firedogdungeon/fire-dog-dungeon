@@ -1,0 +1,1071 @@
+// ============================================================
+//  ENDING.JS - THE CRACK IN THE SKY
+//    'crack'     : a floating island in the burning sky. THE LIVING FIRE.
+//    'timecrack' : inside the crack, every moment at once. THE DICE OF ALL TIME.
+//    'past'      : thousands of years ago. Cold. Dark. THE LAST GLOOM (+ MINICOP!)
+//    'corewalk'  : YOU are Sparky. The walk down to the empty core.
+//    'home'      : up in the sunshine. Granny. Your street. Your porch.
+// ============================================================
+
+// ---------- little helpers for drawing the cast in picture scenes ----------
+function cutPerson(ctx, who, x, y, s, facing = Math.PI / 2, o = {}) {
+    const look = who === 'hero' ? game.progress.look : (SPEAKERS[who] && SPEAKERS[who].look) || DEFAULT_LOOK;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawPerson(ctx, 0, 0, look, { facing, noShadow: true, glowEyes: o.glowEyes, moving: o.moving, walkT: o.walkT }); ctx.restore();
+}
+const CUT_DOGS = {};
+function cutDog(ctx, x, y, s, time, o = {}) {
+    const key = (o.old ? 'old' : 'young') + (o.id || '');
+    const D = CUT_DOGS[key] || (CUT_DOGS[key] = new Dog(0, 0));
+    D.old = !!o.old; D.x = 0; D.y = 0; D.facing = o.facing === undefined ? 0 : o.facing; D.moving = !!o.moving; D.walkT = time; D.breathTime = o.breath ? 1 : 0; D.breathAngle = D.facing; D.big = !!o.breath;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); D.drawBody(ctx, time); ctx.restore();
+}
+function cutLizard(ctx, x, y, s, time, facing = Math.PI / 2) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawLizard(ctx, 0, 0, { facing }, time); ctx.restore(); }
+function drawMiniCop(ctx, x, y, s, time, siren = false) {
+    // a tiny MEGA-COP, on one wheel, with MEGA-COP's old badge on his chest
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ellipse(ctx, 0, 4, 16, 5, 'rgba(0,0,0,0.35)');
+    circle(ctx, 0, -2, 7, '#2b2b33'); circle(ctx, 0, -2, 3, '#8a8a94');                     // the wheel
+    rrect(ctx, -12, -30, 24, 24, 6, '#2f4f8a'); rrect(ctx, -8, -26, 16, 10, 3, '#e8edf2');   // body
+    circle(ctx, 0, -14, 4, '#ffd23f');                                                       // the badge
+    rrect(ctx, -10, -46, 20, 16, 5, '#e8edf2'); ellipse(ctx, -4, -38, 3, 3, '#7fd3ff'); ellipse(ctx, 4, -38, 3, 3, '#7fd3ff');
+    const on = Math.floor(time * 8) % 2;
+    circle(ctx, -5, -49, 3.5, siren ? (on ? '#ff4d6d' : '#7a1f2a') : '#7a1f2a'); circle(ctx, 5, -49, 3.5, siren ? (on ? '#2f80ed' : '#1b2f5a') : '#1b2f5a');
+    ctx.restore();
+}
+// THE LIVING FIRE (used in the fight AND the picture scenes). mood: 'angry' | 'calm'
+function drawLivingFire(ctx, x, y, s, time, mood = 'angry', hurt = 0) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.globalCompositeOperation = 'lighter';
+    const calm = mood === 'calm';
+    const gl = ctx.createRadialGradient(0, -90, 10, 0, -90, 190); gl.addColorStop(0, calm ? 'rgba(255,200,90,0.35)' : 'rgba(255,90,20,0.35)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -90, 190, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // the body: lots of flickering tongues of flame
+    for (let layer = 0; layer < 3; layer++) {
+        const col = calm ? ['#ff9f1c', '#ffc857', '#fff1b8'][layer] : ['#e8401a', '#ff8a1c', '#ffd23f'][layer];
+        const w = 110 - layer * 30, h = 210 - layer * 50;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-w, 0);
+        for (let i = 0; i <= 10; i++) {
+            const k = i / 10, xx = -w + k * w * 2;
+            const peak = -h * (0.08 + 0.92 * Math.pow(Math.sin(k * Math.PI), 0.7)) - Math.sin(time * (calm ? 3 : 7) + i * 1.7 + layer) * (calm ? 10 : 22) * Math.sin(k * Math.PI);
+            ctx.lineTo(xx, peak);
+        }
+        ctx.lineTo(w, 0); ctx.closePath(); ctx.fill();
+    }
+    // arms
+    if (!calm) for (const sd of [-1, 1]) { ctx.strokeStyle = '#ff8a1c'; ctx.lineWidth = 22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sd * 80, -80); ctx.quadraticCurveTo(sd * 150, -110 + Math.sin(time * 4 + sd) * 20, sd * 140, -30); ctx.stroke(); }
+    // the face
+    const ey = -120;
+    if (calm) { ctx.strokeStyle = '#7a2a0a'; ctx.lineWidth = 5; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 28, ey, 12, 0.2, Math.PI - 0.2); ctx.stroke(); } ctx.beginPath(); ctx.arc(0, ey + 34, 16, 0.3, Math.PI - 0.3); ctx.stroke(); }
+    else {
+        for (const sd of [-1, 1]) { ellipse(ctx, sd * 30, ey, 16, 11, '#fff6d0'); ellipse(ctx, sd * 30, ey + 2, 6, 7, '#7a2a0a'); ctx.strokeStyle = '#7a2a0a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(sd * 48, ey - 22); ctx.lineTo(sd * 14, ey - 14); ctx.stroke(); }
+        ellipse(ctx, 0, ey + 40, 30, 14 + Math.sin(time * 6) * 4, '#7a2a0a');
+    }
+    if (hurt > 0) { ctx.globalAlpha = Math.min(0.6, hurt * 4); ellipse(ctx, 0, -100, 110, 110, '#ffffff'); ctx.globalAlpha = 1; }
+    ctx.restore();
+}
+
+// a camera that keeps BOTH you and the boss on screen
+function frameBoss(game, B, lift = 0) {
+    const L = game.level, p = game.player;
+    let cx = p.x, cy = p.y;
+    if (B && !B.dead) { cx = (p.x * 0.6 + B.x * 0.4); cy = (p.y + B.y - lift) / 2; }
+    return { x: clamp(cx - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(cy - VIEW_H / 2, -80, L.h * TILE - VIEW_H) };
+}
+// ============================================================
+// THE LIVING FIRE
+class EmberSprite extends Monster {
+    constructor(x, y) { super(x, y); this.r = 12; this.hp = this.maxHp = 2; this.countsForGate = false; this.fireImmune = true; this.coinDrop = [0, 1]; }
+    update(dt, game) { const a = angleTo(this, game.player); this.vx = Math.cos(a) * 130; this.vy = Math.sin(a) * 130; this.physics(dt, game); }
+    onDogFire() { if (Math.random() < 0.02) FloatText.add(this.x, this.y - 24, '*happy crackle*', '#ffe066', 11); }
+    draw(ctx, time) {
+        ellipse(ctx, this.x, this.y + 10, 10, 3, 'rgba(0,0,0,0.3)');
+        ctx.fillStyle = '#ff8a1c'; ctx.beginPath(); ctx.moveTo(this.x - 11, this.y + 6); ctx.quadraticCurveTo(this.x, this.y - 30 - Math.sin(time * 14) * 5, this.x + 11, this.y + 6); ctx.fill();
+        circle(ctx, this.x, this.y - 2, 7, '#ffe066'); circle(ctx, this.x - 3, this.y - 4, 1.6, '#7a2a0a'); circle(ctx, this.x + 3, this.y - 4, 1.6, '#7a2a0a');
+        this.drawFlash(ctx, 12, 14);
+    }
+}
+class LivingFire extends Monster {
+    constructor(x, y) {
+        super(x, y);
+        this.r = 62; this.hp = this.maxHp = SETTINGS.livingFireHealth; this.isBoss = true; this.knockResist = 0; this.coinDrop = [40, 50];
+        this.countsForGate = false; this.touchDamage = 1; this.fireImmune = true;
+        this.state = 'idle'; this.cd = 2; this.timer = 0; this.rings = []; this.marks = []; this.home = { x, y }; this.likeT = 0; this.grabbed = false; this.calm = false;
+    }
+    canBeHit() { return !this.dead && this.awake && !this.calm; }
+    canTouch() { return !this.dead && this.awake && !this.calm; }
+    onDogFire(game) {
+        // Sparky's fire doesn't hurt it at all. It almost seems to LIKE it...
+        this.hp = Math.min(this.maxHp, this.hp + 0.02);
+        this.likeT -= 1 / 60;
+        if (this.likeT <= 0) { this.likeT = 4; FloatText.add(this.x + rand(-40, 40), this.y - 220, pick(['*crackle?*', '...it LIKES that?', '*the fire purrs*', 'Sparky\'s fire doesn\'t hurt it!']), '#ffe066', 15); }
+    }
+    die(game) { this.hp = 0; this.calm = true; this.rings = []; this.marks = []; Sound.play('thud'); game.dropLoot(this); }
+    update(dt, game) {
+        this.t += dt; this.flash -= dt; this.vx = this.vy = 0;
+        const p = game.player, k = this.hp / this.maxHp, fast = this.grabbed ? 0.72 : 1;
+        // rings of fire spread out (stand in the GAP!)
+        for (const R of this.rings) {
+            R.r += R.speed * dt;
+            for (const w of [p, ...partyFriends(game)]) {
+                if (R.hit.has(w)) continue;
+                const d = dist(this, w);
+                if (Math.abs(d - R.r) < 16 && Math.abs(angleDiff(angleTo(this, w), R.gap)) > R.gapW / 2) { R.hit.add(w); if (w === p) p.hurt(1, this.x, this.y, game); else hurtFriend(w, 1, this.x, this.y, game); }
+            }
+        }
+        this.rings = this.rings.filter((R) => R.r < 900);
+        for (const m of this.marks) { m.t -= dt; if (m.t <= 0 && !m.hit) { m.hit = true; Sound.play('crash'); poof(m.x, m.y, 0.9, ['#ff9f1c', '#ffe066']); hitCircle(game, m.x, m.y, 50, 1); } }
+        this.marks = this.marks.filter((m) => m.t > -0.3);
+        if (!this.awake || this.calm) { this.physics(dt, game); return; }
+        this.cd -= dt; this.timer -= dt;
+        // it drifts back and forth at the top of the island
+        this.x = this.home.x + Math.sin(this.t * 0.5) * 140;
+        switch (this.state) {
+            case 'idle':
+                if (this.cd <= 0) {
+                    const m = pick(['ring', 'ring', 'sweep', 'rain', k < 0.75 ? 'embers' : 'rain']);
+                    if (m === 'ring') { this.state = 'ringWarn'; this.timer = 0.8 * fast; Sound.play('charge'); }
+                    if (m === 'sweep') { this.state = 'sweepWarn'; this.timer = 0.9 * fast; this.sweepA = angleTo(this, p); Sound.play('creak'); }
+                    if (m === 'rain') { this.state = 'idle'; this.cd = rand(1.4, 2) * fast; for (let i = 0; i < (this.grabbed ? 6 : 4); i++) this.marks.push({ x: p.x + rand(-170, 170), y: p.y + rand(-120, 120), t: 1.3, max: 1.3 }); FloatText.add(this.x, this.y - 240, 'RRRAAH!', '#ff9f1c', 18); }
+                    if (m === 'embers') { this.state = 'idle'; this.cd = rand(1.4, 2) * fast; if (game.enemies.filter((e) => e instanceof EmberSprite && !e.dead).length < 4) for (const sd of [-1, 1]) { const e = new EmberSprite(this.x + sd * 90, this.y + 30); e.aggro = true; game.enemies.push(e); poof(e.x, e.y, 0.6, ['#ff9f1c', '#ffe066']); } }
+                }
+                break;
+            case 'ringWarn':
+                if (this.timer <= 0) {
+                    const gap = angleTo(this, p) + rand(-1.2, 1.2) * (this.grabbed ? 1.4 : 1);
+                    this.rings.push({ r: 70, speed: 250, gap, gapW: 0.75, hit: new Set() });
+                    if (this.grabbed || k < 0.5) this.rings.push({ r: -60, speed: 250, gap: gap + rand(-0.8, 0.8), gapW: 0.75, hit: new Set() });
+                    Sound.play('bigfire'); game.shake = 6; this.state = 'idle'; this.cd = rand(1.5, 2.1) * fast;
+                }
+                break;
+            case 'sweepWarn':
+                if (this.timer > 0.3) this.sweepA = angleTo(this, p);
+                if (this.timer <= 0) {
+                    hitArc(game, this.x, this.y, 400, this.sweepA, 1.3, 1);
+                    for (let i = 0; i < 30; i++) { const a = this.sweepA + rand(-0.65, 0.65), d = rand(60, 400); flame(this.x + Math.cos(a) * d, this.y + Math.sin(a) * d, a, 60, 1); }
+                    Sound.play('bigfire'); game.shake = 8; this.state = 'idle'; this.cd = rand(1.5, 2.1) * fast;
+                }
+                break;
+        }
+        this.physics(dt, game);
+    }
+    drawGround(ctx, time) {
+        for (const m of this.marks) if (!m.hit) drawWarnCircle(ctx, m.x, m.y, 50 * (0.4 + 0.6 * (1 - m.t / m.max)), time);
+        if (this.state === 'sweepWarn') drawWarnWedge(ctx, this.x, this.y, 400, this.sweepA, 1.3, time);
+        for (const R of this.rings) {
+            if (R.r <= 0) continue;
+            ctx.lineWidth = 18; ctx.lineCap = 'butt';
+            ctx.strokeStyle = 'rgba(255,120,30,0.85)'; ctx.beginPath(); ctx.arc(this.x, this.y, R.r, R.gap + R.gapW / 2, R.gap - R.gapW / 2 + Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,230,120,0.8)'; ctx.lineWidth = 6; ctx.stroke();
+        }
+    }
+    draw(ctx, time) {
+        for (const m of this.marks) if (!m.hit) flame(m.x + rand(-4, 4), m.y - (m.t / m.max) * 300, Math.PI / 2, 10, 0.6);
+        drawLivingFire(ctx, this.x, this.y + 20, 1, time, this.calm ? 'calm' : 'angry', this.flash);
+        if (this.state === 'ringWarn') outlinedText(ctx, '!', this.x, this.y - 250, 34, '#fff6d0');
+    }
+}
+const CRACK_THEME = {
+    tileChars: '#.',
+    solid: '#',
+    floor: '.',
+    groundChars: '.',
+    drawTile(ctx, L, t, tx, ty, px, py, time) {
+        if (t === '#') {
+            // the burning sky, all around (and FAR below)
+            ctx.fillStyle = (tx + ty) % 2 ? '#ff7b2e' : '#ff8a3a'; ctx.fillRect(px, py, TILE, TILE);
+            const v = tileHash(tx, ty); if (v % 5 === 0) { ctx.fillStyle = 'rgba(255,230,140,0.5)'; ctx.fillRect(px + v % 40, py + (v >> 3) % 40, 4, 4); }
+            return;
+        }
+        const v = tileHash(tx, ty), cr = L.crumble && L.crumble[ty * L.w + tx];
+        let dx = 0; if (cr) dx = Math.sin(time * 40 + tx) * 2;
+        ctx.fillStyle = ['#6a5a4a', '#655545', '#705e4c'][v % 3]; ctx.fillRect(px + dx, py, TILE, TILE);
+        if (v % 6 === 0) { ctx.fillStyle = '#5a4a3a'; ctx.fillRect(px + 10 + dx, py + 14, 14, 8); }
+        if (L.tile(tx, ty + 1) === '#') { ctx.fillStyle = '#4a3a2a'; ctx.fillRect(px + dx, py + TILE - 10, TILE, 10); }
+        if (cr) { ctx.strokeStyle = '#ff4d3a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 6, py + 10); ctx.lineTo(px + 24, py + 26); ctx.lineTo(px + 18, py + 42); ctx.moveTo(px + 24, py + 26); ctx.lineTo(px + 42, py + 20); ctx.stroke(); }
+    },
+};
+function makeIsland(w, h) {
+    const rows = [], cx = w / 2, cy = h / 2;
+    for (let y = 0; y < h; y++) {
+        let r = '';
+        for (let x = 0; x < w; x++) { const d = Math.hypot((x + 0.5 - cx) / (w * 0.46), (y + 0.5 - cy) / (h * 0.44)); r += d < 1 ? '.' : '#'; }
+        rows.push(r);
+    }
+    return rows;
+}
+const CRACK_AREA = {
+    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: false,
+    get music() { return game.bossFight ? 'boss' : 'sad'; },
+    get noHud() { return false; },
+    setup(game) {
+        const rows = makeIsland(34, 26);
+        const L = game.level = new Level(rows, CRACK_THEME);
+        L.playerStart = { x: 17 * TILE, y: 16 * TILE };
+        L.arena = { x1: 0, y1: 0, x2: L.w * TILE, y2: L.h * TILE };
+        L.crumble = {};
+        game.boss = new LivingFire(17 * TILE, 6.5 * TILE); game.enemies.push(game.boss);
+        game.bossFight = false; game.cutPic = null; game.crumbles = 0;
+        game.campCheckpoint = L.playerStart;
+    },
+    onEnter(game) {
+        game.cinematic = true;
+        game.cutPic = drawCrackArriveCut;
+        Dialog.start(STORY.crackArrive, () => {
+            game.cutPic = null; game.cinematic = false; game.bossFight = true; game.boss.awake = true;
+            game.showBanner('THE LIVING FIRE', 'Rings of fire: stand in the GAP!', 4);
+        });
+    },
+    retry(game) { game.enterArea('crack'); return true; },
+    // the edge of the island crumbles away (the arena gets SMALLER)
+    crumble(game) {
+        const L = game.level, cx = L.w / 2, cy = L.h / 2;
+        game.crumbles++;
+        const lim = 1 - game.crumbles * 0.12;
+        for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
+            if (L.tiles[ty][tx] !== '.') continue;
+            const d = Math.hypot((tx + 0.5 - cx) / (L.w * 0.46), (ty + 0.5 - cy) / (L.h * 0.44));
+            if (d > lim && ty > 9) L.crumble[ty * L.w + tx] = 2.2;
+        }
+        FloatText.add(game.player.x, game.player.y - 60, 'The edge is CRUMBLING! Move in!', '#ff8fa3', 17); Sound.play('creak');
+    },
+    update(game, dt) {
+        const L = game.level, p = game.player, B = game.boss, pr = game.progress;
+        // crumbling tiles fall away
+        for (const key of Object.keys(L.crumble)) {
+            L.crumble[key] -= dt;
+            if (L.crumble[key] <= 0) {
+                delete L.crumble[key];
+                const tx = key % L.w, ty = Math.floor(key / L.w);
+                L.tiles[ty][tx] = '#';
+                if (Math.random() < 0.3) Particles.add({ x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE, vy: 200, life: 0.8, size: 14, color: '#6a5a4a' });
+                for (const w of [p, ...game.allies, game.dog]) {
+                    if (!w || w.away) continue;
+                    if (L.isSolid(Math.floor(w.x / TILE), Math.floor(w.y / TILE))) {
+                        // fell off the edge! (the President's helicopter scoops you back up)
+                        w.x = L.w / 2 * TILE + rand(-60, 60); w.y = 14 * TILE;
+                        if (w === p) { p.hurt(1, w.x, w.y + 50, game); FloatText.add(w.x, w.y - 50, 'WHOA! *scooped up by the helicopter*', '#ffe066', 14); }
+                    }
+                }
+            }
+        }
+        if (game.cinematic || !B) return;
+        const k = B.hp / B.maxHp;
+        if (game.bossFight && !B.calm) {
+            if (game.crumbles === 0 && k <= 0.8) this.crumble(game);
+            if (game.crumbles === 1 && B.grabbed && k <= 0.45) this.crumble(game);
+            if (game.crumbles === 2 && k <= 0.22) this.crumble(game);
+            // halfway: IT GRABS SPARKY
+            if (!B.grabbed && k <= 0.55) {
+                B.grabbed = true; B.rings = []; B.marks = []; B.state = 'idle'; B.cd = 2.5;
+                for (const e of game.enemies) if (e instanceof EmberSprite) e.die(game);
+                game.cinematic = true; game.cutPic = drawFireGrabCut;
+                Dialog.start(STORY.fireGrabsDog, () => { game.cutPic = null; game.cinematic = false; game.showBanner('IT\'S FIGHTING HARDER', 'Two rings at once now!', 3); if (game.dog) { game.dog.glowT = 30; } });
+            }
+        }
+        if (game.bossFight && B.calm) {
+            game.bossFight = false; game.cinematic = true;
+            for (const e of game.enemies) if (e instanceof EmberSprite) e.die(game);
+            game.cutPic = drawFireCalmCut;
+            Dialog.start(STORY.fireCalms, () => { game.cutPic = null; pr.done.crack = true; game.save(); game.enterArea('timecrack'); });
+        }
+    },
+    drawGround(ctx, game) { if (game.boss) game.boss.drawGround(ctx, game.time); },
+    drawAbove(ctx, game) {
+        const d = game.dog;
+        if (d && d.glowT > 0 && !d.away) { d.glowT -= 1 / 60; ctx.globalCompositeOperation = 'lighter'; circle(ctx, d.x, d.y - 6, 26 + Math.sin(game.time * 5) * 4, 'rgba(255,200,90,0.35)'); ctx.globalCompositeOperation = 'source-over'; }
+    },
+    drawOverlay(ctx, game) {
+        // the CRACK, high above
+        ctx.strokeStyle = '#1b0f2a'; ctx.lineWidth = 30; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(100, -10); ctx.lineTo(330, 30); ctx.lineTo(460, 6); ctx.lineTo(680, 40); ctx.lineTo(880, -10); ctx.stroke();
+        ctx.strokeStyle = `rgba(230,200,255,${0.5 + Math.sin(game.time * 4) * 0.3})`; ctx.lineWidth = 6; ctx.stroke();
+        game.drawVignette();
+        if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
+    },
+    cameraTarget(game) { return frameBoss(game, game.boss, 160); },
+    goal(game) { return game.bossFight ? 'THE LIVING FIRE! (Rings: stand in the GAP)' : 'The crack in the sky'; },
+    drawHud(ctx, game) { const B = game.boss; if (game.bossFight && B && !B.calm) drawBossBar(ctx, 'THE LIVING FIRE', Math.max(0, B.hp), B.maxHp, '#ff8a1c'); },
+    win() { return { title: '', lines: [] }; },
+};
+
+// ============================================================
+// INSIDE THE CRACK: THE DICE OF ALL TIME (Raf's boss!)
+const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
+function drawDie(ctx, x, y, size, n, rot, glow, time) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+    ellipse(ctx, 0, size * 0.62, size * 0.6, size * 0.16, 'rgba(0,0,0,0.35)');
+    if (glow) { ctx.globalCompositeOperation = 'lighter'; circle(ctx, 0, 0, size * 0.95, `rgba(255,140,40,${0.25 + Math.sin(time * 20) * 0.1})`); ctx.globalCompositeOperation = 'source-over'; }
+    rrect(ctx, -size / 2, -size / 2, size, size, size * 0.18, '#f4f1ea');
+    rrect(ctx, -size / 2, size * 0.34, size, size * 0.16, size * 0.1, '#d8d2c4');
+    for (const [px, py] of PIPS[n] || PIPS[1]) circle(ctx, px * size * 0.27, py * size * 0.27, size * 0.085, glow ? '#ff6a1a' : (n === 1 ? '#c0392b' : '#1b1b2f'));
+    ctx.restore();
+}
+class DiceBoss extends Monster {
+    constructor(x, y) {
+        super(x, y);
+        this.r = 50; this.hp = this.maxHp = SETTINGS.diceHealth; this.isBoss = true; this.knockResist = 0.15; this.coinDrop = [30, 40]; this.countsForGate = false; this.touchDamage = 1;
+        this.state = 'wait'; this.timer = 1; this.n = 6; this.rot = 0; this.dir = rand(0, 7); this.shout = null; this.volley = 0;
+    }
+    canBeHit() { return !this.dead && this.awake && this.state !== 'roll'; }
+    canTouch() { return !this.dead && this.awake && this.state === 'roll'; }
+    die(game) { this.dead = true; for (let i = 0; i < 60; i++) Particles.add({ x: this.x + rand(-40, 40), y: this.y + rand(-40, 40), vx: rand(-260, 260), vy: rand(-260, 260), life: 1.4, size: 6, color: pick(['#1b1b2f', '#f4f1ea', '#ff6a1a']), drag: 1 }); Sound.play('poof'); game.dropLoot(this); }
+    update(dt, game) {
+        this.t += dt; this.flash -= dt; this.timer -= dt; this.vx = this.vy = 0;
+        if (this.shout) { this.shout.t -= dt; if (this.shout.t <= 0) this.shout = null; }
+        if (!this.awake) { this.physics(dt, game); return; }
+        const p = game.player, A = game.level.arena, k = this.hp / this.maxHp, hard = k < 0.5;
+        switch (this.state) {
+            case 'wait': if (this.timer <= 0) this.roll(); break;
+            case 'roll': {
+                const sp = hard ? 430 : 360;
+                this.vx = Math.cos(this.dir) * sp; this.vy = Math.sin(this.dir) * sp;
+                this.rot += dt * 9; if (Math.random() < dt * 14) this.n = 1 + Math.floor(Math.random() * 6);
+                if (this.x < A.x1 + 70 && this.vx < 0) this.dir = Math.PI - this.dir;
+                if (this.x > A.x2 - 70 && this.vx > 0) this.dir = Math.PI - this.dir;
+                if (this.y < A.y1 + 70 && this.vy < 0) this.dir = -this.dir;
+                if (this.y > A.y2 - 70 && this.vy > 0) this.dir = -this.dir;
+                if (Math.random() < dt * 3) Sound.play('bonk');
+                if (this.timer <= 0) {
+                    this.state = 'land'; this.timer = 0.7; this.rot = 0; game.shake = 8; Sound.play('thud');
+                    this.n = 1 + Math.floor(Math.random() * 6); if (hard && this.n < 3 && Math.random() < 0.5) this.n += 3;
+                }
+                break;
+            }
+            case 'land':
+                if (this.timer <= 0) {
+                    this.state = 'shout'; this.timer = 0.9;
+                    if (this.n === 1) this.shout = { text: '...one. Oops.', t: 1.6, small: true };
+                    else if (this.n === 6) this.shout = { text: 'SIX!!! RELEASE THE FIRE BALLS!!!', t: 1.8 };
+                    else this.shout = { text: 'RELEASE THE FIRE BALLS!', t: 1.6 };
+                    Sound.play(this.n === 1 ? 'squeak' : 'shout');
+                }
+                break;
+            case 'shout':
+                if (this.timer <= 0) { this.state = 'fire'; this.volley = hard ? 2 : 1; this.timer = 0; }
+                break;
+            case 'fire':
+                if (this.timer <= 0) {
+                    // the number it landed on = that many FIRE BALLS
+                    const aim = angleTo(this, p), n = this.n;
+                    for (let i = 0; i < n; i++) {
+                        const a = this.volley % 2 ? aim + (i - (n - 1) / 2) * 0.3 : (i / n) * Math.PI * 2 + this.t;
+                        game.shots.push(new Shot(this.x, this.y, a, { speed: n === 1 ? 140 : 230, team: 'bad', damage: 1, kind: 'fireball', r: n === 1 ? 6 : 10, life: 4, color: '#ff8a1c' }));
+                    }
+                    Sound.play('bigfire'); this.volley--;
+                    if (this.volley > 0) this.timer = 0.55;
+                    else { this.state = 'dizzy'; this.timer = hard ? 1.9 : 2.5; FloatText.add(this.x, this.y - 70, 'HIT IT NOW!', '#b6ff9e', 16); }
+                }
+                break;
+            case 'dizzy': if (this.timer <= 0) this.roll(); break;
+        }
+        this.physics(dt, game);
+    }
+    roll() { this.state = 'roll'; this.timer = rand(1.8, 2.6); this.dir = angleTo(this, game.player) + rand(-0.6, 0.6); Sound.play('whoosh'); FloatText.add(this.x, this.y - 70, pick(['ROLL... THE... DICE!', '*clatter clatter clatter*', 'ROLLING!']), '#e8d8ff', 15); }
+    draw(ctx, time) {
+        const bounce = this.state === 'roll' ? -Math.abs(Math.sin(this.t * 10)) * 26 : 0;
+        drawDie(ctx, this.x, this.y - 40 + bounce, 100, this.n, this.rot, this.state === 'shout' || this.state === 'fire', time);
+        if (this.state === 'dizzy') drawDizzyStars(ctx, this.x, this.y - 110, time);
+        if (this.flash > 0) { ctx.globalAlpha = 0.6; rrect(ctx, this.x - 50, this.y - 90, 100, 100, 18, '#ffffff'); ctx.globalAlpha = 1; }
+    }
+}
+function makeRoundRoom(w, h) {
+    const rows = [];
+    for (let y = 0; y < h; y++) { let r = ''; for (let x = 0; x < w; x++) { const d = Math.hypot((x + 0.5 - w / 2) / (w * 0.47), (y + 0.5 - h / 2) / (h * 0.45)); r += d < 1 ? '.' : '#'; } rows.push(r); }
+    return rows;
+}
+const TIME_THEME = {
+    tileChars: '#.',
+    solid: '#',
+    floor: '.',
+    groundChars: '.',
+    drawTile(ctx, L, t, tx, ty, px, py, time) {
+        if (t === '#') { const h = (time * 30 + tx * 9 + ty * 13) % 360; ctx.fillStyle = `hsl(${h},55%,16%)`; ctx.fillRect(px, py, TILE, TILE); return; }
+        const h = (time * 40 + (tx + ty) * 14) % 360;
+        ctx.fillStyle = `hsl(${h},45%,${(tx + ty) % 2 ? 30 : 34}%)`; ctx.fillRect(px, py, TILE, TILE);
+        // little clock faces in the floor, all showing different times
+        if ((tx * 7 + ty * 3) % 9 === 0) {
+            circle(ctx, px + 24, py + 24, 15, 'rgba(255,255,255,0.25)');
+            const a = time * (1 + (tx % 3)) + tx; ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(px + 24, py + 24); ctx.lineTo(px + 24 + Math.cos(a) * 11, py + 24 + Math.sin(a) * 11); ctx.moveTo(px + 24, py + 24); ctx.lineTo(px + 24 + Math.cos(a / 12) * 7, py + 24 + Math.sin(a / 12) * 7); ctx.stroke();
+        }
+    },
+};
+const TIME_AREA = {
+    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    get music() { return game.bossFight ? 'boss' : 'clock'; },
+    setup(game) {
+        const L = game.level = new Level(makeRoundRoom(28, 22), TIME_THEME);
+        L.playerStart = { x: 14 * TILE, y: 14 * TILE };
+        L.arena = { x1: 2 * TILE, y1: 2 * TILE, x2: 26 * TILE, y2: 20 * TILE };
+        game.boss = new DiceBoss(14 * TILE, 7 * TILE); game.enemies.push(game.boss);
+        game.bossFight = false; game.cutPic = null;
+        game.campCheckpoint = L.playerStart;
+    },
+    onEnter(game) {
+        game.cinematic = true; game.cutPic = drawTimeArriveCut;
+        Dialog.start(STORY.timeArrive, () => {
+            game.cutPic = null; game.cinematic = false; game.bossFight = true; game.boss.awake = true;
+            game.showBanner('THE DICE OF ALL TIME', 'Its number = how many FIRE BALLS. Hit it while it\'s sitting still!', 4.5);
+        });
+    },
+    retry(game) { game.enterArea('timecrack'); return true; },
+    update(game, dt) {
+        const B = game.boss;
+        if (game.cinematic) return;
+        if (game.bossFight && B && B.dead) {
+            game.bossFight = false; game.cinematic = true; game.shots = [];
+            Dialog.start(STORY.timeWin, () => { game.save(); game.enterArea('past'); });
+        }
+    },
+    drawOverlay(ctx, game) {
+        // the trippy swirl of ALL OF TIME, floating by
+        const t = game.time;
+        ctx.save();
+        for (let i = 0; i < 10; i++) {
+            const a = t * 0.2 + i * 0.63, r = 330 + Math.sin(t * 0.7 + i) * 40;
+            const x = VIEW_W / 2 + Math.cos(a) * r * 1.3, y = VIEW_H / 2 + Math.sin(a) * r * 0.8;
+            ctx.globalAlpha = 0.3;
+            if (i % 4 === 0) drawClockFace(ctx, x, y, 26, '#c9a27a');
+            else if (i % 4 === 1) { ctx.fillStyle = '#c9c9d4'; ctx.fillRect(x - 20, y - 30, 40, 40); ctx.fillRect(x - 26, y - 38, 10, 10); ctx.fillRect(x + 16, y - 38, 10, 10); }      // a castle
+            else if (i % 4 === 2) { ctx.fillStyle = '#7fd3ff'; for (let j = 0; j < 4; j++) ctx.fillRect(x - 30 + j * 16, y - 20 - (j % 2) * 16, 12, 40 + (j % 2) * 16); }   // a city
+            else { ctx.fillStyle = '#6a8a4a'; ctx.beginPath(); ctx.ellipse(x, y, 34, 16, 0, 0, 7); ctx.fill(); ctx.fillRect(x + 20, y - 30, 8, 26); circle(ctx, x + 26, y - 32, 8, '#6a8a4a'); }   // a dinosaur!
+        }
+        ctx.restore();
+        game.drawVignette();
+        const B = game.boss;
+        if (B && B.shout && !Dialog.active) {
+            const s = B.shout;
+            ctx.globalAlpha = Math.min(1, s.t * 2);
+            outlinedText(ctx, s.text, VIEW_W / 2, 255, s.small ? 22 : 36 + Math.sin(game.time * 30) * 2, s.small ? '#e8d8ff' : '#ff8a1c');
+            ctx.globalAlpha = 1;
+        }
+        if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
+    },
+    cameraTarget(game) { return frameBoss(game, game.boss, 60); },
+    goal(game) { return game.bossFight ? 'THE DICE OF ALL TIME (hit it while it\'s sitting still!)' : 'Inside the crack'; },
+    drawHud(ctx, game) { const B = game.boss; if (game.bossFight && B && !B.dead) drawBossBar(ctx, 'THE DICE OF ALL TIME', Math.max(0, B.hp), B.maxHp, '#e8d8ff'); },
+    win() { return { title: '', lines: [] }; },
+};
+
+// ============================================================
+// THE ANCIENT PAST: THE LAST GLOOM
+class ThreadKnot extends Monster {
+    constructor() { super(0, 0); this.r = 16; this.hp = this.maxHp = 3; this.countsForGate = false; this.touchDamage = 0; this.knockResist = 0; this.coinDrop = [0, 0]; }
+    canTouch() { return false; }
+    update() { this.t += 1 / 60; this.flash -= 1 / 60; }
+    die(game) { this.dead = true; poof(this.x, this.y, 0.8, SHADE_COLORS); Sound.play('poof'); FloatText.add(this.x, this.y - 30, 'SNAP!', '#e8d8ff', 18); }
+    draw(ctx, time) {
+        ctx.globalCompositeOperation = 'lighter'; circle(ctx, this.x, this.y, 22 + Math.sin(time * 8) * 3, 'rgba(180,120,255,0.35)'); ctx.globalCompositeOperation = 'source-over';
+        circle(ctx, this.x, this.y, 12, '#8e44ff'); circle(ctx, this.x, this.y, 6, '#e8d8ff');
+        this.drawFlash(ctx, 14, 14);
+    }
+}
+class LastGloom extends Monster {
+    constructor(x, y) {
+        super(x, y);
+        this.r = 22; this.hp = this.maxHp = SETTINGS.lastGloomHealth; this.isBoss = true; this.knockResist = 0.3; this.coinDrop = [40, 50]; this.countsForGate = false; this.touchDamage = 0;
+        this.state = 'float'; this.timer = 1.5; this.phase = 1; this.giant = false; this.frozen = 0; this.shielded = false; this.beaten = false; this.facing = Math.PI / 2;
+    }
+    canBeHit() { return !this.dead && this.awake && !this.beaten && !this.shielded && (!this.giant || this.frozen > 0); }
+    canTouch() { return false; }
+    takeHit(dmg, a, kb, game) {
+        if (!this.canBeHit()) return;
+        // in the dark, he only goes down so far each part of the fight
+        const floor = this.phase === 1 ? this.maxHp * 0.7 : this.phase === 2 ? this.maxHp * 0.45 : 0;
+        this.hp = Math.max(floor, this.hp - dmg); this.flash = 0.12;
+        if (!this.giant) { this.kx += Math.cos(a) * kb * 0.3; this.ky += Math.sin(a) * kb * 0.3; }
+        if (this.hp <= 0) { this.beaten = true; this.hp = 0; Sound.play('thud'); game.dropLoot(this); }
+    }
+    update(dt, game) {
+        this.t += dt; this.flash -= dt; this.timer -= dt; this.frozen -= dt; this.vx = this.vy = 0;
+        if (!this.awake || this.beaten) { this.physics(dt, game); return; }
+        const p = game.player, A = game.level.arena;
+        this.facing = angleTo(this, p);
+        if (this.giant) {
+            // the giant shadow stays at the back of the cave
+            this.x += (A.x1 + (A.x2 - A.x1) / 2 - this.x) * dt * 2; this.y += (A.y1 + 5 * TILE - this.y) * dt * 2;
+            if (this.frozen > 0) return;
+        } else if (this.state === 'float') {
+            const d = dist(this, p), a = angleTo(this, p), side = Math.sin(this.t * 1.3) * 100;
+            const s = d < 200 ? -100 : d > 330 ? 90 : 0;
+            this.vx = Math.cos(a) * s + Math.cos(a + Math.PI / 2) * side; this.vy = Math.sin(a) * s + Math.sin(a + Math.PI / 2) * side;
+        }
+        if (this.state === 'float' && this.timer <= 0) {
+            const m = this.shielded ? 'hands' : pick(['bolts', 'bolts', 'hands']);
+            if (m === 'bolts') { this.state = 'boltWarn'; this.timer = 0.6; FloatText.add(this.x, this.y - (this.giant ? 200 : 60), pick(['GO, MY SHADES.', 'FIND THEM.', 'Take them into the dark.']), '#d38bff', 15); }
+            else { this.state = 'handsWarn'; this.timer = 1.0; game.hands = []; const n = this.giant ? 5 : 3; for (let i = 0; i < n; i++) game.hands.push({ x: p.x + (i === 0 ? 0 : rand(-170, 170)), y: p.y + (i === 0 ? 0 : rand(-130, 130)), r: this.giant ? 58 : 46, t: 0 }); }
+        }
+        if (this.state === 'boltWarn' && this.timer <= 0) {
+            // HE SHOOTS SHADES AT YOU. Wherever one lands... it gets up.
+            const n = this.giant ? 4 : 3;
+            for (let i = 0; i < n; i++) game.bolts.push({ fx: this.x, fy: this.y - (this.giant ? 160 : 30), tx: p.x + rand(-140, 140), ty: p.y + rand(-110, 110), t: 0, dur: 0.95 });
+            Sound.play('orb'); this.state = 'float'; this.timer = this.giant ? rand(1.5, 2.1) : rand(1.6, 2.3);
+        }
+        if (this.state === 'handsWarn' && this.timer <= 0) {
+            for (const h of game.hands) { hitCircle(game, h.x, h.y, h.r, 1); h.up = 0.6; }
+            Sound.play('crash'); game.shake = 7; this.state = 'float'; this.timer = this.giant ? rand(1.4, 2.0) : rand(1.6, 2.3);
+        }
+        if (!this.giant) this.physics(dt, game);
+    }
+    draw(ctx, time) {
+        if (this.giant) {
+            // the dark itself: a GIANT shadow at the back of the cave
+            ctx.save(); ctx.globalAlpha = this.frozen > 0 ? 0.55 : 0.85;
+            ctx.translate(this.x, this.y + 60); ctx.scale(4.2, 4.2);
+            drawPerson(ctx, 0, 0, GLOOM_LOOK, { facing: Math.PI / 2, glowEyes: true, noShadow: true });
+            ctx.restore();
+            if (this.frozen > 0) { outlinedText(ctx, 'FROZEN! HIT HIM!', this.x, this.y - 190, 18, '#b6ff9e'); ctx.strokeStyle = `rgba(127,211,255,${0.5 + Math.sin(time * 20) * 0.3})`; ctx.lineWidth = 4; ctx.strokeRect(this.x - 80, this.y - 160, 160, 220); }
+            this.drawFlash(ctx, 70, 90);
+            return;
+        }
+        ctx.globalCompositeOperation = 'lighter'; circle(ctx, this.x, this.y - 16, 54, 'rgba(142,68,255,0.3)'); ctx.globalCompositeOperation = 'source-over';
+        ctx.save(); ctx.translate(this.x, this.y + Math.sin(this.t * 3) * 3); ctx.scale(1.4, 1.4);
+        drawPerson(ctx, 0, 0, GLOOM_LOOK, { facing: this.facing, glowEyes: true, noShadow: true });
+        ctx.restore();
+        if (this.shielded) { ctx.strokeStyle = `rgba(180,120,255,${0.5 + Math.sin(time * 6) * 0.3})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(this.x, this.y - 16, 40, 0, 7); ctx.stroke(); }
+        if (this.beaten) drawDizzyStars(ctx, this.x, this.y - 54, time);
+        this.drawFlash(ctx, 18, 30);
+    }
+}
+const PAST_THEME = {
+    tileChars: '#.c',
+    solid: '#c',
+    floor: '.',
+    groundChars: '.',
+    drawTile(ctx, L, t, tx, ty, px, py, time) {
+        const v = tileHash(tx, ty);
+        if (t === '#' || t === 'c') {
+            ctx.fillStyle = ['#2a2a34', '#26262f', '#2d2d38'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+            if (L.tile(tx, ty + 1) !== '#' && L.tile(tx, ty + 1) !== 'c') { ctx.fillStyle = '#3a3a46'; ctx.fillRect(px, py + TILE - 12, TILE, 12); }
+            // the ancient carvings: they APPEAR as the fight goes on (they're carving it right now!)
+            if (t === 'c' && (L.carveStage || 0) > (v % 4)) drawCarving(ctx, px + 4, py + 4, TILE - 8, v % 6, 'rgba(230,220,200,0.7)');
+            return;
+        }
+        ctx.fillStyle = ['#3e3e4a', '#3a3a45', '#42424e'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+        if (v % 7 === 0) { ctx.fillStyle = 'rgba(200,220,255,0.12)'; ctx.fillRect(px + 8, py + 30, 20, 3); }     // frost
+    },
+};
+// a little cave carving: a kid, a fire dog, a lizard, a tiny robot, a shadow, a flare...
+function drawCarving(ctx, x, y, s, kind, color) {
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    const L = (a, b, c, d) => { ctx.beginPath(); ctx.moveTo(a * s, b * s); ctx.lineTo(c * s, d * s); ctx.stroke(); };
+    if (kind === 0 || kind === 3) { L(0.2, 0.6, 0.6, 0.6); L(0.25, 0.6, 0.2, 0.8); L(0.55, 0.6, 0.6, 0.8); ctx.beginPath(); ctx.arc(0.7 * s, 0.5 * s, 0.1 * s, 0, 7); ctx.stroke(); L(0.2, 0.55, 0.08, 0.4); L(0.78, 0.5, 0.95, 0.42); L(0.95, 0.42, 0.9, 0.3); L(0.95, 0.42, 0.98, 0.52); }   // the FIRE DOG
+    else if (kind === 1) { ctx.beginPath(); ctx.arc(0.5 * s, 0.25 * s, 0.1 * s, 0, 7); ctx.stroke(); L(0.5, 0.35, 0.5, 0.65); L(0.5, 0.45, 0.3, 0.55); L(0.5, 0.45, 0.75, 0.35); L(0.5, 0.65, 0.35, 0.9); L(0.5, 0.65, 0.65, 0.9); L(0.75, 0.35, 0.9, 0.15); }   // the kid, with a sword
+    else if (kind === 2) { ctx.strokeRect(0.35 * s, 0.35 * s, 0.3 * s, 0.3 * s); ctx.strokeRect(0.4 * s, 0.15 * s, 0.2 * s, 0.18 * s); ctx.beginPath(); ctx.arc(0.5 * s, 0.75 * s, 0.08 * s, 0, 7); ctx.stroke(); }   // a TINY ROBOT
+    else if (kind === 4) { ctx.beginPath(); ctx.ellipse(0.5 * s, 0.5 * s, 0.25 * s, 0.4 * s, 0, 0, 7); ctx.stroke(); circle(ctx, 0.42 * s, 0.38 * s, 2, color); circle(ctx, 0.58 * s, 0.38 * s, 2, color); }   // the big shadow
+    else { L(0.1, 0.7, 0.9, 0.7); L(0.3, 0.7, 0.5, 0.3); L(0.5, 0.3, 0.7, 0.7); L(0.5, 0.3, 0.5, 0.1); }   // the core, lit
+    ctx.restore();
+}
+function makePastCave() {
+    const w = 30, h = 22, rows = [];
+    for (let y = 0; y < h; y++) {
+        let r = '';
+        for (let x = 0; x < w; x++) {
+            const edge = x < 1 || x >= w - 1 || y < 1 || y >= h - 1, nearEdge = x < 2 || x >= w - 2 || y < 2;
+            if (edge) r += (y < 2 || x < 1 || x >= w - 1) && (x + y) % 3 === 0 ? 'c' : '#';
+            else if (nearEdge && (x * 5 + y * 3) % 11 === 0) r += 'c';
+            else r += '.';
+        }
+        rows.push(r);
+    }
+    return rows;
+}
+const PAST_AREA = {
+    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    get music() { return game.bossFight ? 'boss' : 'spooky'; },
+    setup(game) {
+        const L = game.level = new Level(makePastCave(), PAST_THEME);
+        L.playerStart = { x: 15 * TILE, y: 15 * TILE };
+        L.arena = { x1: 2 * TILE, y1: 2 * TILE, x2: 28 * TILE, y2: 20 * TILE };
+        L.carveStage = 0;
+        game.boss = new LastGloom(15 * TILE, 7 * TILE); game.enemies.push(game.boss);
+        game.bolts = []; game.hands = []; game.knots = []; game.minicop = null; game.bossFight = false; game.cutPic = null; game.danaTaken = false;
+        // the ancient people watch from the edges (and carve what they see)
+        game.ancients = [];
+        for (const [x, y, who, f] of [[3.5, 6, 'elder', 0], [3.5, 12, 'ancientKid', 0], [3.5, 17, 'elder', 0], [26.5, 6, 'elder', Math.PI], [26.5, 11, 'ancientKid', Math.PI], [26.5, 16, 'elder', Math.PI]]) {
+            const n = new NPC(x * TILE, y * TILE, who); n.facing = f; game.npcs.push(n); game.ancients.push(n);
+        }
+        game.campCheckpoint = L.playerStart;
+    },
+    onEnter(game) {
+        game.cinematic = true; game.cutPic = drawPastArriveCut;
+        Dialog.start(STORY.pastArrive, () => {
+            game.cutPic = null;
+            Dialog.start(STORY.gloomFinal, () => {
+                game.cinematic = false; game.bossFight = true; game.boss.awake = true;
+                game.showBanner('THE LAST GLOOM', 'He shoots SHADES at you. Red circles = HANDS from the floor!', 4.5);
+            });
+        });
+    },
+    retry(game) { game.enterArea('past'); return true; },
+    update(game, dt) {
+        const L = game.level, p = game.player, B = game.boss, pr = game.progress;
+        // the Shade bolts in the air
+        for (const b of game.bolts) {
+            b.t += dt;
+            if (b.t >= b.dur && !b.done) {
+                b.done = true; hitCircle(game, b.tx, b.ty, 36, 1); poof(b.tx, b.ty, 0.7, SHADE_COLORS);
+                if (game.enemies.filter((e) => e instanceof Shade && !e.dead).length < 5) { const s = new Shade(b.tx, b.ty); s.aggro = true; s.countsForGate = false; game.enemies.push(s); }
+            }
+        }
+        game.bolts = game.bolts.filter((b) => !b.done);
+        for (const h of game.hands) if (h.up > 0) h.up -= dt;
+        game.hands = game.hands.filter((h) => h.up === undefined || h.up > 0);
+        // the carvings appear as the fight goes on
+        if (B && B.awake) L.carveStage = Math.floor((1 - B.hp / B.maxHp) * 5);
+        // MINICOP rolls around, and every few seconds: WEE-OO! (the shadow freezes)
+        const M = game.minicop;
+        if (M) {
+            const a = angleTo(M, p), d = dist(M, p);
+            if (d > 90) { M.x += Math.cos(a) * 220 * dt; M.y += Math.sin(a) * 220 * dt; }
+            M.t += dt; M.cd -= dt; M.fx -= dt;
+            if (M.cd <= 0 && B && B.giant && !B.beaten && !game.cinematic) { M.cd = SETTINGS.miniCopSirenEvery; M.fx = 1; B.frozen = 3.4; Sound.play('flare'); FloatText.add(M.x, M.y - 50, 'WEE-OO!', '#ff6f91', 18); }
+        }
+        if (game.cinematic || !B || !game.bossFight) return;
+        const k = B.hp / B.maxHp;
+        // PART 2: he takes over DANA (through the thread he's always had into her head)
+        const dana = game.allies.find((a) => a.id === 'dana');
+        if (B.phase === 1 && k <= 0.7) {
+            B.phase = 2;
+            if (dana && !dana.down) {
+                game.cinematic = true; B.state = 'float'; B.timer = 2; game.bolts = []; game.hands = [];
+                Dialog.start(STORY.gloomTakesDana, () => {
+                    game.cinematic = false; game.danaTaken = true; dana.netted = 999; dana.shootCD = 1.5; B.shielded = true;
+                    game.knots = [new ThreadKnot(), new ThreadKnot(), new ThreadKnot()];
+                    for (const kn of game.knots) game.enemies.push(kn);
+                    game.showBanner('DANA IS UNDER HIS CONTROL!', 'Don\'t hit Dana! Cut the 3 KNOTS on the purple thread!', 4);
+                });
+                return;
+            }
+        }
+        if (game.danaTaken && dana) {
+            // the thread: Gloom -> Dana. The knots sit along it.
+            game.knots.forEach((kn, i) => { const q = 0.3 + i * 0.2; kn.x = B.x + (dana.x - B.x) * q; kn.y = B.y - 16 + (dana.y - 10 - (B.y - 16)) * q; });
+            // controlled Dana keeps her distance... and shoots at YOU
+            const a = angleTo(dana, p), d = dist(dana, p);
+            const want = d < 180 ? -1 : d > 280 ? 1 : 0;
+            moveAndCollide(dana, Math.cos(a) * want * 150 * dt, Math.sin(a) * want * 150 * dt, L);
+            dana.facing = a; dana.moving = want !== 0; dana.walkT += dt; dana.shootCD -= dt;
+            if (dana.shootCD <= 0) { dana.shootCD = 1.4; game.shots.push(new Shot(dana.x + Math.cos(a) * 24, dana.y - 6 + Math.sin(a) * 24, a, { speed: 330, team: 'bad', damage: 1, color: '#b48cff' })); Sound.play('badpew'); }
+            if (game.knots.every((kn) => kn.dead)) {
+                game.danaTaken = false; game.cinematic = true; B.shielded = false; game.shots = [];
+                Dialog.start(STORY.danaFree, () => {
+                    game.cinematic = false; dana.netted = 0;
+                    B.hp = Math.max(B.maxHp * 0.6, B.hp - SETTINGS.lastGloomHealth * 0.1); B.flash = 0.3; B.state = 'float'; B.timer = 2.5;
+                    poof(B.x, B.y, 1, ['#9be7ff', '#ffffff']); game.shake = 10;
+                    game.showBanner('DANA IS FREE!', 'He can never track you through her again.', 3);
+                });
+            }
+            return;
+        }
+        // PART 3: he becomes the dark itself... and MINICOP rolls in
+        if (B.phase === 2 && k <= 0.45) {
+            B.phase = 3; game.cinematic = true; game.bolts = []; game.hands = [];
+            Dialog.start(STORY.gloomGiant, () => {
+                B.giant = true; B.r = 70; B.state = 'float'; B.timer = 2.5;
+                game.cutPic = drawMiniCopCut;
+                Dialog.start(STORY.miniCopArrives, () => {
+                    game.cutPic = null; game.cinematic = false;
+                    game.minicop = { x: p.x + 60, y: p.y + 40, t: 0, cd: 0.5, fx: 0 };
+                    game.showBanner('MINICOP 9000!', 'When his siren flashes, the shadow FREEZES. Hit it then!', 4);
+                });
+            });
+            return;
+        }
+        if (B.beaten) {
+            game.bossFight = false; game.cinematic = true; game.bolts = []; game.hands = []; game.shots = [];
+            for (const e of game.enemies) if (e instanceof Shade) e.die(game);
+            game.cutPic = drawGideonCut;
+            Dialog.start(STORY.gloomBeaten, () => {
+                L.carveStage = 9; game.cutPic = drawCarversCut;
+                Dialog.start(STORY.carvers, () => {
+                    game.cutPic = drawCoreCallCut;
+                    Dialog.start(STORY.coreCall, () => { game.cutPic = null; pr.done.gloom = true; game.save(); game.enterArea('corewalk'); });
+                });
+            });
+        }
+    },
+    drawGround(ctx, game) {
+        const t = game.time;
+        for (const h of game.hands) {
+            if (h.up > 0) {
+                // a shadow hand, grabbing up out of the floor
+                const k = Math.min(1, (0.6 - h.up) * 6);
+                ctx.fillStyle = 'rgba(30,10,50,0.9)';
+                for (let f = -2; f <= 2; f++) { ctx.beginPath(); ctx.ellipse(h.x + f * h.r * 0.28, h.y - h.r * 0.5 * k, h.r * 0.12, h.r * 0.6 * k, f * 0.15, 0, 7); ctx.fill(); }
+                ellipse(ctx, h.x, h.y, h.r * 0.7, h.r * 0.3, 'rgba(30,10,50,0.9)');
+            } else drawWarnCircle(ctx, h.x, h.y, h.r, t);
+        }
+        for (const b of game.bolts) drawWarnCircle(ctx, b.tx, b.ty, 36 * (0.4 + 0.6 * b.t / b.dur), t);
+        // the purple thread into Dana's head
+        const dana = game.allies.find((a) => a.id === 'dana');
+        if (game.danaTaken && dana && game.boss) {
+            ctx.strokeStyle = `rgba(180,120,255,${0.6 + Math.sin(t * 10) * 0.3})`; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(game.boss.x, game.boss.y - 16); ctx.quadraticCurveTo((game.boss.x + dana.x) / 2, (game.boss.y + dana.y) / 2 - 40 + Math.sin(t * 3) * 20, dana.x, dana.y - 20); ctx.stroke();
+        }
+    },
+    drawAbove(ctx, game) {
+        const t = game.time;
+        for (const b of game.bolts) {
+            const q = b.t / b.dur, x = b.fx + (b.tx - b.fx) * q, y = b.fy + (b.ty - b.fy) * q - Math.sin(q * Math.PI) * 140;
+            ctx.save(); ctx.globalAlpha = 0.9; ctx.translate(x, y); ctx.rotate(q * 8); ellipse(ctx, 0, 0, 16, 10, '#2a1040'); ctx.restore();
+            ellipse(ctx, x - 4, y - 2, 2.5, 2, '#d38bff'); ellipse(ctx, x + 4, y - 2, 2.5, 2, '#d38bff');
+        }
+        const dana = game.allies.find((a) => a.id === 'dana');
+        if (game.danaTaken && dana) { ellipse(ctx, dana.x - 4, dana.y - 30, 2.5, 2, '#d38bff'); ellipse(ctx, dana.x + 4, dana.y - 30, 2.5, 2, '#d38bff'); outlinedText(ctx, 'don\'t hit Dana!', dana.x, dana.y - 52, 12, '#e8d8ff'); }
+        const M = game.minicop;
+        if (M) {
+            drawMiniCop(ctx, M.x, M.y, 1, t, M.fx > 0);
+            if (M.fx > 0) { ctx.globalCompositeOperation = 'lighter'; const r = (1 - M.fx) * 700; circle(ctx, M.x, M.y - 30, r, `rgba(255,80,110,${M.fx * 0.25})`); circle(ctx, M.x, M.y - 30, r * 0.8, `rgba(60,120,255,${M.fx * 0.25})`); ctx.globalCompositeOperation = 'source-over'; }
+        }
+        // the ancient people carve (little chips of stone)
+        for (const n of game.ancients || []) if (game.bossFight && Math.random() < 0.05) Particles.add({ x: n.x + (n.facing ? -18 : 18), y: n.y - 20, vx: rand(-30, 30), vy: rand(-60, -10), life: 0.4, size: 2, color: '#c9c0b0' });
+    },
+    drawOverlay(ctx, game) {
+        // cold and DARK (no fire anywhere yet). Sparky glows a little.
+        if (typeof document !== 'undefined') {
+            const c = this.dark || (this.dark = document.createElement('canvas'));
+            if (c.width !== VIEW_W || c.height !== VIEW_H) { c.width = VIEW_W; c.height = VIEW_H; }
+            const d = c.getContext('2d');
+            d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, VIEW_W, VIEW_H);
+            const M = game.minicop, bright = M && M.fx > 0 ? 0.35 : 0;
+            d.fillStyle = `rgba(6,8,20,${0.72 - bright})`; d.fillRect(0, 0, VIEW_W, VIEW_H);
+            const sx = (x) => x - game.cam.x, sy = (y) => y - game.cam.y;
+            const holes = [[sx(game.player.x), sy(game.player.y) - 10, 230]];
+            if (game.dog && !game.dog.away) holes.push([sx(game.dog.x), sy(game.dog.y), 150]);
+            for (const a of game.allies) holes.push([sx(a.x), sy(a.y), 90]);
+            if (game.boss && !game.boss.giant) holes.push([sx(game.boss.x), sy(game.boss.y), 120]);
+            d.globalCompositeOperation = 'destination-out';
+            for (const [x, y, r] of holes) { const g = d.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.beginPath(); d.arc(x, y, r, 0, 7); d.fill(); }
+            ctx.drawImage(c, 0, 0);
+        }
+        if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
+    },
+    cameraTarget(game) { const B = game.boss; return frameBoss(game, B && !B.beaten ? B : null, B && B.giant ? 160 : 40); },
+    goal(game) {
+        const B = game.boss;
+        if (game.danaTaken) return 'Cut the 3 KNOTS on the purple thread! (Don\'t hit Dana!)';
+        if (B && B.giant) return 'Wait for MINICOP\'s siren... then HIT the shadow!';
+        return game.bossFight ? 'THE LAST GLOOM' : 'The ancient past';
+    },
+    drawHud(ctx, game) { const B = game.boss; if (game.bossFight && B && !B.beaten) drawBossBar(ctx, 'THE LAST GLOOM', Math.max(0, B.hp), B.maxHp, '#8e44ff'); },
+    win() { return { title: '', lines: [] }; },
+};
+
+// ============================================================
+// SPARKY'S WALK: you are the dog now. Down to the empty core.
+class DogPlayer extends Player {
+    constructor(x, y) { super(x, y, DEFAULT_LOOK); this.r = 11; this.body = new Dog(x, y); this.hopT = 0; this.breathT = 0; this.trail = []; this.trailT = 0; }
+    update(dt, game) {
+        let mx = 0, my = 0;
+        if (!game.cinematic) {
+            if (Input.down('a', 'arrowleft')) mx -= 1; if (Input.down('d', 'arrowright')) mx += 1;
+            if (Input.down('w', 'arrowup')) my -= 1; if (Input.down('s', 'arrowdown')) my += 1;
+        }
+        this.moving = mx !== 0 || my !== 0;
+        if (this.moving) { const l = Math.hypot(mx, my); mx /= l; my /= l; this.facing = Math.atan2(my, mx); this.walkT += dt; }
+        const before = game.level.tileAt(this.x, this.y);
+        moveAndCollide(this, mx * 190 * dt, my * 190 * dt, game.level);
+        const now = game.level.tileAt(this.x, this.y);
+        // leaping down the ledges
+        if (now === 'L' && before !== 'L' && this.hopT <= 0) { this.hopT = 0.45; Sound.play('jump'); }
+        this.hopT -= dt; this.breathT -= dt; this.invuln -= dt;
+        if (Input.hit('f') && !game.cinematic) { this.breathT = 0.6; Sound.play('fire'); }
+        this.trailT -= dt; if (this.trailT <= 0) { this.trailT = 0.06; this.trail.push({ x: this.x, y: this.y }); if (this.trail.length > 400) this.trail.shift(); }
+    }
+    hurt() {}
+    draw(ctx, time) {
+        const B = this.body; B.x = this.x; B.y = this.y - (this.hopT > 0 ? Math.sin((this.hopT / 0.45) * Math.PI) * 26 : 0);
+        B.facing = this.facing; B.moving = this.moving; B.walkT = this.walkT; B.breathTime = this.breathT > 0 ? 1 : 0; B.breathAngle = this.facing; B.big = false;
+        B.drawBody(ctx, time);
+        if (this.breathT > 0) for (let i = 0; i < 3; i++) flame(this.x + Math.cos(this.facing) * 24, this.y - 8 + Math.sin(this.facing) * 24, this.facing + rand(-0.3, 0.3), 220, 0.8);
+    }
+}
+function makeCoreWalk() {
+    const w = 26, h = 74, g = [];
+    for (let y = 0; y < h; y++) g.push(new Array(w).fill('#'));
+    let prev = 13;
+    for (let y = 1; y < 62; y++) {
+        const c = Math.round(13 + Math.sin(y * 0.16) * 7);
+        const a = Math.min(prev, c) - 2, b = Math.max(prev, c) + 2;
+        for (let x = a; x <= b; x++) g[y][x] = (y % 9 === 4) ? 'L' : '.';
+        // carvings on the walls (and an ancient carver, every so often)
+        if (y % 7 === 2) { g[y][a - 1] = 'C'; if (y % 14 === 2) g[y][a] = 'k'; }
+        if (y % 7 === 5) { g[y][b + 1] = 'C'; }
+        prev = c;
+    }
+    g[2][13] = 'P';
+    // the bottom of the world: a huge empty dark core
+    for (let y = 62; y < h - 1; y++) for (let x = 1; x < w - 1; x++) g[y][x] = '.';
+    for (let y = 66; y < h - 1; y++) for (let x = 6; x < w - 6; x++) if (Math.hypot(x + 0.5 - 13, y - 70) < 6.5) g[y][x] = 'O';
+    for (let x = 8; x < 18; x++) g[64][x] = 'E';
+    return g.map((r) => r.join(''));
+}
+const CORE_THEME = {
+    tileChars: '#.LCEO',
+    solid: '#CO',
+    floor: '.',
+    groundChars: '.LE',
+    drawTile(ctx, L, t, tx, ty, px, py, time) {
+        const v = tileHash(tx, ty);
+        if (t === '#' || t === 'C') {
+            ctx.fillStyle = ['#241c18', '#211a16', '#28201b'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+            if (t === 'C') { ctx.fillStyle = '#3a2e26'; ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4); drawCarving(ctx, px + 4, py + 4, TILE - 8, v % 2 ? 0 : 3, 'rgba(255,190,120,0.8)'); }
+            return;
+        }
+        if (t === 'O') { ctx.fillStyle = '#05040a'; ctx.fillRect(px, py, TILE, TILE); return; }
+        ctx.fillStyle = ['#3a3028', '#362c25', '#3e332b'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+        if (t === 'L') { ctx.fillStyle = '#2a221c'; ctx.fillRect(px, py + TILE - 14, TILE, 14); ctx.fillStyle = '#4a3e34'; ctx.fillRect(px, py + TILE - 16, TILE, 3); }
+        if (t === 'E') { ctx.fillStyle = 'rgba(255,200,120,0.08)'; ctx.fillRect(px, py, TILE, TILE); }
+    },
+};
+const CORE_AREA = {
+    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    get music() { return 'sad'; },
+    get noHud() { return true; },
+    setup(game) {
+        const L = game.level = new Level(makeCoreWalk(), CORE_THEME);
+        game.carvers = [];
+        for (const m of L.monsterSpawns) if (m.kind === 'k') { const n = new NPC(m.x, m.y, pick(['elder', 'ancientKid'])); n.facing = Math.PI; game.npcs.push(n); game.carvers.push(n); }
+        game.coreEdge = { x: 13 * TILE, y: 64.5 * TILE }; game.coreLit = false; game.litT = 0; game.cutPic = null; game.seenCarve = new Set();
+        game.campCheckpoint = L.playerStart;
+    },
+    onEnter(game) {
+        game.allies = []; game.dog.away = true;
+        const st = game.level.playerStart;
+        game.player = new DogPlayer(st.x, st.y);
+        game.showBanner('THE WAY DOWN', 'You are ' + SETTINGS.dogName + ' now. The others follow behind.', 4);
+    },
+    retry(game) { game.enterArea('corewalk'); return true; },
+    update(game, dt) {
+        const p = game.player, pr = game.progress;
+        if (game.coreLit) game.litT += dt;
+        if (game.cinematic) return;
+        // Sparky sees the carvings... of himself
+        for (const n of game.carvers) if (dist(n, p) < 130 && !game.seenCarve.has(n)) {
+            game.seenCarve.add(n);
+            FloatText.add(n.x, n.y - 50, pick(['...Fire Dog...', '*scratch scratch*', '*points at you, then at the wall*']), '#ffd27a', 14);
+            FloatText.add(p.x, p.y - 40, pick(['*tilts head*', '...woof?', '*sniffs the picture*']), '#ffb347', 13);
+        }
+        if (!game.coreLit && dist(p, game.coreEdge) < 140 && !pr.seen.coreEdge) {
+            pr.seen.coreEdge = true; game.cinematic = true; game.cutPic = drawCoreEdgeCut;
+            Dialog.start(STORY.coreEdge, () => { game.cutPic = null; game.cinematic = false; });
+            return;
+        }
+        if (!game.coreLit && pr.seen.coreEdge && dist(p, game.coreEdge) < 200) {
+            game.prompt = { x: p.x, y: p.y - 50, text: 'F = light the core' };
+            if (Input.hit('f')) {
+                game.prompt = null; game.coreLit = true; game.cinematic = true; game.shake = 14; Sound.play('bigfire');
+                game.cutPic = drawCoreLitCut;
+                Dialog.start(STORY.coreLit, () => {
+                    game.cutPic = drawGoodbyeCut;
+                    Dialog.start(STORY.goodbye, () => { game.cutPic = null; pr.done.core = true; game.save(); game.enterArea('home'); });
+                });
+            }
+        } else game.prompt = null;
+    },
+    drawAbove(ctx, game) {
+        const p = game.player, t = game.time, tr = p.trail || [];
+        // the calm living fire, trailing behind Sparky like a river of light
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = Math.max(0, tr.length - 60); i < tr.length - 6; i += 2) { const q = tr[i], k = (i - (tr.length - 60)) / 60; circle(ctx, q.x + Math.sin(t * 3 + i) * 6, q.y - 10 + Math.cos(t * 2 + i) * 5, 10 + k * 8, `rgba(255,${160 + Math.round(k * 60)},70,${0.12 + k * 0.2})`); }
+        ctx.globalCompositeOperation = 'source-over';
+        // the others, following behind. Quiet.
+        const cast = ['hero', 'dana', 'lizard', 'jupiter', 'doc', 'president'];
+        cast.forEach((w, i) => {
+            const q = tr[tr.length - 1 - 60 - i * 8]; if (!q) return;
+            if (w === 'lizard') { ctx.save(); ctx.translate(q.x, q.y); drawLizard(ctx, 0, 0, { facing: Math.PI / 2 }, t); ctx.restore(); }
+            else drawPerson(ctx, q.x, q.y, w === 'hero' ? game.progress.look : SPEAKERS[w].look, { facing: Math.PI / 2, moving: p.moving, walkT: t });
+        });
+    },
+    drawOverlay(ctx, game) {
+        if (typeof document !== 'undefined') {
+            const c = this.dark || (this.dark = document.createElement('canvas'));
+            if (c.width !== VIEW_W || c.height !== VIEW_H) { c.width = VIEW_W; c.height = VIEW_H; }
+            const d = c.getContext('2d');
+            d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, VIEW_W, VIEW_H);
+            d.fillStyle = `rgba(4,3,8,${game.coreLit ? Math.max(0, 0.9 - game.litT * 0.4) : 0.9})`; d.fillRect(0, 0, VIEW_W, VIEW_H);
+            const sx = (x) => x - game.cam.x, sy = (y) => y - game.cam.y, p = game.player, tr = p.trail || [];
+            const holes = [[sx(p.x), sy(p.y) - 10, 210]];
+            for (let i = Math.max(0, tr.length - 60); i < tr.length; i += 6) holes.push([sx(tr[i].x), sy(tr[i].y), 110]);
+            d.globalCompositeOperation = 'destination-out';
+            for (const [x, y, r] of holes) { const g = d.createRadialGradient(x, y, r * 0.3, x, y, r); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.beginPath(); d.arc(x, y, r, 0, 7); d.fill(); }
+            ctx.drawImage(c, 0, 0);
+        }
+        if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
+    },
+    goal(game) { return game.progress.seen.coreEdge ? 'Light the core (F)' : 'Down. All the way down.'; },
+    win() { return { title: '', lines: [] }; },
+};
+
+// ============================================================
+// HOME: up in the sunshine! (Granny, your street, your porch...)
+const HOME_1 = [
+    '########################################',
+    '#gggggggggggggggggggggggggggggggggggggg#',
+    '#ggHHHHggggggggggUUUUUUggggggggHHHHgggg#',
+    '#ggHHHHggggggggggUUUUUUggggggggHHHHgggg#',
+    '#ggHHHHggggggggggUUUUUUggggggggHHHHgggg#',
+    '#gggggggggggggggggpppppgggggggggggggggg#',
+    '#ggggggggggggggggggg=gggggggggggggggggg#',
+    '#======================================#',
+    '#ggggggggggggggggggg=gggggggggggggggggg#',
+    '#ggHHHHgggggg1ggggggg=ggggggggHHHHggggg#',
+    '#ggHHHHggggggggggggg=gggggggggHHHHggggg#',
+    '#ggHHHHgggggggggggg=ggggggggggHHHHggggg#',
+    '#gggggggggggggggggg=gg2gggggggggggggggg#',
+    '#ggggggggggggggggggg=gggggggggggggggggg#',
+    '#======================================#',
+    '#gggggggggggogggggggg=ggggggogggggggggg#',
+    '#ggHHHHgggggggggggggg=ggggggggggHHHHggg#',
+    '#ggHHHHgggg3ggggggggg=ggggggg4ggHHHHggg#',
+    '#ggHHHHggggggggggggg=gggggggggggHHHHggg#',
+    '#gggggggggggggggogggg=ggggggggggggggggg#',
+    '#ggggggggggggggggGgnggggggggggggggggggg#',
+    '#ggggggggggggggggoggg=ggggggggggggggggg#',
+    '#gggggggggggggggggggPgggggggggggggggggg#',
+    '########################################',
+];
+const HOME_THEME = {
+    tileChars: '#g=HUpo',
+    solid: '#HU',
+    floor: 'g',
+    groundChars: 'g=po',
+    drawTile(ctx, L, t, tx, ty, px, py, time) {
+        const v = tileHash(tx, ty);
+        if (t === '#') { ctx.fillStyle = '#5a8a3a'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#3a6a2a'; ctx.beginPath(); ctx.arc(px + 24, py + 22, 22, 0, 7); ctx.fill(); return; }   // bushes all around
+        ctx.fillStyle = ['#7fc45a', '#79bd55', '#84ca5e'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+        if (t === 'g' && v % 9 === 0) { circle(ctx, px + 14, py + 18, 3, pick2(v, ['#ffffff', '#ffe066', '#ff8fa3'])); }
+        if (t === '=') { ctx.fillStyle = '#c9b89a'; ctx.fillRect(px, py, TILE, TILE); if (v % 4 === 0) { ctx.fillStyle = '#b8a888'; ctx.fillRect(px + 8, py + 10, 10, 6); } }
+        if (t === 'p') { ctx.fillStyle = '#a07a52'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#8a6a44'; for (let i = 0; i < 4; i++) ctx.fillRect(px, py + i * 12, TILE, 2); }
+        if (t === 'o') { circle(ctx, px + 24, py + 24, 18, '#5a5a64'); circle(ctx, px + 24, py + 24, 12, '#3a3a44'); ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 24, py + 24, 18, 0, 7); ctx.stroke(); }   // an open hatch
+        if (t === 'H' || t === 'U') {
+            const mine = t === 'U';
+            const first = L.tile(tx - 1, ty) !== t && L.tile(tx, ty - 1) !== t;
+            if (first) {
+                let w = 0, h = 0; while (L.tile(tx + w, ty) === t) w++; while (L.tile(tx, ty + h) === t) h++;
+                const X = px, Y = py, W = w * TILE, Hh = h * TILE;
+                rrect(ctx, X + 4, Y + Hh * 0.35, W - 8, Hh * 0.65, 4, mine ? '#e8c98a' : pick2(v, ['#c9d4e8', '#f2d0d0', '#d4e8c9']));
+                ctx.fillStyle = mine ? '#c0392b' : pick2(v >> 3, ['#7a4a3a', '#5a5a7a', '#3a5a4a']);
+                ctx.beginPath(); ctx.moveTo(X - 4, Y + Hh * 0.4); ctx.lineTo(X + W / 2, Y); ctx.lineTo(X + W + 4, Y + Hh * 0.4); ctx.closePath(); ctx.fill();
+                rrect(ctx, X + W / 2 - 14, Y + Hh - 44, 28, 40, 4, '#6a4a2a');
+                for (const wx of [X + 20, X + W - 50]) { rrect(ctx, wx, Y + Hh * 0.5, 30, 24, 3, '#9be7ff'); ctx.fillStyle = '#ffffff'; ctx.fillRect(wx + 14, Y + Hh * 0.5, 2, 24); }
+                if (mine) outlinedText(ctx, 'HOME', X + W / 2, Y + Hh * 0.42, 16, '#ffffff');
+            }
+        }
+    },
+};
+function pick2(v, arr) { return arr[v % arr.length]; }
+const HOME_FOLKS = {
+    '1': ['hometown1', [['hometown1', 'I forgot how BIG the sky is. I keep falling over looking at it.']]],
+    '2': ['hometown2', [['hometown2', 'A month of letters to deliver. In the SUNSHINE. Best day of my life.']]],
+    '3': ['capcit3', [['capcit3', 'I followed you guys all the way from the capital! On my hoverboard! ...Is that weird?']]],
+    '4': ['hometown1', [['hometown1', 'Is it true? About the dog? The REAL story? I want to hear ALL of it.']]],
+};
+const HOME_AREA = {
+    node: 'backtunnel', map: 'surface', look: 'day', noEmbers: true,
+    get music() { return game.progress.done.ending ? 'cozy' : 'wander'; },
+    setup(game) {
+        const L = game.level = new Level(HOME_1, HOME_THEME);
+        const pr = game.progress;
+        game.folks = [];
+        for (const m of L.monsterSpawns) {
+            if (m.kind === 'G') { game.granny = new NPC(m.x, m.y, 'granny'); game.npcs.push(game.granny); }
+            if (m.kind === 'n') { game.nora = new NPC(m.x, m.y, 'bunnygirl'); game.npcs.push(game.nora); }
+            if (HOME_FOLKS[m.kind]) { const n = new NPC(m.x, m.y, HOME_FOLKS[m.kind][0]); n.lines = HOME_FOLKS[m.kind][1]; game.npcs.push(n); game.folks.push(n); }
+        }
+        const porch = tilesCenter(findTiles(L, 'p'));
+        game.porch = { x: porch.x, y: porch.y };
+        game.cutPic = null;
+        game.campCheckpoint = L.playerStart;
+    },
+    onEnter(game) {
+        const pr = game.progress;
+        if (!pr.done.ending) game.dog.away = true;          // (Sparky stayed behind... or did he?)
+        if (!pr.seen.homeArrive) {
+            game.cinematic = true; game.cutPic = drawHomeArriveCut;
+            Dialog.start(STORY.homeArrive, () => { game.cutPic = null; game.cinematic = false; pr.seen.homeArrive = true; game.save(); game.showBanner('HOME', 'Blue sky. Real clouds. Find Granny.', 3.5); });
+        } else game.showBanner('HOME', pr.done.ending ? 'Blue sky. Your street. Your dog.' : '', 3);
+    },
+    retry(game) { game.enterArea('home'); return true; },
+    update(game, dt) {
+        const p = game.player, pr = game.progress;
+        if (game.cinematic) return;
+        game.prompt = null;
+        if (game.nora && Math.random() < dt * 0.4) FloatText.add(game.nora.x, game.nora.y - 50, pick(['SKY!', 'CLOUDS!', 'Clover, LOOK!', 'BIRDS!']), '#ffb3f0', 13);
+        if (game.granny && dist(game.granny, p) < 90) {
+            game.prompt = { x: game.granny.x, y: game.granny.y - 52, text: 'ENTER = talk to Granny' };
+            if (Input.hit('enter')) { if (!pr.seen.grannyHome) Dialog.start(STORY.grannyHome, () => { pr.seen.grannyHome = true; game.save(); game.showBanner('GO HOME', 'Your house. Up the street.', 3); }); else Dialog.start([['granny', pr.done.ending ? 'Look at him. Gray as a winter cloud. Happiest dog in the world.' : 'Go on, sweetheart. Up the street. Somebody\'s waiting.']]); }
+            return;
+        }
+        for (const n of game.folks) if (dist(n, p) < 80) { game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' }; if (Input.hit('enter')) Dialog.start(n.lines); return; }
+        if (pr.seen.grannyHome && !pr.done.ending && dist(p, game.porch) < 110) {
+            game.cinematic = true; game.cutPic = drawPorchCut;
+            Dialog.start(STORY.porch, () => {
+                game.cutPic = drawLongWayCut;
+                Dialog.start(STORY.longWay, () => {
+                    game.cutPic = drawReunionCut;
+                    Dialog.start(STORY.reunion, () => {
+                        game.cutPic = drawTheEndCut;
+                        Dialog.start(STORY.theEnd, () => {
+                            game.cutPic = null; pr.done.ending = true; game.save();
+                            Credits.start(game);
+                        });
+                    });
+                });
+            });
+        }
+    },
+    drawAbove(ctx, game) {
+        const pr = game.progress, t = game.time;
+        // old Sparky on the porch step, waiting (before the reunion)
+        if (!pr.done.ending && game.porch) {
+            cutDog(ctx, game.porch.x, game.porch.y - 4, 1, t, { old: true, facing: Math.PI / 2 });
+            if (pr.seen.grannyHome && Math.sin(t * 2) > 0.3) outlinedText(ctx, '...', game.porch.x + 16, game.porch.y - 34, 14, '#ffffff');
+        }
+        if (pr.seen.grannyHome && !pr.done.ending && !game.cinematic) for (let y = 19; y >= 7; y -= 3) drawGroundArrow(ctx, 20.5 * TILE, y * TILE, -Math.PI / 2, t);
+    },
+    drawOverlay(ctx, game) {
+        // SUNSHINE (a warm wash + a few clouds drifting by)
+        ctx.fillStyle = 'rgba(255,250,220,0.08)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        for (let i = 0; i < 4; i++) { const x = ((game.time * 12 + i * 300) % (VIEW_W + 300)) - 150; ctx.globalAlpha = 0.18; ellipse(ctx, x, 60 + i * 30, 110, 26, '#ffffff'); ctx.globalAlpha = 1; }
+        if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
+    },
+    cameraTarget(game) { const L = game.level, p = game.player; return { x: clamp(p.x - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(p.y - VIEW_H / 2, 0, L.h * TILE - VIEW_H) }; },
+    goal(game) {
+        const pr = game.progress;
+        if (pr.done.ending) return 'Home. (Thanks for playing!)';
+        return pr.seen.grannyHome ? 'GO HOME (up the street)' : 'Find GRANNY (by the hatch)';
+    },
+    drawHud(ctx, game) { if (!game.progress.seen.grannyHome && game.granny && !game.cinematic) drawPointer(ctx, game, game.granny, 'Granny', '#ffb3f0'); },
+    win() { return { title: '', lines: [] }; },
+};
+
+// ============================================================
+// THE CREDITS
+const Credits = {
+    start(game) { this.t = 0; game.state = 'credits'; Sound.play('win'); },
+    lines() {
+        return [
+            ['FIRE DOG DUNGEON', 44, '#ffb347'], ['', 20], ['THE END', 30, '#ffe066'], ['', 30],
+            ['THE PARTY', 22, '#9be7ff'], [`${game.progress.name}, the hero`, 18], [`${SETTINGS.dogName}, the fire dog (who took the long way)`, 18], ['Officer Dana', 18], [`${SETTINGS.lizardName}, the slimiest friend`, 18], ['Jupiter, sorceress (graduated)', 18], ['Doc, scientist (and maybe a little magic)', 18], ['President Grandly, gymnast', 18], ['', 20],
+            ['AND', 22, '#9be7ff'], ['MEGA-COP 9000 (it was always burning)', 18], ['MINICOP 9000', 18], ['Granny, and Nora, and Clover', 18], ['Mossbeard ......... (he\'s still saying hi)', 18], ['Cap\'n Barnacle, Mr. Clockrete, Rosie, Marisol', 18], ['Chief Brickley, Warden Knuckles, Vice President Vale', 18], ['and Gideon, learning to help', 18], ['', 20],
+            ['IDEAS, STORY, AND BOSSES BY', 22, '#9be7ff'], ['Raf, Nora, and Dad', 22, '#ffe066'], ['(the DICE was Raf\'s idea. So was Chief Brickley on the roof.)', 15], ['(Clover was Nora\'s idea. Obviously.)', 15], ['', 20],
+            ['THANKS FOR PLAYING!', 30, '#ffb347'], ['', 10], ['ENTER = back home (old Sparky is waiting)', 16, '#b6ff9e'],
+        ];
+    },
+    update(dt, game) { this.t += dt; if (this.t > 4 && Input.hit('enter', ' ')) { game.enterArea('home'); } },
+    draw(ctx, game) {
+        ctx.fillStyle = '#0a0a18'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+        for (let i = 0; i < 80; i++) circle(ctx, (i * 137) % VIEW_W, (i * 251) % VIEW_H, (i % 3) * 0.6 + 0.6, `rgba(255,255,255,${0.4 + Math.sin(this.t * 2 + i) * 0.3})`);
+        const L = this.lines(); let y = VIEW_H + 20 - this.t * 48;
+        const total = L.reduce((s, l) => s + (l[1] || 18) * 1.7, 0);
+        if (y + total < VIEW_H * 0.6) y = VIEW_H * 0.6 - total;              // (stops when the last line is on screen)
+        for (const [text, size, color] of L) { outlinedText(ctx, text, VIEW_W / 2, y, size || 18, color || '#ffffff'); y += (size || 18) * 1.7; }
+        cutDog(ctx, VIEW_W - 120, VIEW_H - 60, 2, this.t, { old: true, facing: Math.PI });
+        cutDog(ctx, 120, VIEW_H - 60, 2, this.t, { facing: 0, id: 'c' });
+    },
+};
+
+// the ending's helpers on the Dog: an old, gray Sparky after you've beaten the game

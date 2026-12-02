@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fire Dog Dungeon</title>
+    <style>
+        html, body {
+            margin: 0;
+            height: 100%;
+            background: #07050a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        /* The game is drawn on this "canvas" - think of it as a magic whiteboard
+           that the computer redraws 60 times every second. */
+        canvas {
+            display: block;
+            max-width: 100vw;
+            max-height: 100vh;
+            aspect-ratio: 960 / 640;
+            background: #0d0a10;
+            box-shadow: 0 0 60px rgba(255, 90, 30, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game" width="960" height="640"></canvas>
+
+    <!-- The game is split into files, one job each. Order matters:
+         each file can use things from the files ABOVE it. -->
+    <script src="js/settings.js"></script>        <!-- numbers you can change! -->
+    <script src="js/engine.js"></script>          <!-- keyboard, sparkles, sounds -->
+    <script src="js/level.js"></script>           <!-- the dungeon map + how maps work -->
+    <script src="js/people.js"></script>          <!-- how people are drawn -->
+    <script src="js/weapons.js"></script>         <!-- swords, spears, hammers... -->
+    <script src="js/player.js"></script>          <!-- you! -->
+    <script src="js/dog.js"></script>             <!-- your fire-breathing dog -->
+    <script src="js/monsters.js"></script>        <!-- the strange underground creatures -->
+    <script src="js/frog_boss.js"></script>       <!-- KING CROAKUS -->
+    <script src="js/surface_enemies.js"></script> <!-- robbers, Shades, police... -->
+    <script src="js/tech_enemies.js"></script>    <!-- drones, turrets, robots! -->
+    <script src="js/robot_boss.js"></script>      <!-- MEGA-COP 9000 + COMMANDER GLOOM -->
+    <script src="js/city.js"></script>            <!-- CINDER CITY -->
+    <script src="js/hq.js"></script>              <!-- POLICE HQ -->
+    <script src="js/jail.js"></script>            <!-- CINDER CITY JAIL -->
+    <script src="js/caves.js"></script>           <!-- THE DRIPPY CAVES (Secret Tunnels) -->
+    <script src="js/scary_cave.js"></script>      <!-- THE SHIVERING DARK (spooky!) -->
+    <script src="js/tail_cave.js"></script>       <!-- THE RUMBLY CAVERNS + Uncle Doug -->
+    <script src="js/wide_open.js"></script>       <!-- THE WIDE OPEN (the open world!) + the inn -->
+    <script src="js/mountain.js"></script>        <!-- MT. MUSHROOM + the FIRE-SKI RUN -->
+    <script src="js/clockville.js"></script>      <!-- CLOCKVILLE + Mr. Clockrete + the Shade swarm -->
+    <script src="js/harbor.js"></script>          <!-- THE LOW ROAD + HARBOR TOWN + WAREHOUSE 9 -->
+    <script src="js/rowboat.js"></script>         <!-- rowing under the docks (FIRST PERSON!) -->
+    <script src="js/reef.js"></script>            <!-- snorkeling: THE REEF + the Kraken + the trident -->
+    <script src="js/coast.js"></script>           <!-- THE COAST ROAD + the Warden's 3 toughest guards -->
+    <script src="js/resort.js"></script>          <!-- THE RESORT: the welcome putt, the TV studio, KING BONGO -->
+    <script src="js/kayak.js"></script>           <!-- THE KAYAK ESCAPE back to Harbor Town -->
+    <script src="js/reaper.js"></script>          <!-- side quest: THE GRIM REAPER (Wide Open) -->
+    <script src="js/hush.js"></script>            <!-- THE BACK WAY + HUSH CITY + the Quiet Room -->
+    <script src="js/glide.js"></script>           <!-- THE PARAGLIDER ESCAPE -->
+    <script src="js/granny.js"></script>          <!-- SAVE GRANNY (+ the flashback, + the tunnel) -->
+    <script src="js/capital.js"></script>
+    <script src="js/train.js"></script>             <!-- THE CLOCKVILLE EXPRESS (the train) -->
+    <script src="js/soccer.js"></script>            <!-- SOCCER in Clockville (just for fun) -->
+    <script src="js/heli.js"></script>              <!-- THE HELICOPTER CLIMB -->
+    <script src="js/ending.js"></script>            <!-- THE CRACK IN THE SKY (the ending!) -->
+    <script src="js/ending_cuts.js"></script>       <!-- the ending's picture scenes -->         <!-- THE CAPITAL (MEGA-COP vs 9 Trillion, the President) -->
+    <script src="js/story.js"></script>           <!-- the story + speech bubbles -->
+    <script src="js/story_hush.js"></script>      <!-- the story for Hush City -->
+    <script src="js/story_granny.js"></script>    <!-- the story for Save Granny -->
+    <script src="js/story_capital.js"></script>
+    <script src="js/story_ending.js"></script>     <!-- the story for the ending -->   <!-- the story for the Capital -->
+    <script src="js/party.js"></script>           <!-- friends who join your party -->
+    <script src="js/picker.js"></script>          <!-- the character picker -->
+    <script src="js/worldmap.js"></script>        <!-- the World Map -->
+    <script src="js/shop.js"></script>            <!-- Flint's shop -->
+    <script src="js/areas.js"></script>           <!-- the rules for each place -->
+    <script src="js/game.js"></script>            <!-- puts it all together -->
+</body>
+</html>

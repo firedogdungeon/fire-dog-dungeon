@@ -1,0 +1,343 @@
+// ============================================================
+//  PEOPLE.JS - how every person in the game gets drawn
+//
+//  You, the police, robbers, the Shades, the shopkeeper...
+//  they ALL use drawPerson(). A "look" says what they wear:
+//
+//    skin, hair, hairStyle, outfit, shirt, accent, pants,
+//    shoes, hat, mask, mustache, glasses
+//
+//  Also in here: talking characters (NPCs) and flying things
+//  (police shots and Shade magic orbs).
+// ============================================================
+
+function drawPerson(ctx, x, y, look, o = {}) {
+    const facing = o.facing === undefined ? Math.PI / 2 : o.facing;
+    const step = o.moving ? Math.sin((o.walkT || 0) * 14) : 0;
+    const bob = -Math.abs(step) * 2 + (o.lift || 0);
+    const fx = Math.cos(facing), fy = Math.sin(facing);
+    const away = fy < -0.6;
+    const outfit = look.outfit || 'tee';
+    const shirt = look.shirt, accent = look.accent || '#ffd23f';
+
+    if (!o.noShadow) ellipse(ctx, x, y + 13, 13, 5, 'rgba(0,0,0,0.35)');
+
+    // ---- a cape goes BEHIND you (unless you're walking away) ----
+    const drawCape = () => {
+        const sway = Math.sin((o.walkT || 0) * 7) * (o.moving ? 3 : 1);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.moveTo(x - 10, y - 10 + bob); ctx.lineTo(x + 10, y - 10 + bob);
+        ctx.lineTo(x + 14 + sway, y + 13); ctx.lineTo(x - 14 + sway, y + 13);
+        ctx.closePath(); ctx.fill();
+    };
+    if (outfit === 'cape' && !away) drawCape();
+
+    // ---- legs ----
+    if (outfit === 'robe') {
+        ctx.fillStyle = shirt;
+        ctx.beginPath();
+        ctx.moveTo(x - 9, y - 2 + bob); ctx.lineTo(x + 9, y - 2 + bob);
+        ctx.lineTo(x + 13, y + 12 + bob); ctx.lineTo(x - 13, y + 12 + bob);
+        ctx.closePath(); ctx.fill();
+    } else {
+        ctx.fillStyle = look.pants;
+        ctx.fillRect(x - 7, y + 2 + step * 2, 5, 9);
+        ctx.fillRect(x + 2, y + 2 - step * 2, 5, 9);
+        ctx.fillStyle = look.shoes || '#1b1b1b';
+        ctx.fillRect(x - 8, y + 10 + step * 2, 7, 4);
+        ctx.fillRect(x + 1, y + 10 - step * 2, 7, 4);
+    }
+
+    // ---- body (the outfit) ----
+    const by = y - 10 + bob;
+    const body = outfit === 'armor' ? '#aeb8c4' : shirt;
+    rrect(ctx, x - 10, by, 20, 16, 5, body);
+    switch (outfit) {
+        case 'hoodie':
+            rrect(ctx, x - 6, by + 9, 12, 5, 2, shadeColor(shirt, -30));
+            ctx.fillStyle = accent;
+            ctx.fillRect(x - 3, by + 1, 1.5, 6); ctx.fillRect(x + 2, by + 1, 1.5, 6);
+            break;
+        case 'jacket':
+            ctx.fillStyle = accent; ctx.fillRect(x - 3, by, 6, 16);
+            ctx.fillStyle = shadeColor(shirt, -35); ctx.fillRect(x - 4, by, 1.5, 16); ctx.fillRect(x + 2.5, by, 1.5, 16);
+            break;
+        case 'armor':
+            ctx.fillStyle = '#8a95a3'; ctx.fillRect(x - 10, by + 7, 20, 2);
+            circle(ctx, x, by + 4, 3, accent);
+            circle(ctx, x - 10, by + 2, 4.5, '#d3dbe4'); circle(ctx, x + 10, by + 2, 4.5, '#d3dbe4');
+            break;
+        case 'cape':
+            circle(ctx, x - 6, by + 1, 2, '#ffd23f'); circle(ctx, x + 6, by + 1, 2, '#ffd23f');
+            break;
+        case 'uniform':
+            ctx.fillStyle = '#111'; ctx.fillRect(x - 10, by + 11, 20, 3);
+            circle(ctx, x - 4, by + 5, 2.6, '#ffd23f');
+            break;
+        case 'stripes':
+            ctx.fillStyle = '#222';
+            for (let i = 0; i < 3; i++) ctx.fillRect(x - 10, by + 3 + i * 4.5, 20, 2);
+            break;
+        case 'apron':
+            rrect(ctx, x - 7, by + 2, 14, 15, 3, '#f2efe6');
+            break;
+        case 'robe':
+            ctx.fillStyle = accent; ctx.fillRect(x - 10, by + 10, 20, 2);
+            break;
+    }
+    // hands
+    const hand = outfit === 'robe' ? shadeColor(shirt, 15) : look.skin;
+    circle(ctx, x - 11, y - 3 + bob, 3.5, hand);
+    circle(ctx, x + 11, y - 3 + bob, 3.5, hand);
+    if (outfit === 'cape' && away) drawCape();
+
+    // ---- head ----
+    const hy = y - 20 + bob;
+    if (look.hat === 'hood' && !away) circle(ctx, x, hy + 1, 14, shadeColor(shirt, -20));
+    if (look.hairStyle === 'ponytail' && !away) ellipse(ctx, x + 12, hy + 5, 4, 8, look.hair);
+    circle(ctx, x, hy, 11, look.skin);
+    if (!away) {
+        const ex = fx * 3.5, ey = Math.max(0, fy) * 2;
+        if (o.glowEyes) {
+            ctx.globalCompositeOperation = 'lighter';
+            circle(ctx, x - 4 + ex, hy + 1 + ey, 4.5, 'rgba(180,90,255,0.5)');
+            circle(ctx, x + 4 + ex, hy + 1 + ey, 4.5, 'rgba(180,90,255,0.5)');
+            ctx.globalCompositeOperation = 'source-over';
+            circle(ctx, x - 4 + ex, hy + 1 + ey, 2.2, '#e9c8ff');
+            circle(ctx, x + 4 + ex, hy + 1 + ey, 2.2, '#e9c8ff');
+        } else {
+            circle(ctx, x - 4 + ex, hy + 1 + ey, 1.9, '#1b1b2f');
+            circle(ctx, x + 4 + ex, hy + 1 + ey, 1.9, '#1b1b2f');
+        }
+        if (look.glasses) {
+            ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(x - 4 + ex, hy + 1 + ey, 3.5, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x + 4 + ex, hy + 1 + ey, 3.5, 0, Math.PI * 2); ctx.stroke();
+        }
+        if (look.sunglasses) { rrect(ctx, x - 8 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); rrect(ctx, x + 1 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); }
+        if (look.mustache) rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.mustache);
+        if (look.mask) {
+            ctx.fillStyle = look.mask;
+            ctx.beginPath();
+            ctx.moveTo(x - 11, hy + 3); ctx.lineTo(x + 11, hy + 3); ctx.lineTo(x + 9, hy + 8);
+            ctx.lineTo(x + ex, hy + 12); ctx.lineTo(x - 9, hy + 8);
+            ctx.closePath(); ctx.fill();
+        }
+    }
+    if (look.hat !== 'hood') drawHairStyle(ctx, x, hy, look, away);
+    drawHat(ctx, x, hy, look, away);
+}
+
+function drawHairStyle(ctx, x, hy, look, away) {
+    const s = look.hairStyle;
+    ctx.fillStyle = look.hair;
+    if (s === 'bald') return;
+    if (s === 'long') {
+        ctx.fillRect(x - 12, hy - 2, 5, 19);
+        ctx.fillRect(x + 7, hy - 2, 5, 19);
+        if (away) ctx.fillRect(x - 12, hy, 24, 17);
+    }
+    if (s === 'ponytail' && away) { circle(ctx, x, hy + 4, 5, look.hair); ellipse(ctx, x, hy + 12, 4, 7, look.hair); }
+    if (s === 'bun') circle(ctx, x, hy - 12, 6, look.hair);
+    if (s === 'mohawk') {
+        ctx.fillStyle = look.hair;
+        ctx.beginPath();
+        ctx.moveTo(x - 3, hy - 8);
+        ctx.lineTo(x - 4, hy - 17); ctx.lineTo(x - 1, hy - 13); ctx.lineTo(x, hy - 22);
+        ctx.lineTo(x + 2, hy - 13); ctx.lineTo(x + 5, hy - 18); ctx.lineTo(x + 3, hy - 8);
+        ctx.closePath(); ctx.fill();
+        return;
+    }
+    ctx.fillStyle = look.hair;
+    ctx.beginPath();
+    ctx.arc(x, hy - 1, 12, Math.PI, 0);
+    ctx.fill();
+    if (s === 'spiky') {
+        ctx.beginPath();
+        ctx.moveTo(x - 12, hy - 3);
+        for (let i = 0; i < 4; i++) {
+            const sx = x - 12 + i * 6;
+            ctx.lineTo(sx + 3, hy - 19 + (i % 2) * 4);
+            ctx.lineTo(sx + 6, hy - 9);
+        }
+        ctx.lineTo(x + 12, hy - 3);
+        ctx.closePath(); ctx.fill();
+    }
+    if (s === 'curly') {
+        for (let i = 0; i < 7; i++) circle(ctx, x - 11 + i * 3.7, hy - 7 - Math.sin((i / 6) * Math.PI) * 5, 4.6, look.hair);
+        circle(ctx, x - 12, hy + 1, 4, look.hair); circle(ctx, x + 12, hy + 1, 4, look.hair);
+    }
+    if (away) circle(ctx, x, hy, 11, look.hair);
+}
+
+function drawHat(ctx, x, hy, look, away) {
+    const c = look.hatColor || look.accent || '#c62828';
+    switch (look.hat) {
+        case 'cap':     // police cap
+            ctx.fillStyle = '#16233d';
+            ctx.beginPath(); ctx.arc(x, hy - 3, 12, Math.PI, 0); ctx.fill();
+            ctx.fillRect(x - 12, hy - 6, 24, 4);
+            if (!away) { rrect(ctx, x - 13, hy - 4, 26, 4, 2, '#0c1526'); circle(ctx, x, hy - 9, 2.6, '#ffd23f'); }
+            break;
+        case 'beanie':
+            ctx.fillStyle = c;
+            ctx.beginPath(); ctx.arc(x, hy - 2, 12.5, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = shadeColor(c, -35); ctx.fillRect(x - 12.5, hy - 5, 25, 4);
+            circle(ctx, x, hy - 15, 4, '#f5f5f5');
+            break;
+        case 'headband':
+            ctx.fillStyle = c; ctx.fillRect(x - 11.5, hy - 8, 23, 4);
+            if (away) { ctx.fillRect(x - 2, hy - 6, 3, 9); ctx.fillRect(x + 1, hy - 6, 3, 7); }
+            break;
+        case 'captain': {   // a big sea captain's hat (with a gold anchor)
+            ctx.fillStyle = '#1b1b2f';
+            ctx.beginPath(); ctx.moveTo(x - 19, hy - 5); ctx.quadraticCurveTo(x, hy - 30, x + 19, hy - 5); ctx.quadraticCurveTo(x, hy - 12, x - 19, hy - 5); ctx.fill();
+            ctx.fillStyle = '#c9a24a'; ctx.fillRect(x - 15, hy - 8, 30, 2);
+            if (!away) { ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x, hy - 20); ctx.lineTo(x, hy - 12); ctx.moveTo(x - 3, hy - 17); ctx.lineTo(x + 3, hy - 17); ctx.stroke(); ctx.beginPath(); ctx.arc(x, hy - 14, 3, 0.2, Math.PI - 0.2); ctx.stroke(); }
+            break;
+        }
+        case 'crown':
+            ctx.fillStyle = '#ffd23f';
+            ctx.beginPath();
+            ctx.moveTo(x - 9, hy - 8); ctx.lineTo(x - 10, hy - 20); ctx.lineTo(x - 5, hy - 13);
+            ctx.lineTo(x, hy - 22); ctx.lineTo(x + 5, hy - 13); ctx.lineTo(x + 10, hy - 20); ctx.lineTo(x + 9, hy - 8);
+            ctx.closePath(); ctx.fill();
+            circle(ctx, x, hy - 12, 2, '#ff4d6d');
+            break;
+        case 'hood': {
+            const hood = shadeColor(look.shirt, -20);
+            if (away) { circle(ctx, x, hy, 14, hood); break; }
+            ctx.fillStyle = hood;
+            ctx.beginPath(); ctx.arc(x, hy - 1, 14, Math.PI, 0); ctx.fill();
+            ctx.fillRect(x - 14, hy - 1, 4, 13); ctx.fillRect(x + 10, hy - 1, 4, 13);
+            break;
+        }
+    }
+}
+
+// Is this something you (and your friends) should attack?
+function isHostile(e) { return !e.dead && !e.friendly && e.canBeHit(); }
+
+// ------------------------------------------------------------
+// NPC = a character you can talk to. Walk up and press ENTER!
+// (Who they are and what they say is in story.js)
+class NPC {
+    constructor(x, y, who) {
+        this.x = x; this.y = y;
+        this.r = 14;
+        this.who = who;
+        this.look = SPEAKERS[who].look;
+        this.facing = Math.PI / 2;
+        this.t = rand(0, 5);
+    }
+    update(dt, game) {
+        this.t += dt;
+        const p = game.player;
+        if (dist(this, p) < 150) this.facing = angleTo(this, p);
+        // you can't walk through people
+        const d = dist(this, p), overlap = this.r + p.r - d;
+        if (overlap > 0 && d > 0) moveAndCollide(p, (p.x - this.x) / d * overlap, (p.y - this.y) / d * overlap, game.level);
+    }
+    draw(ctx, time) {
+        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing });
+        if (this.mark && this.mark()) outlinedText(ctx, '!', this.x, this.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
+        if (this.who === 'hotdog') {           // Hank's hot dog cart
+            rrect(ctx, this.x + 14, this.y - 6, 30, 16, 3, '#c0392b');
+            ctx.fillStyle = '#f2efe6'; ctx.fillRect(this.x + 14, this.y - 2, 30, 3);
+            circle(ctx, this.x + 18, this.y + 12, 4, '#222'); circle(ctx, this.x + 40, this.y + 12, 4, '#222');
+            ctx.fillStyle = '#ffe066'; ctx.fillRect(this.x + 16, this.y - 24, 26, 14);
+            outlinedText(ctx, 'HOT DOGS', this.x + 29, this.y - 17, 7, '#c0392b');
+        }
+    }
+}
+
+// ------------------------------------------------------------
+// SHOT = something flying through the air.
+//   team 'police' = good guys' shots (only hit bad guys)
+//   team 'bad'    = shots aimed at YOU (dodge them!)
+class Shot {
+    constructor(x, y, angle, o) {
+        this.x = x; this.y = y;
+        this.vx = Math.cos(angle) * o.speed; this.vy = Math.sin(angle) * o.speed;
+        this.angle = angle;
+        this.team = o.team;
+        this.damage = o.damage;
+        this.r = o.r || 4;
+        this.life = o.life || 1.5;
+        this.kind = o.kind || 'pellet';
+        this.text = o.text || '';        // for 'word' shots (Chief Brickley's megaphone!)
+        this.color = o.color || (o.team === 'police' ? '#ffe066' : '#ff6fd8');
+        this.dead = false;
+        this.t = 0;
+    }
+    update(dt, game) {
+        this.t += dt; this.life -= dt;
+        this.x += this.vx * dt; this.y += this.vy * dt;
+        if (this.life <= 0) { this.dead = true; return; }
+        if (game.level.isSolid(Math.floor(this.x / TILE), Math.floor(this.y / TILE))) {
+            this.dead = true;
+            sparkleBurst(this.x, this.y, this.color, 4);
+            return;
+        }
+        if (this.team === 'bad') {
+            const p = game.player;
+            if (p.hp > 0 && dist(this, p) < p.r + this.r - 2) {
+                p.hurt(this.damage, this.x - this.vx, this.y - this.vy, game);
+                this.dead = true;
+                sparkleBurst(this.x, this.y, this.color, 6);
+            } else if (game.progress.partyHealth) {
+                for (const f of partyFriends(game)) {
+                    if (f.invuln > 0 || dist(this, f) > f.r + this.r - 2) continue;
+                    hurtFriend(f, this.damage, this.x - this.vx, this.y - this.vy, game);
+                    this.dead = true;
+                    sparkleBurst(this.x, this.y, this.color, 6);
+                    break;
+                }
+            }
+        } else {
+            for (const e of game.enemies) {
+                if (!isHostile(e) || dist(this, e) > e.r + this.r) continue;
+                e.takeHit(this.damage, this.angle, 120, game);
+                this.dead = true;
+                sparkleBurst(this.x, this.y, this.color, 5);
+                break;
+            }
+        }
+    }
+    draw(ctx) {
+        if (this.kind === 'word') {      // a big shouted word flying at you
+            outlinedText(ctx, this.text, this.x, this.y, 18 + Math.sin(this.t * 14) * 2, '#ffe066');
+            return;
+        }
+        if (this.kind === 'slime') {     // a glob of green slime
+            circle(ctx, this.x, this.y, this.r, '#59d14f');
+            circle(ctx, this.x - 3, this.y - 3, this.r * 0.35, '#d8ffd0');
+            return;
+        }
+        if (this.kind === 'rock') {      // a flying rock
+            circle(ctx, this.x, this.y, this.r, '#6e7468');
+            circle(ctx, this.x - 2, this.y - 3, this.r * 0.45, '#858c7e');
+            return;
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        if (this.kind === 'fireball') {        // a real FIRE BALL (with a flaming tail)
+            for (let i = 1; i < 5; i++) circle(ctx, this.x - this.vx * 0.012 * i, this.y - this.vy * 0.012 * i, this.r * (1 - i * 0.18), i % 2 ? '#ff9f1c' : '#ffd23f');
+            circle(ctx, this.x, this.y, this.r * 1.7, 'rgba(255,120,30,0.35)');
+            circle(ctx, this.x, this.y, this.r, '#ff6a1a'); circle(ctx, this.x, this.y, this.r * 0.55, '#fff1b8');
+        } else if (this.kind === 'orb') {
+            const pulse = 1 + Math.sin(this.t * 18) * 0.15;
+            circle(ctx, this.x, this.y, this.r * 1.9 * pulse, 'rgba(142,68,255,0.35)');
+            circle(ctx, this.x, this.y, this.r * pulse, '#b48cff');
+            circle(ctx, this.x, this.y, this.r * 0.45, '#ffffff');
+        } else {
+            ctx.strokeStyle = this.color; ctx.lineWidth = 4; ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(this.x - this.vx * 0.025, this.y - this.vy * 0.025);
+            ctx.lineTo(this.x, this.y);
+            ctx.stroke();
+            circle(ctx, this.x, this.y, 2.5, '#ffffff');
+        }
+        ctx.globalCompositeOperation = 'source-over';
+    }
+}
