@@ -864,7 +864,7 @@ const WIDE_AREA = {
 
         // story triggers
         const T = game.triggers;
-        if (T.glimpse && !pr.seen.oldSparky1 && dist(p, T.glimpse) < 110) this.startGlimpse(game);
+        // (the old gray fire dog on the ledge was removed: Sparky is down at the core the whole time)
         if (T.nest && !pr.seen.danaNest && dist(p, T.nest) < 120 && pr.party.includes('dana')) { pr.seen.danaNest = true; game.save(); Dialog.start(STORY.danaNest); }
 
         // walk into the inn, or into Flint's Wagon

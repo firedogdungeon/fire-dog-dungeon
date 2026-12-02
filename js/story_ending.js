@@ -343,7 +343,6 @@ Object.assign(STORY, {
         ['narrator', 'And one day, he remembered something. Being a puppy. Being FOUND.'],
         ['narrator', 'So he sent a little ember of himself, all the way up through the ground... right to the spot where a kid would find it.'],
         ['narrator', 'A puppy, with a flame on the tip of his tail.'],
-        ['narrator', 'And then he waited. Deep in the tunnels. Watching from the ledges, when you walked by. Every time.'],
         ['narrator', 'He waited until the core could burn all by itself. Until it didn\'t need him anymore. And then, at last... he walked home.'],
     ],
     reunion: [

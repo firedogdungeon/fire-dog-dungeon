@@ -329,15 +329,8 @@ function drawLongWayCut(ctx, time) {
         cutDog(ctx, 380, 400, 2.4, time, { facing: Math.PI, id: 'pup' });
         cutPerson(ctx, 'hero', 300, 430, 1.9, 0, { young: true });
         outlinedText(ctx, 'a few years ago...', VIEW_W / 2, 40, 18, '#ffffff');
-    } else if (i === 7) {
-        // waiting in the deep tunnels, watching from the ledges as you go by
-        cutSky(ctx, '#1a1a24', '#0a0a10');
-        rrect(ctx, 560, 90, 300, 30, 6, '#3a3a46');
-        cutDog(ctx, 700, 82, 2.4, time, { old: true, facing: Math.PI });
-        cutParty(ctx, 340, 410, 0.7, time, { list: ['hero', 'dog', 'dana', 'lizard'], young: true });
-        ctx.globalCompositeOperation = 'lighter'; circle(ctx, 700, 60, 30, 'rgba(255,170,60,0.15)'); ctx.globalCompositeOperation = 'source-over';
     } else {
-        // the sky turns blue... and he walks home
+        // the core burns all by itself now... and he walks home
         drawSunnyStreet(ctx, time);
         drawHouse(ctx, 620, 180, 260, 140, '#e8c98a', '#c0392b', true);
         cutDog(ctx, 200 + ((time * 40) % 400), 400, 2.4, time, { old: true, facing: 0, moving: true });
