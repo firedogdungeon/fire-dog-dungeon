@@ -198,7 +198,7 @@ const game = {
     },
 
     makeHero(spot) {
-        const p = new Player(spot.x, spot.y, this.progress.look);
+        const p = new Player(spot.x, spot.y, heroLook(this.progress));
         p.maxHp = SETTINGS.playerHearts + this.progress.bonusHearts + (this.progress.seen.dougScale ? 1 : 0) + (this.progress.rested ? 1 : 0);
         p.hp = p.maxHp;
         p.weaponId = this.progress.weapon;

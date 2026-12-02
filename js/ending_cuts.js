@@ -15,7 +15,7 @@ function cutParty(ctx, x, y, s, time, o = {}) {
         if (w === 'dog') cutDog(ctx, xx, y - 6 - hop, s * 1.4, time, { facing: o.facing === undefined ? 0 : o.facing, old: o.oldDog });
         else if (w === 'lizard') cutLizard(ctx, xx, y - 10 - hop, s * 1.2, time, o.facing === undefined ? Math.PI / 2 : o.facing);
         else if (w === 'minicop') drawMiniCop(ctx, xx, y - hop, s, time);
-        else cutPerson(ctx, w, xx, y - hop, s * 1.3, o.facing === undefined ? Math.PI / 2 : o.facing);
+        else cutPerson(ctx, w, xx, y - hop, s * 1.3, o.facing === undefined ? Math.PI / 2 : o.facing, { young: o.young });
     });
 }
 function cutCrack(ctx, x, y, w, time, open = 1) {
@@ -312,7 +312,7 @@ function drawLongWayCut(ctx, time) {
         cutDog(ctx, 260, 380, 3.4, time, { old: true, facing: 0 });
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(620, 200, 240, 140, 0, 0, 7); ctx.fill();
         for (const [x, y, r] of [[380, 320, 18], [340, 350, 11]]) circle(ctx, x, y, r, 'rgba(255,255,255,0.9)');
-        cutPerson(ctx, 'hero', 560, 290, 1.8, 0); cutDog(ctx, 680, 280, 1.6, time, { facing: Math.PI, id: 'pup' });
+        cutPerson(ctx, 'hero', 560, 290, 1.8, 0, { young: true }); cutDog(ctx, 680, 280, 1.6, time, { facing: Math.PI, id: 'pup' });
         outlinedText(ctx, '♥', 620, 150, 26, '#ff8fa3');
     } else if (i === 5) {
         // the ember, floating up through the rock... layer by layer
@@ -327,14 +327,14 @@ function drawLongWayCut(ctx, time) {
         ctx.fillStyle = '#7fc45a'; ctx.fillRect(0, 330, VIEW_W, 120);
         drawHouse(ctx, 600, 190, 260, 140, '#e8c98a', '#c0392b', true);
         cutDog(ctx, 380, 400, 2.4, time, { facing: Math.PI, id: 'pup' });
-        cutPerson(ctx, 'hero', 300, 430, 1.9, 0);
+        cutPerson(ctx, 'hero', 300, 430, 1.9, 0, { young: true });
         outlinedText(ctx, 'a few years ago...', VIEW_W / 2, 40, 18, '#ffffff');
     } else if (i === 7) {
         // waiting in the deep tunnels, watching from the ledges as you go by
         cutSky(ctx, '#1a1a24', '#0a0a10');
         rrect(ctx, 560, 90, 300, 30, 6, '#3a3a46');
         cutDog(ctx, 700, 82, 2.4, time, { old: true, facing: Math.PI });
-        cutParty(ctx, 340, 410, 0.7, time, { list: ['hero', 'dog', 'dana', 'lizard'] });
+        cutParty(ctx, 340, 410, 0.7, time, { list: ['hero', 'dog', 'dana', 'lizard'], young: true });
         ctx.globalCompositeOperation = 'lighter'; circle(ctx, 700, 60, 30, 'rgba(255,170,60,0.15)'); ctx.globalCompositeOperation = 'source-over';
     } else {
         // the sky turns blue... and he walks home
@@ -348,12 +348,8 @@ function drawReunionCut(ctx, time) {
     drawSunnyStreet(ctx, time);
     drawHouse(ctx, 520, 160, 340, 170, '#e8c98a', '#c0392b', true);
     cutPerson(ctx, 'hero', 380, 430, 2.6, 0);
-    cutDog(ctx, i === 0 ? 690 : 420, i === 0 ? 340 : 350 - Math.abs(Math.sin(time * 8)) * 8, 3, time, { old: true, facing: Math.PI });
-    if (i >= 1) for (let k = 0; k < 3; k++) outlinedText(ctx, '♥', 380 + Math.sin(time * 2 + k * 2) * 60, 260 - ((time * 40 + k * 30) % 90), 20, '#ff8fa3');
-    if (i >= 4) cutParty(ctx, 160, 440, 0.7, time, { list: ['dana', 'lizard', 'jupiter'], facing: 0 });
-    if (i >= 6) drawMiniCop(ctx, 470, 440, 1.8, time);
-    if (i >= 8) { cutPerson(ctx, 'doc', 820, 445, 1.8, Math.PI); cutPerson(ctx, 'president', 900, 445, 1.8, Math.PI); }
-    if (i >= 12) cutPerson(ctx, 'granny', 80, 440, 1.8, 0);
+    cutDog(ctx, i === 0 ? 690 : 430, i === 0 ? 340 : 350 - Math.abs(Math.sin(time * 8)) * 8, 3, time, { old: true, facing: Math.PI });
+    if (i >= 1) for (let k = 0; k < 4; k++) outlinedText(ctx, '♥', 400 + Math.sin(time * 2 + k * 2) * 70, 250 - ((time * 40 + k * 30) % 100), 20, '#ff8fa3');
 }
 function drawTheEndCut(ctx, time) {
     cutSky(ctx, '#0a0a28', '#2a1a40');
@@ -364,8 +360,8 @@ function drawTheEndCut(ctx, time) {
     cutParty(ctx, VIEW_W / 2, 350, 0.75, time, { list: ['granny', 'bunnygirl', 'dana', 'lizard', 'jupiter', 'doc', 'president', 'minicop'] });
     cutPerson(ctx, 'hero', 480, 440, 1.8, -Math.PI / 2);
     cutDog(ctx, 520, 440, 2, time, { old: true, facing: Math.PI });
-    if (Dialog.i >= 1) outlinedText(ctx, 'z', 545, 400 - ((time * 20) % 20), 14, '#ffffff');
-    if (Dialog.i >= 2) outlinedText(ctx, 'THE END', VIEW_W / 2, 120, 54, '#ffb347');
+    if (Dialog.i >= 10) outlinedText(ctx, 'z', 545, 400 - ((time * 20) % 20), 14, '#ffffff');
+    if (Dialog.i >= 11) outlinedText(ctx, 'THE END', VIEW_W / 2, 120, 54, '#ffb347');
 }
 
 // ---- after THE DICE: it bursts into bubbles... and every bubble has a moment of history inside ----
@@ -468,4 +464,135 @@ function drawCoreYankCut(ctx, time, i) {
     if (i >= 7) { ctx.strokeStyle = `rgba(230,200,255,${0.6 + Math.sin(time * 4) * 0.3})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(W / 2 - 300, 20); ctx.lineTo(W / 2 - 120, 90); ctx.lineTo(W / 2 - 30, 200); ctx.lineTo(W / 2 + 10, 300); ctx.lineTo(W / 2 - 5, 420); ctx.stroke(); outlinedText(ctx, 'back... to the beginning', W / 2 + 140, 400, 14, '#e8d8ff'); }
     if (i === 3 || i === 5) outlinedText(ctx, 'DOC: a gyroscope', W / 2, 30, 16, '#7fd3ff');
     if (i === 4 || i === 6) outlinedText(ctx, 'JUPITER: the heart of the world', W / 2, 30, 16, '#d8b4ff');
+}
+
+
+// ---- the first night home: your room, real stars... and an EMPTY little dog bed ----
+function drawBedroom(ctx, time, o = {}) {
+    ctx.fillStyle = o.morning ? '#e8d8b8' : '#2a2a48'; ctx.fillRect(0, 0, VIEW_W, CUT_H);
+    ctx.fillStyle = o.morning ? '#c9a87a' : '#3a2a3a'; ctx.fillRect(0, 340, VIEW_W, 110);
+    // the window
+    rrect(ctx, 560, 50, 260, 200, 8, '#5a3a24');
+    ctx.save(); ctx.beginPath(); ctx.rect(574, 64, 232, 172); ctx.clip();
+    const sky = ctx.createLinearGradient(0, 64, 0, 236);
+    if (o.morning) { sky.addColorStop(0, '#7fc8ff'); sky.addColorStop(1, '#d8f0ff'); } else { sky.addColorStop(0, '#0a0a28'); sky.addColorStop(1, '#2a2a58'); }
+    ctx.fillStyle = sky; ctx.fillRect(574, 64, 232, 172);
+    if (!o.morning) for (let k = 0; k < 30; k++) circle(ctx, 580 + (k * 71) % 224, 70 + (k * 37) % 160, (k % 3) * 0.5 + 0.8, `rgba(255,255,255,${0.5 + Math.sin(time * 2 + k) * 0.4})`);
+    else { ellipse(ctx, 650, 120, 40, 14, '#ffffff'); ellipse(ctx, 740, 150, 30, 10, '#ffffff'); }
+    if (o.tree !== undefined) { const g = o.tree; ctx.fillStyle = '#6a4a2a'; ctx.fillRect(680, 236 - 60 - g * 60, 14, 60 + g * 60); circle(ctx, 687, 236 - 70 - g * 70, 26 + g * 34, o.treeColor || '#4a8a3a'); }
+    ctx.restore();
+    ctx.fillStyle = '#5a3a24'; ctx.fillRect(686, 50, 8, 200); ctx.fillRect(560, 146, 260, 8);
+    // the bed
+    rrect(ctx, 80, 270, 360, 120, 12, '#6a4a2a'); rrect(ctx, 90, 260, 340, 60, 10, o.morning ? '#9be7ff' : '#5a6a9a'); rrect(ctx, 96, 256, 80, 34, 10, '#f4f1ea');
+    // Sparky's little bed, at the foot of the big one
+    ellipse(ctx, 490, 390, 70, 26, '#c0392b'); ellipse(ctx, 490, 384, 52, 16, '#e8c98a');
+}
+function drawHomeSleepCut(ctx, time) {
+    const i = Dialog.i;
+    if (i === 4) {
+        // ...far, far away, and long, long ago: a tiny fire. And a dog, keeping it warm.
+        cutSky(ctx, '#1a0e08', '#2a1408');
+        const g = ctx.createRadialGradient(VIEW_W / 2, 330, 5, VIEW_W / 2, 330, 160); g.addColorStop(0, '#fff1b8'); g.addColorStop(0.4, '#ff9f1c'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(VIEW_W / 2, 330, 160, 0, 7); ctx.fill();
+        cutDog(ctx, VIEW_W / 2 - 120, 330, 2.6, time, { facing: 0 });
+        outlinedText(ctx, 'far, far away... and long, long ago', VIEW_W / 2, 60, 16, '#ffd27a');
+        return;
+    }
+    drawBedroom(ctx, time);
+    // you, in bed, looking at the window
+    ctx.save(); ctx.translate(170, 290); ctx.rotate(-Math.PI / 2); ctx.scale(1.6, 1.6); drawPerson(ctx, 0, 0, game.progress.look, { facing: Math.PI / 2, noShadow: true }); ctx.restore();
+    rrect(ctx, 180, 270, 250, 50, 10, '#7a8aba');
+    if (i >= 2) outlinedText(ctx, '...', 200, 230, 18, '#ffffff');
+    if (i === 1) outlinedText(ctx, '(empty)', 490, 350, 14, '#c9b8a8');
+}
+// ---- YEARS LATER (a little picture for every line) ----
+function drawYearsLaterCut(ctx, time) {
+    const i = Dialog.i;
+    if (i === 0) { ctx.fillStyle = '#0a0a14'; ctx.fillRect(0, 0, VIEW_W, CUT_H); outlinedText(ctx, 'YEARS LATER...', VIEW_W / 2, CUT_H / 2 - 20, 48, '#ffe066'); return; }
+    if (i === 1) {
+        // the tree outside the window: growing, season after season
+        const k = (time * 0.25) % 1, seasons = ['#6fdc5a', '#3a8a3a', '#e8822a', '#e8eef5'];
+        drawBedroom(ctx, time, { morning: true, tree: Math.min(1, time * 0.05 % 1.2), treeColor: seasons[Math.floor(time * 1.2) % 4] });
+        outlinedText(ctx, ['spring', 'summer', 'fall', 'winter'][Math.floor(time * 1.2) % 4], 690, 30, 18, '#5a3a22');
+        return;
+    }
+    if (i === 2) {
+        drawSunnyStreet(ctx, time);
+        for (let k = 0; k < 5; k++) drawHouse(ctx, 40 + k * 190, 200 - (k % 2) * 20, 150, 120, ['#c9d4e8', '#f2d0d0', '#d4e8c9', '#e8c98a', '#e8d8f0'][k], ['#5a5a7a', '#7a4a3a', '#3a5a4a', '#c0392b', '#6a4a8a'][k]);
+        for (let k = 0; k < 6; k++) cutPerson(ctx, ['trainkid', 'capcit3', 'hometown1', 'ottoTalk' in STORY ? 'otto' : 'trainkid', 'bunnygirl', 'hometown2'][k] || 'trainkid', 100 + k * 150, 430 - Math.abs(Math.sin(time * 5 + k)) * 10, 1.4, Math.PI / 2);
+        return;
+    }
+    if (i === 3) {   // Chief Dana (Brickley hands her his cap)
+        cutSky(ctx, '#7fc8ff', '#d8f0ff'); ctx.fillStyle = '#9a9aa6'; ctx.fillRect(0, 330, VIEW_W, 120);
+        rrect(ctx, 260, 80, 440, 180, 8, '#3a4a6a'); outlinedText(ctx, 'POLICE', 480, 120, 34, '#ffe066');
+        cutPerson(ctx, 'chief', 380, 430, 2.4, 0); cutPerson(ctx, 'dana', 560, 430, 2.4, Math.PI);
+        ctx.fillStyle = '#16233d'; ctx.beginPath(); ctx.arc(470, 300, 16, Math.PI, 0); ctx.fill(); ctx.fillRect(452, 298, 36, 6); circle(ctx, 470, 292, 4, '#ffe066');
+        outlinedText(ctx, 'CHIEF DANA', 480, 30, 22, '#ffe066'); return;
+    }
+    if (i === 4) {   // Jupiter's magic school (the clocks tick again)
+        ctx.fillStyle = '#5a3a3a'; ctx.fillRect(0, 0, VIEW_W, CUT_H); ctx.fillStyle = '#8a6a5a'; ctx.fillRect(0, 330, VIEW_W, 120);
+        drawClockFace(ctx, 160, 110, 50, '#5a3a22'); drawClockFace(ctx, 800, 110, 50, '#5a3a22');
+        rrect(ctx, 330, 60, 300, 50, 8, '#2b2b40'); outlinedText(ctx, 'JUPITER\'S SCHOOL OF MAGIC', 480, 85, 16, '#d8b4ff');
+        cutPerson(ctx, 'jupiter', 480, 410, 2.6, Math.PI / 2);
+        for (let k = 0; k < 4; k++) cutPerson(ctx, ['trainkid', 'capcit3', 'bunnygirl', 'hometown1'][k], 200 + k * 190 + (k > 1 ? 40 : 0), 440, 1.3, -Math.PI / 2);
+        for (let k = 0; k < 8; k++) outlinedText(ctx, '✦', 480 + Math.cos(time * 2 + k) * 120, 260 + Math.sin(time * 2 + k) * 40, 14, '#d8b4ff');
+        return;
+    }
+    if (i === 5) {   // Doc's lab (MINICOP keeps it tidy)
+        ctx.fillStyle = '#e8eef5'; ctx.fillRect(0, 0, VIEW_W, CUT_H); ctx.fillStyle = '#c9d4e8'; ctx.fillRect(0, 330, VIEW_W, 120);
+        rrect(ctx, 300, 40, 360, 200, 8, '#7fc8ff'); ellipse(ctx, 400, 100, 40, 14, '#ffffff');
+        rrect(ctx, 120, 280, 240, 60, 6, '#8a8a94'); for (let k = 0; k < 4; k++) rrect(ctx, 140 + k * 50, 250, 16, 34, 4, ['#7fffb0', '#ff8fa3', '#ffe066', '#7fd3ff'][k]);
+        cutPerson(ctx, 'doc', 480, 430, 2.4, 0); drawMiniCop(ctx, 640, 432, 2, time, Math.sin(time * 3) > 0.7);
+        outlinedText(ctx, '"wow."', 480, 280, 16, '#5a5a64'); return;
+    }
+    if (i === 6) {   // Steve's tunnel tours (mostly the snack bar)
+        ctx.fillStyle = '#3a2e24'; ctx.fillRect(0, 0, VIEW_W, CUT_H); ctx.fillStyle = '#5a4630'; ctx.fillRect(0, 330, VIEW_W, 120);
+        rrect(ctx, 560, 120, 320, 160, 8, '#8a5a3a'); outlinedText(ctx, 'SNACK BAR', 720, 150, 22, '#ffe066');
+        cutLizard(ctx, 420, 420, 2.6, time, Math.PI / 2); rrect(ctx, 400, 330, 70, 22, 4, '#c0392b'); outlinedText(ctx, 'TOUR GUIDE', 435, 341, 9, '#ffffff');
+        for (let k = 0; k < 4; k++) cutPerson(ctx, ['hometown1', 'hometown2', 'trainmom', 'trainkid'][k], 120 + k * 60, 440, 1.3, 0);
+        return;
+    }
+    if (i === 7) {   // President Grandly: still the President. Still does a backflip at every speech.
+        cutSky(ctx, '#7fc8ff', '#d8f0ff'); rrect(ctx, 330, 300, 300, 60, 8, '#1f2a48'); outlinedText(ctx, '★', 480, 330, 26, '#ffe066');
+        ctx.save(); ctx.translate(480, 250 - Math.abs(Math.sin(time * 3)) * 60); ctx.rotate(time * 6); ctx.scale(2.2, 2.2); drawPerson(ctx, 0, 0, PRESIDENT_LOOK, { noShadow: true }); ctx.restore();
+        for (let k = 0; k < 6; k++) outlinedText(ctx, '👏', 120 + k * 150, 420, 22, '#ffffff');
+        return;
+    }
+    // ...and YOU grew up
+    cutSky(ctx, '#ffd9a0', '#ffb347');
+    const xs = [220, 400, 600];
+    xs.forEach((x, k) => {
+        ctx.globalAlpha = 0.4 + k * 0.3;
+        const look = k < 2 ? game.progress.look : { ...game.progress.look, grown: true };
+        ctx.save(); ctx.translate(x, 430); ctx.scale(1.6 + k * 0.5, 1.6 + k * 0.5); drawPerson(ctx, 0, 0, look, { facing: Math.PI / 2, noShadow: true }); ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+    outlinedText(ctx, '→', 310, 330, 30, '#7a4a2a'); outlinedText(ctx, '→', 500, 330, 30, '#7a4a2a');
+}
+// ---- a quiet morning, years later... *scratch scratch*... the DOORSTEP ----
+function drawDoorstepCut(ctx, time) {
+    const i = Dialog.i;
+    if (i <= 1) {   // a quiet morning in the kitchen (and, upstairs, the little bed is still there)
+        if (i === 1) { drawBedroom(ctx, time, { morning: true, tree: 1 }); return; }
+        ctx.fillStyle = '#e8d8b8'; ctx.fillRect(0, 0, VIEW_W, CUT_H); ctx.fillStyle = '#c9a87a'; ctx.fillRect(0, 340, VIEW_W, 110);
+        rrect(ctx, 100, 220, 300, 120, 6, '#8a6a44'); rrect(ctx, 260, 180, 60, 40, 8, '#c0392b');     // the stove + the kettle
+        for (let k = 0; k < 4; k++) { ctx.globalAlpha = 0.4; circle(ctx, 300 + k * 6, 170 - k * 18 - (time * 30) % 20, 8 + k * 3, '#ffffff'); ctx.globalAlpha = 1; }
+        cutPerson(ctx, 'hero', 520, 430, 2.4, Math.PI);
+        rrect(ctx, 700, 100, 160, 240, 6, '#6a4a2a'); circle(ctx, 840, 230, 6, '#c9a24a');                 // the front door
+        return;
+    }
+    // the front door, from the inside...
+    ctx.fillStyle = '#e8d8b8'; ctx.fillRect(0, 0, VIEW_W, CUT_H); ctx.fillStyle = '#c9a87a'; ctx.fillRect(0, 340, VIEW_W, 110);
+    const open = i >= 5 ? Math.min(1, (i - 4) * 0.6) : 0;
+    rrect(ctx, 360, 60, 240, 300, 6, '#3a2a1a');
+    if (open > 0) {
+        // sunlight, the porch... and HIM
+        const g = ctx.createLinearGradient(0, 60, 0, 360); g.addColorStop(0, '#7fc8ff'); g.addColorStop(1, '#d8f0ff'); ctx.fillStyle = g; ctx.fillRect(366, 66, 228, 290);
+        ctx.fillStyle = '#7fc45a'; ctx.fillRect(366, 280, 228, 76); ctx.fillStyle = '#a07a52'; ctx.fillRect(366, 330, 228, 26);
+        if (i >= 6) { cutDog(ctx, 480, 330, 3.2, time, { old: true, facing: Math.PI }); if (i >= 8) { ctx.globalCompositeOperation = 'lighter'; circle(ctx, 480 - 56, 268, 10 + Math.sin(time * 10) * 2, 'rgba(255,170,60,0.7)'); ctx.globalCompositeOperation = 'source-over'; } }
+    }
+    const w = 228 * (1 - open);
+    rrect(ctx, 366, 66, w, 290, 4, '#6a4a2a'); if (w > 20) circle(ctx, 366 + w - 16, 220, 6, '#c9a24a');
+    if (i === 2 || i === 4) outlinedText(ctx, '*scratch scratch*', 480, 40, 18, '#5a3a22');
+    cutPerson(ctx, 'hero', i >= 5 ? 250 : 200, 440, 2.6, 0);
 }

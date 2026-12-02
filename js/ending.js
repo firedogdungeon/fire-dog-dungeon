@@ -7,10 +7,18 @@
 //    'home'      : up in the sunshine. Granny. Your street. Your porch.
 // ============================================================
 
+// the hero, as they look RIGHT NOW (grown up after the ending... with a beard, if you picked one)
+function heroLook(pr) {
+    pr = pr || game.progress;
+    if (!pr.grownUp) return pr.look;
+    return { ...pr.look, grown: true, beard: pr.beard ? (pr.look.hairStyle === 'bald' ? '#6b3e1f' : pr.look.hair) : undefined };
+}
 // ---------- little helpers for drawing the cast in picture scenes ----------
 function cutPerson(ctx, who, x, y, s, facing = Math.PI / 2, o = {}) {
-    const look = who === 'hero' ? game.progress.look : (SPEAKERS[who] && SPEAKERS[who].look) || DEFAULT_LOOK;
-    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawPerson(ctx, 0, 0, look, { facing, noShadow: true, glowEyes: o.glowEyes, moving: o.moving, walkT: o.walkT }); ctx.restore();
+    const look = who === 'hero' ? (o.young ? game.progress.look : heroLook()) : (SPEAKERS[who] && SPEAKERS[who].look) || DEFAULT_LOOK;
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s); drawPerson(ctx, 0, 0, look, { facing, noShadow: true, glowEyes: o.glowEyes, moving: o.moving, walkT: o.walkT });
+    if (who === 'bunnygirl') drawClover(ctx, 14, 2, game.time, Math.cos(facing) < 0 ? -1 : 1, 1.5);      // (Nora ALWAYS has Clover in her arms)
+    ctx.restore();
 }
 const CUT_DOGS = {};
 function cutDog(ctx, x, y, s, time, o = {}) {
@@ -1003,29 +1011,37 @@ const HOME_AREA = {
         }
         for (const n of game.folks) if (dist(n, p) < 80) { game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' }; if (Input.hit('enter')) Dialog.start(n.lines); return; }
         if (pr.seen.grannyHome && !pr.done.ending && dist(p, game.porch) < 110) {
-            game.cinematic = true; game.cutPic = drawPorchCut;
-            Dialog.start(STORY.porch, () => {
-                game.cutPic = drawLongWayCut;
-                Dialog.start(STORY.longWay, () => {
-                    game.cutPic = drawReunionCut;
-                    Dialog.start(STORY.reunion, () => {
-                        game.cutPic = drawTheEndCut;
-                        Dialog.start(STORY.theEnd, () => {
-                            game.cutPic = null; pr.done.ending = true; game.save();
-                            Credits.start(game);
+            game.prompt = { x: game.porch.x, y: game.porch.y - 60, text: 'ENTER = go inside (and get some sleep)' };
+            if (Input.hit('enter')) { game.prompt = null; this.ending(game); }
+        }
+    },
+    // the ending: sleep... YEARS LATER... beard?... *scratch scratch*... the doorstep
+    ending(game) {
+        const pr = game.progress;
+        game.cinematic = true; game.cutPic = drawHomeSleepCut;
+        Dialog.start(STORY.homeSleep, () => {
+            game.cutPic = drawYearsLaterCut;
+            Dialog.start(STORY.yearsLater, () => {
+                const go = (beard) => {
+                    pr.grownUp = true; pr.beard = beard; game.save();
+                    game.cutPic = drawDoorstepCut;
+                    Dialog.start(STORY.doorstep, () => {
+                        game.cutPic = drawLongWayCut;
+                        Dialog.start(STORY.longWay, () => {
+                            game.cutPic = drawReunionCut;
+                            Dialog.start(STORY.reunion, () => {
+                                game.cutPic = drawTheEndCut;
+                                Dialog.start(STORY.theEnd, () => { game.cutPic = null; pr.done.ending = true; game.save(); Credits.start(game); });
+                            });
                         });
                     });
-                });
+                };
+                Choice.open('Grown-up you: BEARD... or NO BEARD?', [{ label: 'BEARD!', fn: () => go(true) }, { label: 'No beard', fn: () => go(false) }]);
             });
-        }
+        });
     },
     drawAbove(ctx, game) {
         const pr = game.progress, t = game.time;
-        // old Sparky on the porch step, waiting (before the reunion)
-        if (!pr.done.ending && game.porch) {
-            cutDog(ctx, game.porch.x, game.porch.y - 4, 1, t, { old: true, facing: Math.PI / 2 });
-            if (pr.seen.grannyHome && Math.sin(t * 2) > 0.3) outlinedText(ctx, '...', game.porch.x + 16, game.porch.y - 34, 14, '#ffffff');
-        }
         if (pr.seen.grannyHome && !pr.done.ending && !game.cinematic) for (let y = 19; y >= 7; y -= 3) drawGroundArrow(ctx, 20.5 * TILE, y * TILE, -Math.PI / 2, t);
     },
     drawOverlay(ctx, game) {
@@ -1038,7 +1054,7 @@ const HOME_AREA = {
     goal(game) {
         const pr = game.progress;
         if (pr.done.ending) return 'Home. (Thanks for playing!)';
-        return pr.seen.grannyHome ? 'GO HOME (up the street)' : 'Find GRANNY (by the hatch)';
+        return pr.seen.grannyHome ? 'GO HOME (up the street) and get some sleep' : 'Find GRANNY (by the hatch)';
     },
     drawHud(ctx, game) { if (!game.progress.seen.grannyHome && game.granny && !game.cinematic) drawPointer(ctx, game, game.granny, 'Granny', '#ffb3f0'); },
     win() { return { title: '', lines: [] }; },

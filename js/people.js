@@ -12,6 +12,9 @@
 // ============================================================
 
 function drawPerson(ctx, x, y, look, o = {}) {
+    if (look.grown && !o._grown) {          // a grown-up: the same person, just bigger
+        ctx.save(); ctx.translate(x, y + 13); ctx.scale(1.18, 1.18); drawPerson(ctx, 0, -13, look, { ...o, _grown: true }); ctx.restore(); return;
+    }
     const facing = o.facing === undefined ? Math.PI / 2 : o.facing;
     const step = o.moving ? Math.sin((o.walkT || 0) * 14) : 0;
     const bob = -Math.abs(step) * 2 + (o.lift || 0);
@@ -116,6 +119,7 @@ function drawPerson(ctx, x, y, look, o = {}) {
             ctx.beginPath(); ctx.arc(x + 4 + ex, hy + 1 + ey, 3.5, 0, Math.PI * 2); ctx.stroke();
         }
         if (look.sunglasses) { rrect(ctx, x - 8 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); rrect(ctx, x + 1 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); }
+        if (look.beard) { ctx.fillStyle = look.beard; ctx.beginPath(); ctx.moveTo(x - 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.quadraticCurveTo(x - 9 + ex, hy + 15 + ey, x + ex, hy + 16 + ey); ctx.quadraticCurveTo(x + 9 + ex, hy + 15 + ey, x + 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.quadraticCurveTo(x + ex, hy + 9 + ey, x - 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.fill(); rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.beard); }
         if (look.mustache) rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.mustache);
         if (look.mask) {
             ctx.fillStyle = look.mask;
@@ -241,6 +245,7 @@ class NPC {
     }
     draw(ctx, time) {
         drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing });
+        if (this.who === 'bunnygirl') drawClover(ctx, this.x + 14, this.y + 2, time, Math.cos(this.facing) < 0 ? -1 : 1, 1.5);   // Nora ALWAYS has Clover
         if (this.mark && this.mark()) outlinedText(ctx, '!', this.x, this.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
         if (this.who === 'hotdog') {           // Hank's hot dog cart
             rrect(ctx, this.x + 14, this.y - 6, 30, 16, 3, '#c0392b');

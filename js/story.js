@@ -2470,7 +2470,7 @@ const Dialog = {
             ctx.scale(3.6, 3.6);
             this.dogPic.draw(ctx, time);
         } else {
-            const look = sp.isHero ? game.progress.look : sp.look;
+            const look = sp.isHero ? heroLook(game.progress) : sp.look;
             ctx.translate(px, py + 52);
             ctx.scale(3.2, 3.2);
             drawPerson(ctx, 0, 0, look, { facing: Math.PI / 2, noShadow: true, glowEyes: sp.glowEyes });
