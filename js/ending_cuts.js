@@ -110,8 +110,11 @@ function drawTimeArriveCut(ctx, time) {
         else { ctx.fillStyle = '#6a8a4a'; ctx.beginPath(); ctx.ellipse(x, y, 50, 22, 0, 0, 7); ctx.fill(); ctx.fillRect(x + 30, y - 44, 12, 40); circle(ctx, x + 38, y - 46, 12, '#6a8a4a'); }
         ctx.globalAlpha = 1;
     }
-    if (i >= 4) drawDie(ctx, VIEW_W / 2, 210 + Math.sin(time * 2) * 10, 140 * Math.min(1, (i - 3) * 0.6), 1 + Math.floor(time * 3) % 6, Math.sin(time) * 0.3, i >= 9, time);
-    cutParty(ctx, VIEW_W / 2, 440, 0.8, time, { facing: -Math.PI / 2 });
+    if (i >= 8) drawDie(ctx, VIEW_W / 2, 210 + Math.sin(time * 2) * 10, 140 * Math.min(1, (i - 7) * 0.6), 1 + Math.floor(time * 3) % 6, Math.sin(time) * 0.3, i >= 10, time);
+    // (for one second... everybody as BABIES)
+    if (i === 5) cutParty(ctx, VIEW_W / 2, 430, 0.45, time, { facing: -Math.PI / 2, hop: true });
+    else cutParty(ctx, VIEW_W / 2, 440, 0.8, time, { facing: -Math.PI / 2 });
+    if (i === 2 || i === 3) { ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 6; k++) circle(ctx, VIEW_W / 2 + Math.cos(time * 3 + k) * 300, 300 + Math.sin(time * 2 + k) * 80, 60, `hsla(${(time * 120 + k * 60) % 360},90%,60%,0.25)`); ctx.globalCompositeOperation = 'source-over'; }
     cutTitle(ctx, 'INSIDE THE CRACK');
 }
 

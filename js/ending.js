@@ -361,7 +361,7 @@ class DiceBoss extends Monster {
         }
         this.physics(dt, game);
     }
-    roll() { this.state = 'roll'; this.timer = rand(1.8, 2.6); this.dir = angleTo(this, game.player) + rand(-0.6, 0.6); Sound.play('whoosh'); FloatText.add(this.x, this.y - 70, pick(['ROLL... THE... DICE!', '*clatter clatter clatter*', 'ROLLING!']), '#e8d8ff', 15); }
+    roll() { this.state = 'roll'; this.timer = rand(1.8, 2.6); this.dir = angleTo(this, game.player) + rand(-0.6, 0.6); Sound.play('whoosh'); FloatText.add(this.x, this.y - 70, pick(['ROLL... THE... DICE!', 'A STAR FALLS... OR IT DOESN\'T!', 'HEADS? TAILS? DINOSAURS?', 'EVERY DAY IS A ROLL!', 'WHAT WILL YOU LAND ON?', '*clatter clatter clatter*']), '#e8d8ff', 15); }
     draw(ctx, time) {
         const bounce = this.state === 'roll' ? -Math.abs(Math.sin(this.t * 10)) * 26 : 0;
         drawDie(ctx, this.x, this.y - 40 + bounce, 100, this.n, this.rot, this.state === 'shout' || this.state === 'fire', time);
