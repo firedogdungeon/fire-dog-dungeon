@@ -758,7 +758,11 @@ const WIDE_AREA = {
         }
         for (const m of L.monsterSpawns) {
             const who = WIDE_PEOPLE[m.kind];
-            if (who) { game.npcs.push(new NPC(m.x, m.y, who)); continue; }
+            if (who) {
+                const n = new NPC(m.x, m.y, who); game.npcs.push(n);
+                if (who === 'pell') n.mark = () => !!WorldMap.newLetter(game.progress) || (game.progress.seen.carePackage && game.progress.soup < 3);   // a letter (or soup) is waiting!
+                continue;
+            }
             let e = null;
             switch (m.kind) {
                 case 'g': e = new Glooblet(m.x, m.y); break;
@@ -794,7 +798,7 @@ const WIDE_AREA = {
 
     onEnter(game) {
         const pr = game.progress;
-        const banner = () => game.showBanner('THE WIDE OPEN', pr.seen.grannyNoteMountain && !pr.done.mountain ? 'Follow the trail NORTH to the mountains!' : 'Go wherever you want!', 3);
+        const banner = () => game.showBanner('THE WIDE OPEN', !pr.done.mountain ? 'NORTH to the mountains... when you\'re ready.' : 'Go wherever you want!', 3);
         if (!pr.seen.wideArrive) {
             pr.seen.wideArrive = true;
             game.save();
@@ -1011,8 +1015,7 @@ const WIDE_AREA = {
         if (near(game.trailSpot, 90)) {
             game.prompt = { x: game.trailSpot.x, y: game.trailSpot.y + 50, text: 'ENTER = climb the trail' };
             if (Input.hit('enter')) {
-                if (!pr.seen.grannyNoteMountain) Dialog.start(STORY.mountainEarly);
-                else if (pr.seen.mountArrive) { game.save(); Sound.play('gate'); game.enterArea('mountain', 'base'); }
+                if (pr.seen.mountArrive) { game.save(); Sound.play('gate'); game.enterArea('mountain', 'base'); }
                 else Dialog.start(STORY.mountainGo, () => { game.save(); Sound.play('gate'); game.enterArea('mountain', 'base'); });
             }
         }
@@ -1064,6 +1067,15 @@ const WIDE_AREA = {
     talkTo(game, n) {
         const pr = game.progress;
         if (n.who === 'rocco' && !pr.seen.clubTip) { Dialog.start(STORY.roccoClub, () => { pr.seen.clubTip = true; game.save(); }); return; }
+        if (n.who === 'pell') {
+            const L = WorldMap.newLetter(pr);
+            if (L) {
+                const lines = STORY[L.story].filter((l) => !(l[0] === 'narrator' && /back tunnel|basket/i.test(l[1])));
+                Dialog.start([...STORY.pellLetter, ...lines], () => { pr.seen[L.story] = true; if (L.soup || L.story === 'grannyNoteMountain') { pr.soup = Math.max(pr.soup, 3); Sound.play('heart'); } game.save(); });
+                return;
+            }
+            if (pr.seen.carePackage && pr.soup < 3) { Dialog.start(STORY.pellSoup, () => { pr.soup = 3; game.save(); Sound.play('heart'); }); return; }
+        }
         switch (n.who) {
             case 'tilly':
                 if (pr.carryZoom) {
@@ -1285,8 +1297,7 @@ const WIDE_AREA = {
     goal(game) {
         const pr = game.progress;
         if (pr.carryZoom) return 'Take Zoom back to Tilly at the camp!';
-        if (!pr.seen.grannyNoteMountain) return 'Check Granny\'s mail! (Press T to zip to the Back Tunnel)';
-        if (!pr.done.mountain) return 'Follow the trail NORTH to the mountains!';
+        if (!pr.done.mountain) return 'NORTH to the mountains (or take a breath and explore first!)';
         if (!pr.seen.clockRumor) return 'Listen for rumors at the Snowcap Inn (bottom of Mt. Mushroom)!';
         if (!pr.done.clockville) return 'Go to CLOCKVILLE! (Up the north trail, then east past the Snowcap Inn)';
         if (!pr.done.harbor) return 'Explore! (Clockville\'s bunker leads to HARBOR TOWN)';
@@ -1307,7 +1318,7 @@ const WIDE_AREA = {
         if (pr.seen.hushMap) outlinedText(ctx, 'N = Cap\'n Barnacle\'s map', VIEW_W - 16, VIEW_H - 62, 12, 'rgba(216,208,232,0.85)', 'right');
         if (game.glimpse) return;
         if (pr.carryZoom) { const t = game.npcs.find((n) => n.who === 'tilly'); if (t) drawPointer(ctx, game, t, 'Tilly', '#b6ff9e'); }
-        else if (pr.seen.grannyNoteMountain && !pr.done.mountain && game.trailSpot) drawPointer(ctx, game, game.trailSpot, 'Mountains', '#ffe066');
+        else if (!pr.done.mountain && game.trailSpot) drawPointer(ctx, game, game.trailSpot, 'Mountains', '#ffe066');
         else if (pr.done.hush && !pr.seen.lakeCamp && !game.night) drawPointer(ctx, game, game.lakeCamp, 'Camp', '#ffe066');
         else if (pr.seen.hushMap && !pr.done.hush) drawPointer(ctx, game, { x: 118.5 * TILE, y: 22.5 * TILE }, 'Hush City?', '#d38bff');
     },

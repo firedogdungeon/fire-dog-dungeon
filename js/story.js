@@ -677,7 +677,10 @@ const STORY = {
         ['granny', 'It won\'t be safe. There\'s still the fire. And there will be people chasing you, more of them every day.'],
         ['granny', 'But out there you\'ll have room to roam... and a head start. That\'s more than most outlaws get.'],
         ['dana', 'Three caves. Got it.'],
-        ['granny', 'And I\'ll leave notes for you right here in the back tunnel. Every so often, when I hear news. With fresh soup. Come back and check your mail once in a while, you hear me?'],
+        ['granny', 'And when you come out the other side, into the big open caverns... head NORTH. Up to the mountains.'],
+        ['granny', 'An old friend of mine lives up there. He can hide you. Tell him Granny sent you.'],
+        ['granny', 'But when you get there? Take a breath first. Look around a little. You\'ve been running a long time.'],
+        ['granny', 'And I\'ll write to you. There\'s a little post office down there, in Burrowtown. Postmaster Pell will hold your letters. With fresh soup. Check your mail, you hear me?'],
         ['narrator', '(Granny\'s Back Tunnel is always just a press of T away.)'],
         ['narrator', 'The SECRET TUNNELS are on your World Map now!'],
         ['granny', 'One more thing. That Commander Gloom...'],
@@ -739,7 +742,7 @@ const STORY = {
     ],
     nudgeRoots: [
         ['narrator', 'A little root pokes out of the ground by your feet. It wiggles. A tiny, creaky voice comes out of it...'],
-        ['mossbeard', '*creak* ...Psst. Mossbeard here. The roots tell me a certain Granny left something in her back tunnel. That\'s all. Carry on. *creak*'],
+        ['mossbeard', '*creak* ...Psst. Mossbeard here. The roots tell me a certain Granny sent you a letter. Burrowtown post office. That\'s all. Carry on. *creak*'],
         ['lizard', '...Did a ROOT just talk to us?'],
     ],
     backTunnelEmpty: [
@@ -1055,8 +1058,9 @@ const STORY = {
         ['narrator', 'Glowing mushrooms. A river. Paths going every which way. And way off in the distance, a little inn with its lights on.'],
         ['dana', 'Okay. No more caves in a row. From here on, we can go wherever we want.'],
         ['lizard', 'WHEREVER we want? Is there a snack bar? Can we go to the snack bar?'],
-        ['hero', 'First things first. Granny said she\'d leave us notes. Let\'s check the mail.'],
-        ['narrator', 'TIP: Press T to FAST TRAVEL to Granny\'s Back Tunnel. (On the map, press T again to zip back here.)'],
+        ['hero', 'Granny said: once we\'re out, head NORTH. To the mountains.'],
+        ['dana', 'She also said take a breath first.'],
+        ['narrator', 'TIP: Granny\'s letters (and soup!) come to the POST OFFICE in Burrowtown now. Postmaster Pell holds them for you.'],
         ['narrator', 'TIP: Out here, monsters WANDER around. You don\'t have to fight them! Run far enough away and they\'ll give up and go home. (Bosses never give up.)'],
     ],
     wideSign: [
@@ -1750,6 +1754,8 @@ const STORY = {
         ['rhonda', 'Rhonda. I build houses. Out of rock, crates, an old door... a whole house out of a bathtub, once.'],
         ['rhonda', 'Three new families moved down today. Three! I need more crates. And more coffee.'],
     ],
+    pellLetter: [['pell', 'Ah! You\'re the ones with the soup lady. Letter for you. Smells like mushrooms.']],
+    pellSoup: [['pell', 'No letters today. But she sent a jar of soup. She ALWAYS sends soup.'], ['narrator', 'Your HEALING SOUP is filled back up!']],
     pellTalk: [
         ['pell', 'Postmaster Pell. Mail goes UP, mail comes DOWN. Lately, it\'s mostly coming down.'],
         ['pell', 'Letters from the surface are full of fire dog stories. Every week the dog gets bigger. Last week he was the size of a HOUSE.'],
@@ -2297,10 +2303,10 @@ const STORY = {
 
     // ---- Granny's next letter (Back Tunnel) ----
     grannyNoteMountain: [
-        ['narrator', 'There\'s a new basket in the back tunnel. Soup... and a LETTER.'],
+        ['narrator', 'A letter from Granny. Soup, too.'],
         ['granny', '"Dear {name}. You made it through all three caves! I heard it through the mushrooms. (Don\'t ask.)"'],
         ['granny', '"Now listen. Your faces are on WANTED posters in every town. And Warden Knuckles has his whole goon squad out looking for you."'],
-        ['granny', '"You need somewhere to lie low. An old friend of mine lives up in the mountains. He can hide you."'],
+        ['granny', '"Don\'t forget: my old friend in the mountains can hide you. Whenever you\'re ready."'],
         ['granny', '"From the Wide Open, follow the long trail NORTH. Tell him Granny sent you."'],
         ['granny', '"P.S. Tear down a few of those silly posters while you\'re at it.   P.P.S. Eat your soup. Love, G."'],
         ['narrator', 'Your HEALING SOUP is filled back up!'],
