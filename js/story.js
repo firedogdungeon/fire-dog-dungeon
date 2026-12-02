@@ -563,8 +563,11 @@ const STORY = {
     ],
     wardenBeaten: [
         ['warden', 'Ooof... my head is spinning like a washing machine...'],
-        ['warden', 'Fine! Take the key! I\'m just gonna... lie down here... for a while...'],
-        ['narrator', 'Grab the JAIL KEY, then find {dog}\'s cell. It\'s the big one on the right!'],
+        ['narrator', 'His big ring of keys slips off his belt and skids across the floor.'],
+        ['warden', 'Don\'t you DARE touch my—'],
+        ['dana', 'GRAB IT!'],
+        ['warden', '...HEY! GUARDS! GUAAARDS! ...Ugh. Why is the floor moving.'],
+        ['narrator', 'Grab the JAIL KEY and RUN! {dog}\'s cell is the big one on the right!'],
     ],
     prisoner1: [
         ['prisoner', 'Psst! Kid! Break ME out too!'],
