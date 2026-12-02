@@ -415,7 +415,8 @@ const TIME_AREA = {
         if (game.cinematic) return;
         if (game.bossFight && B && B.dead) {
             game.bossFight = false; game.cinematic = true; game.shots = [];
-            Dialog.start(STORY.timeWin, () => { game.save(); game.enterArea('past'); });
+            game.cutPic = drawDiceBubblesCut;
+            Dialog.start(STORY.timeWin, () => { game.cutPic = null; game.save(); game.enterArea('past'); });
         }
     },
     drawOverlay(ctx, game) {

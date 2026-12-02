@@ -366,3 +366,74 @@ function drawTheEndCut(ctx, time) {
     if (Dialog.i >= 1) outlinedText(ctx, 'z', 545, 400 - ((time * 20) % 20), 14, '#ffffff');
     if (Dialog.i >= 2) outlinedText(ctx, 'THE END', VIEW_W / 2, 120, 54, '#ffb347');
 }
+
+// ---- after THE DICE: it bursts into bubbles... and every bubble has a moment of history inside ----
+function drawMoment(ctx, kind, x, y, r, time) {
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip();
+    const s = r / 40;
+    if (kind === 0) {          // a BIRTHDAY (cake + candles)
+        ctx.fillStyle = '#ffe9f0'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        rrect(ctx, x - 22 * s, y - 2 * s, 44 * s, 22 * s, 4 * s, '#ff8fa3'); rrect(ctx, x - 22 * s, y - 6 * s, 44 * s, 8 * s, 3 * s, '#ffffff');
+        for (let k = -1; k <= 1; k++) { ctx.fillStyle = '#7fd3ff'; ctx.fillRect(x + k * 12 * s - 1.5 * s, y - 18 * s, 3 * s, 12 * s); circle(ctx, x + k * 12 * s, y - 21 * s + Math.sin(time * 12 + k) * s, 3 * s, '#ffb347'); }
+    } else if (kind === 1) {   // a RAINY DAY
+        ctx.fillStyle = '#8aa0b8'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        ellipse(ctx, x, y - 10 * s, 26 * s, 12 * s, '#e8eef5'); ellipse(ctx, x - 14 * s, y - 6 * s, 14 * s, 10 * s, '#e8eef5');
+        for (let k = 0; k < 6; k++) { const yy = y + ((time * 60 + k * 17) % (30 * s)); ctx.fillStyle = '#4a7aff'; ctx.fillRect(x - 20 * s + k * 8 * s, yy, 2 * s, 6 * s); }
+    } else if (kind === 2) {   // somebody's very first STEP
+        ctx.fillStyle = '#fff6d0'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        ctx.save(); ctx.translate(x, y + 20 * s); ctx.scale(s * 0.8, s * 0.8); drawPerson(ctx, 0, 0, { skin: '#f2c18d', hair: '#e8c15a', hairStyle: 'short', outfit: 'hoodie', shirt: '#b6ff9e', accent: '#ffffff', pants: '#b6ff9e', shoes: '#ffffff', hat: 'none' }, { facing: 0, moving: true, walkT: time, noShadow: true }); ctx.restore();
+        outlinedText(ctx, '!', x + 16 * s, y - 18 * s, 14 * s, '#ffb347');
+    } else if (kind === 3) {   // a STAR, falling
+        ctx.fillStyle = '#14143a'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        for (let k = 0; k < 6; k++) circle(ctx, x - r + (k * 37) % (r * 2), y - r + (k * 23) % (r * 2), 1.2 * s, '#ffffff');
+        const q = (time * 0.6) % 1; ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(x - 24 * s + q * 40 * s, y - 20 * s + q * 30 * s); ctx.lineTo(x - 34 * s + q * 40 * s, y - 28 * s + q * 30 * s); ctx.stroke(); circle(ctx, x - 24 * s + q * 40 * s, y - 20 * s + q * 30 * s, 3 * s, '#ffffff');
+    } else if (kind === 4) {   // a SEED, landing... and sprouting
+        ctx.fillStyle = '#cfe8ff'; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#6a4a2a'; ctx.fillRect(x - r, y + 14 * s, r * 2, r);
+        const g = Math.abs(Math.sin(time * 0.8)); ctx.strokeStyle = '#3a8a3a'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(x, y + 14 * s); ctx.lineTo(x, y + 14 * s - g * 24 * s); ctx.stroke(); ellipse(ctx, x + 6 * s, y + 14 * s - g * 22 * s, 7 * s * g, 3 * s * g, '#6fdc5a');
+    } else if (kind === 5) {   // a PUPPY, in a yard (with a flame on the tip of his tail...)
+        ctx.fillStyle = '#9be7a0'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        cutDog(ctx, x, y + 10 * s, s * 1.1, time, { facing: Math.PI, id: 'bubble' });
+    } else if (kind === 7) {   // the ANCIENT CARVERS, scratching the fire dog onto the cave wall
+        ctx.fillStyle = '#4a4a56'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        drawCarving(ctx, x - 26 * s, y - 30 * s, 40 * s, 0, 'rgba(255,220,170,0.9)');
+        ctx.save(); ctx.translate(x + 16 * s, y + 28 * s); ctx.scale(s * 0.75, s * 0.75); drawPerson(ctx, 0, 0, ANCIENT_LOOK, { facing: Math.PI, noShadow: true }); ctx.restore();
+        if (Math.sin(time * 10) > 0.3) circle(ctx, x - 2 * s, y - 6 * s, 2 * s, '#ffe8c0');
+    } else {                   // STEVE'S birthday: baby Steve and his present, a rock named Gerald
+        ctx.fillStyle = '#d8f0c8'; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        ctx.save(); ctx.translate(x - 12 * s, y + 18 * s); ctx.scale(s * 0.7, s * 0.7); drawLizard(ctx, 0, 0, { facing: Math.PI / 2 }, time); ctx.restore();
+        ellipse(ctx, x + 18 * s, y + 16 * s, 12 * s, 9 * s, '#8a8a94'); circle(ctx, x + 14 * s, y + 13 * s, 1.6 * s, '#1b1b1b'); circle(ctx, x + 21 * s, y + 13 * s, 1.6 * s, '#1b1b1b');
+        outlinedText(ctx, 'GERALD', x + 18 * s, y - 2 * s, 8 * s, '#ffffff');
+        for (let k = 0; k < 5; k++) circle(ctx, x - 30 * s + k * 15 * s, y - 26 * s, 3 * s, ['#ff8fa3', '#ffe066', '#7fd3ff'][k % 3]);
+    }
+    ctx.restore();
+    // the bubble itself: shiny edge + a little highlight
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `hsla(${(time * 90 + x) % 360},90%,70%,0.5)`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r - 3, 0, 7); ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    ellipse(ctx, x - r * 0.4, y - r * 0.45, r * 0.22, r * 0.12, 'rgba(255,255,255,0.7)');
+}
+function drawDiceBubblesCut(ctx, time) {
+    const i = Dialog.i;
+    // the swirl, slowing down as it goes
+    const slow = Math.max(0.15, 1 - i * 0.1);
+    for (let y = 0; y < CUT_H; y += 30) { ctx.fillStyle = `hsl(${(time * 50 * slow + y) % 360},${45 - i * 3}%,${20 + i}%)`; ctx.fillRect(0, y, VIEW_W, 30); }
+    if (i <= 2) {
+        // the dice, wobbling, its dots blinking out one by one
+        const wob = Math.sin(time * 14) * 0.12 * (3 - i);
+        const n = i === 0 ? 1 + (Math.floor(time * 2) % 6) : 1;
+        drawDie(ctx, VIEW_W / 2, 230, 170, n, wob, false, time);
+        if (i >= 1) { ctx.fillStyle = `rgba(0,0,0,${0.2 + Math.sin(time * 6) * 0.1})`; ctx.beginPath(); ctx.arc(VIEW_W / 2, 230, 100, 0, 7); ctx.fill(); }
+    } else {
+        // the BUBBLES: every one a moment from all of history, floating up and away
+        const kinds = [0, 7, 1, 2, 3, 5, 4, 7, 1, 3];
+        for (let k = 0; k < kinds.length; k++) {
+            const up = ((time * (18 + k * 3) + k * 70) % 560);
+            const x = 80 + ((k * 97) % 800) + Math.sin(time + k) * 20, y = 480 - up;
+            drawMoment(ctx, kinds[k], x, y, 26 + (k % 3) * 8, time);
+        }
+        // Steve's bubble, big and close (he poked it)
+        if (i === 4 || i === 5) drawMoment(ctx, 6, VIEW_W / 2 + 120, 210 + Math.sin(time * 2) * 6, 80, time);
+        cutParty(ctx, VIEW_W / 2 - 140, 440, 0.8, time, { list: ['hero', 'dog', 'dana', 'lizard', 'jupiter', 'doc', 'president'], facing: -Math.PI / 2 });
+        // ...and at the very end, a door of light, into a long time ago
+        if (i >= 8) { const g = ctx.createRadialGradient(VIEW_W / 2, 200, 10, VIEW_W / 2, 200, 260); g.addColorStop(0, 'rgba(255,250,230,0.95)'); g.addColorStop(1, 'rgba(255,250,230,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, CUT_H); }
+    }
+}
