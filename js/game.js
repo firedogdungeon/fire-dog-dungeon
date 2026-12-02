@@ -160,6 +160,7 @@ const game = {
         if (this.state === 'glide') { pr.resume = { area: 'quiet', entry: null }; return; }
         if (this.state === 'heli') { pr.resume = { area: 'rooftop', entry: null }; return; }
         if (this.state === 'soccer') { pr.resume = { area: 'clockville', entry: 'plaza' }; return; }
+        if (this.state === 'bocce') { pr.resume = { area: 'club', entry: null }; return; }
         if (this.state === 'credits') { pr.resume = { area: 'home', entry: null }; return; }
         if (!this.area || !this.player || !['play', 'paused', 'shop', 'over', 'areaWin'].includes(this.state)) return;
         if (this.state === 'areaWin') { pr.resume = null; return; }
@@ -286,7 +287,7 @@ const game = {
         this.updateEmbers(dt);
         if (Sound.ctx) Sound.healthy();            // checks the sound still works (and fixes it if it doesn't)
         const inPlay = this.state === 'play';
-        Music.update(this.state === 'glide' || this.state === 'heli' ? 'boss' : this.state === 'credits' ? 'cozy' : this.state === 'soccer' ? 'clock' : this.state === 'kayak' ? 'harbor' : this.state === 'putt' ? 'resort' : this.state === 'row' ? 'reef' : this.state === 'ski' ? 'ski' : inPlay && this.area ? (this.bossFight ? 'boss' : this.area.music || null) : null);
+        Music.update(this.state === 'glide' || this.state === 'heli' ? 'boss' : this.state === 'credits' ? 'cozy' : this.state === 'soccer' ? 'clock' : this.state === 'bocce' ? 'cozy' : this.state === 'kayak' ? 'harbor' : this.state === 'putt' ? 'resort' : this.state === 'row' ? 'reef' : this.state === 'ski' ? 'ski' : inPlay && this.area ? (this.bossFight ? 'boss' : this.area.music || null) : null);
         // a little menu is open ("Sleep here?")
         if (Choice.active) { Choice.update(dt); return; }
         // a puzzle screen is open (the secret knock, the handshake, the laundry...)
@@ -345,6 +346,9 @@ const game = {
                 break;
             case 'soccer':
                 Soccer.update(dt, this);
+                break;
+            case 'bocce':
+                Bocce.update(dt, this);
                 break;
             case 'credits':
                 Credits.update(dt, this);
@@ -597,6 +601,7 @@ const game = {
             case 'glide':  Glide.draw(ctx, this); break;
             case 'heli':   Heli.draw(ctx, this); break;
             case 'soccer': Soccer.draw(ctx, this); break;
+            case 'bocce':  Bocce.draw(ctx, this); break;
             case 'credits': Credits.draw(ctx, this); break;
             default:       this.drawWorld(); break;
         }

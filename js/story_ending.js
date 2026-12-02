@@ -18,6 +18,12 @@ Object.assign(SPEAKERS, {
     elder: { name: 'An Ancient Carver', look: ANCIENT_LOOK },
     ancientKid: { name: 'An Ancient Kid', look: ANCIENT_KID_LOOK },
     hometown1: { name: 'Neighbor', look: { skin: '#f2c18d', hair: '#c0392b', hairStyle: 'curly', outfit: 'hoodie', shirt: '#6fdc5a', accent: '#ffffff', pants: '#2b2b40', shoes: '#111', hat: 'none' } },
+    dot: { name: 'Dot (GREEN team)', look: { skin: '#f2c18d', hair: '#e6e6e6', hairStyle: 'bun', outfit: 'jacket', shirt: '#2f9a46', accent: '#ffffff', pants: '#2b3a2b', shoes: '#111', hat: 'none', glasses: true } },
+    dash: { name: 'Dash (GREEN team)', look: { skin: '#f2c18d', hair: '#e6e6e6', hairStyle: 'short', outfit: 'jacket', shirt: '#2f9a46', accent: '#ffffff', pants: '#2b3a2b', shoes: '#111', hat: 'none', mustache: '#e6e6e6' } },
+    ruth: { name: 'Root Beer Ruth', look: { skin: '#8d5524', hair: '#c0392b', hairStyle: 'curly', outfit: 'apron', shirt: '#ffe066', accent: '#ffffff', pants: '#3a2a1a', shoes: '#111', hat: 'none' } },
+    clubslot: { name: 'A Voice Behind the Door', look: { skin: '#2a1a10', hair: '#1b1b1b', hairStyle: 'short', outfit: 'jacket', shirt: '#1b1b1b', accent: '#1b1b1b', pants: '#1b1b1b', shoes: '#111', hat: 'none' } },
+    clubber1: { name: 'A Regular', look: { skin: '#e0ac7e', hair: '#6b3e1f', hairStyle: 'short', outfit: 'jacket', shirt: '#7a2a2a', accent: '#c9a24a', pants: '#2b2b33', shoes: '#111', hat: 'cap' } },
+    clubber2: { name: 'Another Regular', look: { skin: '#b5774a', hair: '#1b1b1b', hairStyle: 'long', outfit: 'jacket', shirt: '#4a3a6a', accent: '#c9a24a', pants: '#2b2b33', shoes: '#111', hat: 'none' } },
     conductor: { name: 'The Conductor', look: { skin: '#8d5524', hair: '#e6e6e6', hairStyle: 'short', outfit: 'jacket', shirt: '#1f2a48', accent: '#c9a24a', pants: '#1f2a48', shoes: '#111', hat: 'cap', mustache: '#e6e6e6' } },
     newsman: { name: 'Man with a Newspaper', look: { skin: '#f2c18d', hair: '#6b3e1f', hairStyle: 'short', outfit: 'jacket', shirt: '#7a6a5a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'none', glasses: true } },
     trainmom: { name: 'A Mom', look: { skin: '#b5774a', hair: '#1b1b1b', hairStyle: 'bun', outfit: 'jacket', shirt: '#9b6bff', accent: '#ffffff', pants: '#2b2b40', shoes: '#111', hat: 'none' } },
@@ -425,6 +431,77 @@ Object.assign(STORY, {
     trainArriveMount: [
         ['conductor', 'SNOWCAP STATION! Bottom of the mountain! Mind the snow. It\'s the only cold thing left.'],
     ],
+
+    // ---- THE PALLINO CLUB (a secret bocce speakeasy in Burrowtown) ----
+    roccoClub: [
+        ['rocco', 'Hmph. Old Rocco. Dug these tunnels fifty years. ...You look like you could use some fun. Real fun.'],
+        ['rocco', '*leans in* That plain door, right behind me. Knock. When the slot opens, you say: "Kiss the pallino."'],
+        ['lizard', 'Kiss the WHAT?'],
+        ['rocco', 'It\'s a bocce thing. You\'ll see. Don\'t tell anybody I told you. ...Especially not Dot.'],
+    ],
+    clubDoorNo: [
+        ['narrator', 'You knock. A little slot slides open. Two eyes, very bored.'],
+        ['clubslot', 'Password.'],
+        ['hero', 'Um...'],
+        ['narrator', '*the slot slides shut*'],
+        ['dana', 'Somebody around here knows the word. Somebody who\'s been here a LONG time.'],
+    ],
+    clubDoorYes: [
+        ['narrator', 'You knock. The slot slides open. Two eyes, very bored.'],
+        ['clubslot', 'Password.'],
+        ['hero', '...Kiss the pallino.'],
+        ['clubslot', '*the eyes go wide* ...Welcome to the club.'],
+    ],
+    clubDoorAgain: [['clubslot', '*the slot opens, then closes, then the door opens* Back for more? Good. Dot\'s been practicing.']],
+    clubArrive: [
+        ['narrator', 'THE PALLINO CLUB. Warm little lamps. A long wooden bar. Soft music from somewhere.'],
+        ['narrator', 'And down the middle of the room: a long court of crushed shells, with wooden boards all around it.'],
+        ['lizard', 'Ooooh. It\'s FANCY. Is it a fancy snack place?'],
+        ['dana', 'It\'s a bocce court. My grandpa played. You roll the big balls as close to the little white one as you can.'],
+        ['lizard', 'Roll... balls. At a smaller ball. ...I was BORN for this.'],
+    ],
+    dotMeet: [
+        ['dot', 'Well, well. NEW faces. Dash, do you see? New faces.'],
+        ['dash', 'I see them, Dot. Hello, new faces. I\'m Dash. She\'s Dot. We\'re the GREEN team. We have never lost.'],
+        ['dot', 'Not once. Not in forty years.'],
+        ['dash', 'Thirty-eight.'],
+        ['dot', 'FORTY, Dash.'],
+        ['dot', 'You can be RED. Red always loses. It\'s tradition.'],
+        ['hero', 'We\'ll take that bet.'],
+        ['narrator', 'HOW TO PLAY: a coin flip decides who tosses the little white ball (the PALLINO) first.'],
+        ['narrator', 'UP/DOWN to aim. HOLD SPACE to fill the power meter... and LET GO to throw.'],
+        ['narrator', 'Whoever is FARTHER from the pallino throws next. After all 8 balls: every ball closer than the other team\'s best one = 1 point. First to 5!'],
+        ['lizard', 'Can I lick the balls first? For luck?'],
+        ['dot', 'Absolutely not.'],
+    ],
+    dotAgain: [
+        ['dot', 'Back again? Wonderful. Dash, they\'re back.'],
+        ['dash', 'I see them, Dot. Red again, I assume?'],
+    ],
+    bocceWin1: [
+        ['dot', '...'],
+        ['dash', '...Dot. Dot, they won.'],
+        ['dot', 'I KNOW they won, Dash. I was STANDING here.'],
+        ['dot', '*sniffs* Very well. Forty years, and RED wins. Here. The Golden Pallino. Polish it every Tuesday.'],
+        ['lizard', '*holding the Golden Pallino way up high* I\'M GOING TO KISS IT. I\'M KISSING THE PALLINO.'],
+        ['dash', 'That\'s... not what that means.'],
+        ['dot', 'Come back any time. We will be practicing. VERY hard.'],
+    ],
+    bocceWinAgain: [
+        ['dash', 'Again?! Dot, they beat us AGAIN.'],
+        ['dot', '*very stiffly* A fair game. Take your prize. And come back. We have... adjustments to make.'],
+    ],
+    bocceLose: [
+        ['dot', 'GREEN wins. As always. Don\'t feel bad, dears. Red ALWAYS loses.'],
+        ['dash', 'Rematch whenever you like. We\'ll be right here. Winning.'],
+        ['lizard', 'I blame the balls. They were too round.'],
+    ],
+    ruthTalk: [
+        ['ruth', 'Root Beer Ruth. Mushroom root beer, on the house for anybody brave enough to play Dot and Dash.'],
+        ['ruth', 'Tip from an old bartender: when Dot\'s ball is snuggled up to the pallino... knock it right off. She HATES that.'],
+    ],
+    clubber1Talk: [['clubber1', 'Thirty years I\'ve been coming here. Never seen Dot lose. Never seen anybody even come close. ...No pressure.']],
+    clubber2Talk: [['clubber2', 'The trick is to roll it soft. Like you\'re sending it a nice letter. ...Or so I\'ve heard. I mostly drink root beer.']],
 
     // ---- SOCCER in Clockville (just for fun) ----
     soccerAsk: [

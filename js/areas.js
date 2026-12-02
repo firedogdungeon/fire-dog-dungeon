@@ -1000,6 +1000,7 @@ const AREAS = {
     capital: CAPITAL_AREA,
     rooftop: ROOF_AREA,
     train: TRAIN_AREA,
+    club: CLUB_AREA,
     crack: CRACK_AREA,
     timecrack: TIME_AREA,
     past: PAST_AREA,

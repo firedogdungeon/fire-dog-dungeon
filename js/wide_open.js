@@ -717,6 +717,7 @@ const WIDE_AREA = {
         if (key === 'camp') { const c = game.campfire; return { x: c.x + TILE * 1.5, y: c.y + TILE }; }
         if (key === 'trail' && game.trailSpot) return { x: game.trailSpot.x, y: game.trailSpot.y + TILE * 1.5 };
         if (key === 'hush') return { x: 117.5 * TILE, y: 22.5 * TILE };
+        if (key === 'club') return { x: 112 * TILE, y: 31.5 * TILE };
         if (key === 'lake') return { x: (LAKE_LAND[0] + 0.5) * TILE, y: (LAKE_LAND[1] + 0.5) * TILE };
         if (key === 'reaper') return { x: (REAPER_CRACK[0] + 0.5) * TILE, y: (REAPER_CRACK[1] + 1.8) * TILE };
         return null;
@@ -973,6 +974,16 @@ const WIDE_AREA = {
         }
         // landed at Echo Lake (after Hush City): a breather. Explore, then camp whenever you're ready
         if (pr.done.hush && !pr.seen.lakeCamp && !pr.seen.wideExplore2 && !game.night && !Dialog.active && !game.cinematic && pr.party.includes('dana')) { pr.seen.wideExplore2 = true; game.save(); Dialog.start(STORY.wideExplore2); return; }
+        // THE PALLINO CLUB: a plain door in the rock, next to old Rocco
+        const clubDoor = { x: 113 * TILE, y: 31.5 * TILE };
+        if (near(clubDoor, 70)) {
+            game.prompt = { x: clubDoor.x, y: clubDoor.y - 50, text: 'ENTER = knock' };
+            if (Input.hit('enter')) {
+                if (!pr.seen.clubTip) Dialog.start(STORY.clubDoorNo);
+                else Dialog.start(STORY[pr.seen.clubArrive ? 'clubDoorAgain' : 'clubDoorYes'], () => { game.save(); Sound.play('gate'); game.enterArea('club'); });
+            }
+            return;
+        }
         // the camp by Echo Lake (after Hush City)
         if (pr.done.hush && !pr.seen.lakeCamp && near(game.lakeCamp, 90)) {
             game.prompt = { x: game.lakeCamp.x, y: game.lakeCamp.y - 50, text: 'ENTER = make camp for the night' };
@@ -1052,6 +1063,7 @@ const WIDE_AREA = {
 
     talkTo(game, n) {
         const pr = game.progress;
+        if (n.who === 'rocco' && !pr.seen.clubTip) { Dialog.start(STORY.roccoClub, () => { pr.seen.clubTip = true; game.save(); }); return; }
         switch (n.who) {
             case 'tilly':
                 if (pr.carryZoom) {
@@ -1227,6 +1239,8 @@ const WIDE_AREA = {
 
     // Zoom rides on Sparky's back
     drawAbove(ctx, game) {
+        // the Pallino Club's door (plain wood, a little sliding slot, a red & green ball painted VERY small)
+        { const x = 113 * TILE, y = 31 * TILE; rrect(ctx, x + 4, y + 2, TILE - 8, TILE - 2, 4, '#5a3a24'); ctx.fillStyle = '#2a1a10'; ctx.fillRect(x + 14, y + 12, 20, 5); circle(ctx, x + 34, y + 30, 2.5, '#c9a24a'); circle(ctx, x + 18, y + 38, 2.5, '#d83a3a'); circle(ctx, x + 26, y + 38, 2.5, '#2f9a46'); }
         // the Grim Reaper's crack: a dark split in the wall, with cold purple light leaking out
         const cx = (REAPER_CRACK[0] + 0.5) * TILE, cy = (REAPER_CRACK[1] + 0.5) * TILE;
         if (Math.abs(cx - game.player.x) < 700 && Math.abs(cy - game.player.y) < 500) {
