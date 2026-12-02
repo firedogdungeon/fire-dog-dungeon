@@ -4,4 +4,4 @@ A kids' adventure game about a kid, a fire-breathing dog named Sparky, and a who
 
 **Play it in your browser:** open the game link (no install needed). Arrow keys / WASD to move, SPACE to swing, F for Sparky's fire, ENTER to talk.
 
-Made by Raf, Nora, and Dad.
+A game by Rafi, with assistance from Nora and Dad.

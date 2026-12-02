@@ -1069,7 +1069,7 @@ const Credits = {
             ['FIRE DOG DUNGEON', 44, '#ffb347'], ['', 20], ['THE END', 30, '#ffe066'], ['', 30],
             ['THE PARTY', 22, '#9be7ff'], [`${game.progress.name}, the hero`, 18], [`${SETTINGS.dogName}, the fire dog (who took the long way)`, 18], ['Officer Dana', 18], [`${SETTINGS.lizardName}, the slimiest friend`, 18], ['Jupiter, sorceress (graduated)', 18], ['Doc, scientist (and maybe a little magic)', 18], ['President Grandly, gymnast', 18], ['', 20],
             ['AND', 22, '#9be7ff'], ['MEGA-COP 9000 (it was always burning)', 18], ['MINICOP 9000', 18], ['Granny, and Nora, and Clover', 18], ['Mossbeard ......... (he\'s still saying hi)', 18], ['Cap\'n Barnacle, Mr. Clockrete, Rosie, Marisol', 18], ['Chief Brickley, Warden Knuckles, Vice President Vale', 18], ['and Gideon, learning to help', 18], ['', 20],
-            ['IDEAS, STORY, AND BOSSES BY', 22, '#9be7ff'], ['Raf, Nora, and Dad', 22, '#ffe066'], ['(the DICE was Raf\'s idea. So was Chief Brickley on the roof.)', 15], ['(Clover was Nora\'s idea. Obviously.)', 15], ['', 20],
+            ['A GAME BY', 22, '#9be7ff'], ['RAFI', 34, '#ffe066'], ['with assistance from Nora and Dad', 18], ['', 20],
             ['THANKS FOR PLAYING!', 30, '#ffb347'], ['', 10], ['ENTER = back home (old Sparky is waiting)', 16, '#b6ff9e'],
         ];
     },
