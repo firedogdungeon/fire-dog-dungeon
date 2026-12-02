@@ -823,12 +823,13 @@ const CORE_THEME = {
 };
 const CORE_AREA = {
     node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
-    get music() { return 'sad'; },
+    get music() { return 'farewell'; },      // the saddest song in the game, for Sparky's whole walk down
     get noHud() { return true; },
     setup(game) {
         const L = game.level = new Level(makeCoreWalk(), CORE_THEME);
         game.carvers = [];
         for (const m of L.monsterSpawns) if (m.kind === 'k') { const n = new NPC(m.x, m.y, pick(['elder', 'ancientKid'])); n.facing = Math.PI; game.npcs.push(n); game.carvers.push(n); }
+        game.farewell = false;
         game.coreEdge = { x: 13 * TILE, y: 64.5 * TILE }; game.coreLit = false; game.litT = 0; game.cutPic = null; game.seenCarve = new Set();
         game.campCheckpoint = L.playerStart;
     },
@@ -860,7 +861,7 @@ const CORE_AREA = {
                 game.prompt = null; game.coreLit = true; game.cinematic = true; game.shake = 14; Sound.play('bigfire');
                 game.cutPic = drawCoreLitCut;
                 Dialog.start(STORY.coreLit, () => {
-                    game.cutPic = drawGoodbyeCut;
+                    game.cutPic = drawGoodbyeCut; game.farewell = true;     // (the saddest song in the game)
                     Dialog.start(STORY.goodbye, () => { game.cutPic = null; pr.done.core = true; game.save(); game.enterArea('home'); });
                 });
             }

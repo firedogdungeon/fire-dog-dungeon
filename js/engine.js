@@ -248,6 +248,16 @@ const MUSIC_TRACKS = {
         bass: [110, 0, 0, 0, 87, 0, 0, 0, 131, 0, 0, 0, 98, 0, 0, 0],
         lead: [440, 0, 392, 0, 349, 0, 330, 0, 349, 0, 0, 0, 262, 0, 0, 0, 294, 0, 330, 0, 349, 0, 330, 0, 294, 0, 0, 0, 0, 0, 0, 0],
     },
+    // FAREWELL (Sparky stays behind): the saddest song in the game. Slow, soft, round notes that
+    // overlap like a lullaby... and a melody that keeps falling, a little lower every time.
+    farewell: {
+        step: 0.62, vol: 0.02, hold: 1.7, leadType: 'triangle', bassType: 'sine',
+        bass: [110, 0, 0, 0, 87, 0, 0, 0, 131, 0, 0, 0, 82, 0, 0, 0],
+        lead: [659, 0, 587, 523, 0, 0, 494, 0, 523, 440, 0, 0, 0, 0, 0, 0,
+               523, 0, 494, 440, 0, 0, 392, 0, 440, 349, 0, 0, 0, 0, 0, 0,
+               440, 0, 392, 349, 0, 0, 330, 0, 0, 0, 294, 0, 330, 0, 0, 0,
+               262, 0, 0, 0, 247, 0, 0, 0, 220, 0, 0, 0, 0, 0, 0, 0],
+    },
     // Hush City: tiptoe music (very quiet)
     hush: {
         step: 0.28, vol: 0.011,
@@ -293,8 +303,8 @@ const Music = {
         while (this.nextT < c.currentTime + 0.3) {
             const delay = Math.max(0, this.nextT - c.currentTime);
             const b = T.bass[this.i % T.bass.length], l = T.lead[this.i % T.lead.length];
-            if (b) Sound.tone(b, T.step * 0.9, { type: 'triangle', vol: T.vol * 2.2, delay });
-            if (l) Sound.tone(l, T.step * 0.8, { type: 'square', vol: T.vol, delay });
+            if (b) Sound.tone(b, T.step * (T.hold || 0.9), { type: T.bassType || 'triangle', vol: T.vol * 2.2, delay });
+            if (l) Sound.tone(l, T.step * (T.hold || 0.8), { type: T.leadType || 'square', vol: T.vol, delay });
             this.nextT += T.step; this.i++;
         }
     },
