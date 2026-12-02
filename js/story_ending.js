@@ -277,7 +277,7 @@ Object.assign(STORY, {
         ['hero', '...You have to stay. Don\'t you.'],
         ['dog', '*looks up at you. His tail goes slow... and then fast.*'],
         ['narrator', '{name} drops down and wraps both arms around {dog}. And holds on. For a long, long time.'],
-        ['dog', '*licks your face. Once. Very slowly. Then again, because once wasn\'t enough.*'],
+        ['dog', '*gives your cheek one small, gentle lick*'],
         ['hero', 'You\'re the best dog. You\'re the best dog in the whole world. In the whole HISTORY of the world.'],
         ['dog', '*leans his whole body against you, the way he always does. His tail flame burns bright.*'],
         ['dana', '*kneels down and rests her forehead against his* Thanks for keeping us warm, partner.'],
