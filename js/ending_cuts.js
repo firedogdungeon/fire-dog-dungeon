@@ -48,19 +48,20 @@ function drawHeliTopCut(ctx, time) {
 // ---- THE LIVING FIRE ----
 function drawCrackArriveCut(ctx, time) {
     const i = Dialog.i;
+    if (i >= 2 && i <= 8) { drawCoreYankCut(ctx, time, i); return; }
     cutSky(ctx, '#ffd27a', '#ff6a1a');
     cutCrack(ctx, VIEW_W / 2, 80, 760, time, 1.4);
     // the floating island
     ctx.fillStyle = '#6a5a4a'; ctx.beginPath(); ctx.ellipse(VIEW_W / 2, 400, 420, 60, 0, 0, 7); ctx.fill();
     ctx.fillStyle = '#4a3a2a'; ctx.beginPath(); ctx.moveTo(VIEW_W / 2 - 420, 400); ctx.lineTo(VIEW_W / 2, 470); ctx.lineTo(VIEW_W / 2 + 420, 400); ctx.fill();
     drawHelicopter(ctx, 150, 360, 1, time);
-    if (i >= 3 && i <= 5) {
+    if (i >= 9 && i <= 12) {
         // Gloom, at the very edge of the crack. Looking back. Then gone.
-        ctx.globalAlpha = i === 5 ? Math.max(0.1, 1 - (time % 1)) : 1;
+        ctx.globalAlpha = i >= 11 ? Math.max(0.1, 1 - (time % 1)) : 1;
         cutPerson(ctx, 'gloom', VIEW_W / 2 + 60, 110, 1.6, Math.PI / 2, { glowEyes: true });
         ctx.globalAlpha = 1;
     }
-    if (i >= 7) drawLivingFire(ctx, VIEW_W / 2, 380, 1.2 * Math.min(1, (i - 6) * 0.5), time, 'angry');
+    if (i >= 14) drawLivingFire(ctx, VIEW_W / 2, 380, 1.2 * Math.min(1, (i - 13) * 0.5), time, 'angry');
     cutParty(ctx, VIEW_W / 2, 430, 0.85, time, { facing: -Math.PI / 2 });
 }
 function drawFireGrabCut(ctx, time) {
@@ -436,4 +437,35 @@ function drawDiceBubblesCut(ctx, time) {
         // ...and at the very end, a door of light, into a long time ago
         if (i >= 8) { const g = ctx.createRadialGradient(VIEW_W / 2, 200, 10, VIEW_W / 2, 200, 260); g.addColorStop(0, 'rgba(255,250,230,0.95)'); g.addColorStop(1, 'rgba(255,250,230,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, CUT_H); }
     }
+}
+
+// WHY the sky cracked: the core, yanked up out of the ground... and every clock freezing at 7:42.
+// (Doc sees a GYROSCOPE. Jupiter sees a HEART. Same core.)
+function drawCoreYankCut(ctx, time, i) {
+    const W = VIEW_W;
+    const g = ctx.createLinearGradient(0, 0, 0, CUT_H); g.addColorStop(0, '#ff8a3a'); g.addColorStop(0.45, '#5a2a1a'); g.addColorStop(1, '#1a0e0a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, CUT_H);
+    // the ground, in layers (a slice of the whole world)
+    for (let L = 0; L < 4; L++) { ctx.fillStyle = ['#5a4630', '#4a3a28', '#3a2e22', '#2a2018'][L]; ctx.fillRect(0, 200 + L * 62, W, 62); }
+    // the hole the core left behind
+    ctx.fillStyle = '#05040a'; ctx.beginPath(); ctx.ellipse(W / 2, 360, 90, 60, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#05040a'; ctx.fillRect(W / 2 - 40, 200, 80, 160);
+    // the core, being lifted UP by the Shades, out of the ground and into the sky
+    const lift = 60 + Math.sin(time * 1.5) * 8;
+    const cy = 140 - lift * 0.3;
+    for (let k = -2; k <= 2; k++) if (k) { ctx.globalAlpha = 0.85; ctx.save(); ctx.translate(W / 2 + k * 70, cy + 60 + Math.abs(k) * 10); ctx.scale(1.2, 1.2); drawPerson(ctx, 0, 0, SHADE_LOOK, { facing: -Math.PI / 2, glowEyes: true, noShadow: true }); ctx.restore(); ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = 'lighter';
+    const cg = ctx.createRadialGradient(W / 2, cy, 5, W / 2, cy, 90); cg.addColorStop(0, '#fff6d0'); cg.addColorStop(0.5, '#ff9f1c'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(W / 2, cy, 90, 0, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // Doc's way of seeing it: a spinning GYROSCOPE (rings around the core)
+    if (i === 3 || i === 5) for (let r = 0; r < 3; r++) { ctx.strokeStyle = `rgba(127,211,255,${0.8 - r * 0.2})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(W / 2, cy, 70 + r * 6, 22 + r * 4, time * (1 + r * 0.6) + r, 0, 7); ctx.stroke(); }
+    // Jupiter's way of seeing it: the HEART of the world, keeping the clocks wound
+    if (i === 4 || i === 6) { const b = 1 + Math.sin(time * 6) * 0.08; ctx.save(); ctx.translate(W / 2, cy); ctx.scale(b, b); ctx.fillStyle = 'rgba(255,140,200,0.85)'; ctx.beginPath(); ctx.moveTo(0, 26); ctx.bezierCurveTo(-60, -10, -30, -55, 0, -24); ctx.bezierCurveTo(30, -55, 60, -10, 0, 26); ctx.fill(); ctx.restore(); for (let k = 0; k < 8; k++) { const a = time * 0.5 + k * 0.785; outlinedText(ctx, '✦', W / 2 + Math.cos(a) * 100, cy + Math.sin(a) * 40, 14, '#d8b4ff'); } }
+    // the clocks of the world, all frozen at 7:42
+    for (const [x, y] of [[110, 110], [850, 120], [180, 300], [780, 300]]) { drawClockFace(ctx, x, y, 34, '#5a3a22'); outlinedText(ctx, '7:42', x, y + 50, 13, '#ffe066'); }
+    // and the crack, running back... down... to where it all began
+    if (i >= 7) { ctx.strokeStyle = `rgba(230,200,255,${0.6 + Math.sin(time * 4) * 0.3})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(W / 2 - 300, 20); ctx.lineTo(W / 2 - 120, 90); ctx.lineTo(W / 2 - 30, 200); ctx.lineTo(W / 2 + 10, 300); ctx.lineTo(W / 2 - 5, 420); ctx.stroke(); outlinedText(ctx, 'back... to the beginning', W / 2 + 140, 400, 14, '#e8d8ff'); }
+    if (i === 3 || i === 5) outlinedText(ctx, 'DOC: a gyroscope', W / 2, 30, 16, '#7fd3ff');
+    if (i === 4 || i === 6) outlinedText(ctx, 'JUPITER: the heart of the world', W / 2, 30, 16, '#d8b4ff');
 }
