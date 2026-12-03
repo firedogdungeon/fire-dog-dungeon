@@ -2313,6 +2313,31 @@ const STORY = {
         ['barnacle', '...*long whistle* Hush City. Now THAT\'S a place nobody comes back from talking about.'],
         ['barnacle', 'Come aboard and dry off. We\'ll talk maps in the morning.'],
     ],
+    // ---- that night, on Barnacle's houseboat: what Dana knows about Hush City ----
+    houseboatNight: [
+        ['narrator', 'That night. Cap\'n Barnacle\'s houseboat, the Salty Biscuit, rocks at the end of the pier.'],
+        ['lizard', 'Bunk beds. Real bunk beds. I call top. I call ALL the tops.'],
+        ['jupiter', 'Dana? What do you actually know about Hush City?'],
+        ['dana', '*quiet for a while* When I was a cop, the station had a drawer for it. Bottom drawer, way in the back.'],
+        ['dana', 'Robberies, mostly. A shop gets cleaned out, the thieves drive off toward Burrowtown... and that\'s it. Gone. Every time.'],
+        ['dana', 'My old partner followed a getaway truck once. Swore it drove straight into a rock wall and never came out the other side.'],
+        ['hero', 'What did the Chief do?'],
+        ['dana', 'Told us to drop it. Said the order came from way up. He hated saying it. The file went in the drawer.'],
+        ['lizard', 'A drawer full of stuff nobody\'s allowed to look at. I have one of those. It\'s mostly socks.'],
+        ['dana', 'People in there don\'t talk loud. No real names. They have their own words for things, so a stranger sticks out right away.'],
+        ['jupiter', 'Is that why they call it Hush?'],
+        ['dana', 'That, and the radios. Everybody in there listens. Nobody says much.'],
+        ['dana', 'One name kept turning up in the reports. Muffler. We never figured out if it was a person or a joke.'],
+        ['hero', 'And the President keeps them there.'],
+        ['dana', '*looks out the porthole* Somebody big does. You don\'t hide a whole city without help.'],
+        ['narrator', '{dog} sighs and flops down across Dana\'s boots. Nobody says anything for a while.'],
+        ['dana', 'Get some sleep. Tomorrow we find a door.'],
+    ],
+    houseboatMorning: [
+        ['narrator', 'The next morning.'],
+        ['lizard', '*from the floor* I fell out of the top bunk. Twice. I\'m calling it a tie.'],
+        ['barnacle', 'Up, up! Fish and coffee on deck. And bring yer ears. Ye\'ll need \'em.'],
+    ],
     // (if you walked back to Harbor Town instead of kayaking)
     barnacleGreetWalk: [
         ['barnacle', 'Ahoy! I saw you on the telly. Ye fought a BABOON. On LIVE TV. The whole harbor is talking about it.'],

@@ -652,6 +652,96 @@ const HARBOR_THEME = {
     },
 };
 
+// ---- THE SALTY BISCUIT: Cap'n Barnacle's houseboat (the night before the map, and the morning after) ----
+function houseboatCabin(ctx, time, morning) {
+    const W = VIEW_W, H = 450;
+    ctx.fillStyle = morning ? '#5a3a20' : '#2e1e12'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = morning ? '#4a2e18' : '#22160c'; ctx.lineWidth = 3;
+    for (let y = 30; y < 400; y += 34) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    ctx.fillStyle = morning ? '#3e2814' : '#1e140a'; ctx.fillRect(0, 0, W, 26);                      // ceiling beam
+    ctx.fillStyle = morning ? '#4a3018' : '#22160c'; ctx.fillRect(0, 395, W, H - 395);                // floor
+    for (let x = 0; x < W; x += 80) { ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(x, 395, 3, H - 395); }
+    // the round porthole: the burning sky over the water
+    const px = 480, py = 130, r = 58;
+    ctx.save(); ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.clip();
+    const g = ctx.createLinearGradient(0, py - r, 0, py + r);
+    g.addColorStop(0, morning ? '#ffb070' : '#ff6a2a'); g.addColorStop(0.55, morning ? '#ff8a4a' : '#7a1e14'); g.addColorStop(0.56, morning ? '#2a5a7a' : '#0e1a2a'); g.addColorStop(1, morning ? '#1a3a5a' : '#060c16');
+    ctx.fillStyle = g; ctx.fillRect(px - r, py - r, r * 2, r * 2);
+    ctx.strokeStyle = morning ? 'rgba(255,220,180,0.6)' : 'rgba(255,140,80,0.4)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) { const yy = py + 12 + i * 11, o = Math.sin(time * 1.5 + i) * 10; ctx.beginPath(); ctx.moveTo(px - 40 + o, yy); ctx.lineTo(px - 10 + o, yy); ctx.moveTo(px + 8 - o, yy + 4); ctx.lineTo(px + 34 - o, yy + 4); ctx.stroke(); }
+    ctx.restore();
+    ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 12; ctx.beginPath(); ctx.arc(px, py, r + 4, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; circle(ctx, px + Math.cos(a) * (r + 4), py + Math.sin(a) * (r + 4), 3, '#8a6a2a'); }
+    // bunk beds on the left, another bunk on the right
+    for (const bx of [40, 760]) {
+        ctx.fillStyle = '#5a3a1e'; ctx.fillRect(bx, 150, 14, 250); ctx.fillRect(bx + 146, 150, 14, 250);
+        for (const by of [205, 355]) { ctx.fillStyle = '#6a4626'; ctx.fillRect(bx, by, 160, 16); rrect(ctx, bx + 14, by - 14, 132, 16, 6, morning ? '#d8d0c0' : '#8a8478'); }
+    }
+}
+function houseboatLantern(ctx, time, morning) {
+    const a = Math.sin(time * 1.3) * 0.18, lx = 300, ly = 26;
+    const ex = lx + Math.sin(a) * 70, ey = ly + Math.cos(a) * 70;
+    ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(ex, ey); ctx.stroke();
+    if (!morning) { ctx.globalCompositeOperation = 'lighter'; circle(ctx, ex, ey + 14, 120, 'rgba(255,190,90,0.10)'); circle(ctx, ex, ey + 14, 50, 'rgba(255,200,110,0.18)'); ctx.globalCompositeOperation = 'source-over'; }
+    rrect(ctx, ex - 12, ey, 24, 30, 5, '#2b2b2b'); rrect(ctx, ex - 8, ey + 4, 16, 22, 4, morning ? '#c9b890' : '#ffd27a');
+}
+function houseboatFade(ctx, f) {
+    const t0 = f.t0 === undefined ? (f.t0 = game.time) : f.t0, k = game.time - t0;
+    if (k < 1.6) { ctx.fillStyle = `rgba(0,0,0,${k < 0.5 ? 1 : 1 - (k - 0.5) / 1.1})`; ctx.fillRect(0, 0, VIEW_W, 450); }
+}
+function drawHouseboatNight(ctx, time) {
+    houseboatCabin(ctx, time, false);
+    const line = Dialog.lines[Dialog.i] ? Dialog.lines[Dialog.i].text : '';
+    cutLizard(ctx, 120, 185, 2.4, time, Math.PI / 2);                 // Steve claimed the top bunk
+    cutPerson(ctx, 'hero', 360, 392, 2.3);
+    cutPerson(ctx, 'dana', 610, 392, 2.3, Math.PI);                   // Dana, on a crate, talking
+    rrect(ctx, 580, 380, 60, 20, 4, '#6a4626');
+    cutDog(ctx, 540, 400, 2.0, time, { facing: 0 });
+    if (game.progress.party.includes('jupiter')) cutPerson(ctx, 'jupiter', 840, 342, 2.1, Math.PI);   // Jupiter, sitting on the right bunk
+    houseboatLantern(ctx, time, false);
+    ctx.fillStyle = 'rgba(10,6,20,0.25)'; ctx.fillRect(0, 0, VIEW_W, 450);
+    // Dana's story: the getaway truck that drove into a rock wall
+    if (/getaway truck|rock wall/i.test(line)) {
+        const x = 590, y = 40, w = 330, h = 150;
+        rrect(ctx, x - 6, y - 6, w + 12, h + 12, 10, '#d8d0c0');
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ff8a4a'); g.addColorStop(1, '#5a2a1a'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#4a3a2a'; ctx.fillRect(x, y + 110, w, 40);
+        const k = (time * 0.5) % 1, tx = x + 20 + k * 260;
+        if (tx < x + 260) { rrect(ctx, tx, y + 80, 56, 30, 4, '#2b2b33'); rrect(ctx, tx + 40, y + 70, 22, 40, 4, '#3a3a44'); circle(ctx, tx + 12, y + 112, 8, '#111'); circle(ctx, tx + 48, y + 112, 8, '#111'); }
+        ctx.fillStyle = '#6a5a4a'; ctx.beginPath(); ctx.moveTo(x + 270, y + 150); ctx.lineTo(x + 280, y + 30); ctx.lineTo(x + 310, y + 10); ctx.lineTo(x + w, y + 20); ctx.lineTo(x + w, y + 150); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x, y, w, h);
+        ctx.restore();
+        outlinedText(ctx, '(years ago, outside Burrowtown)', x + w / 2, y + h + 18, 12, '#d8d0c0');
+    }
+    houseboatFade(ctx, drawHouseboatNight);
+}
+function drawHouseboatMorning(ctx, time) {
+    houseboatCabin(ctx, time, true);
+    // somebody asleep in a bunk: head on the pillow, blanket pulled up, zzz
+    const sleeper = (who, x, y, blanket) => {
+        const look = who === 'hero' ? heroLook() : SPEAKERS[who].look;
+        rrect(ctx, x - 26, y - 14, 40, 26, 8, '#f2efe6');                                     // pillow
+        circle(ctx, x, y, 17, look.skin);
+        ctx.fillStyle = look.hair; ctx.beginPath(); ctx.arc(x - 3, y, 18, Math.PI * 0.55, Math.PI * 1.45); ctx.fill();   // hair on the pillow side
+        ctx.strokeStyle = '#2b1d12'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 6, y - 5, 4, 0, Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(x + 6, y + 6, 4, 0, Math.PI); ctx.stroke();   // closed eyes
+        rrect(ctx, x + 14, y - 18, 104, 38, 10, blanket); ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(x + 14, y - 18, 10, 38);
+        for (let i = 0; i < 3; i++) { const q = (time * 0.4 + i / 3) % 1; ctx.globalAlpha = 1 - q; outlinedText(ctx, 'z', x + 10 + q * 26, y - 30 - q * 40, 12 + q * 10, '#ffffff'); } ctx.globalAlpha = 1;
+    };
+    sleeper('hero', 74, 328, '#3a6a9a');                                                          // the hero, still asleep
+    if (game.progress.party.includes('jupiter')) sleeper('jupiter', 794, 328, '#8a5ab0');
+    ctx.save(); ctx.translate(300, 330); ctx.rotate(Math.PI); cutLizard(ctx, 0, 0, 2.2, time, Math.PI / 2); ctx.restore();   // Steve fell out of the top bunk
+    cutPerson(ctx, 'dana', 470, 392, 2.3);                              // Dana's been up for hours
+    cutDog(ctx, 560, 400, 2.0, time, { facing: Math.PI });
+    cutPerson(ctx, 'barnacle', 690, 392, 2.4, Math.PI);                 // Barnacle in the doorway, frying pan and all
+    ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.ellipse(645, 362, 22, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillRect(665, 359, 30, 6);
+    ellipse(ctx, 640, 358, 10, 4, '#e8b878'); ellipse(ctx, 652, 360, 8, 3, '#e8b878');
+    for (let i = 0; i < 3; i++) { const q = (time * 0.8 + i / 3) % 1; ctx.globalAlpha = 1 - q; circle(ctx, 640 + Math.sin(time * 3 + i) * 6, 347 - q * 50, 5 + q * 6, '#ffffff'); } ctx.globalAlpha = 1;
+    houseboatLantern(ctx, time, true);
+    ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,170,90,0.10)'; ctx.beginPath(); ctx.moveTo(430, 130); ctx.lineTo(530, 130); ctx.lineTo(620, 450); ctx.lineTo(340, 450); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
+    houseboatFade(ctx, drawHouseboatMorning);
+}
+
 const HARBOR_AREA = {
     node: 'exit',
     map: 'tunnels',
@@ -671,7 +761,7 @@ const HARBOR_AREA = {
     setup(game) {
         const L = game.level = new Level(HARBOR_1, HARBOR_THEME);
         const pr = game.progress, s = game.harborSpots = {};
-        game.hazards = new CityHazards(L);
+        game.hazards = new CityHazards(L); game.cutPic = null;
         game.posterSpots = [];
         const lad = [];
         for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
@@ -730,7 +820,14 @@ const HARBOR_AREA = {
             const b = game.npcs.find((n) => n.who === 'barnacle');      // she's waiting right on the dock, lantern and all
             if (b) { b.x = game.player.x + 70; b.y = game.player.y - 10; }
             game.cinematic = true;
-            Dialog.start(STORY.kayakArrive, () => { game.cinematic = false; game.showBanner('BACK IN HARBOR TOWN', 'In the morning: talk to Cap\'n Barnacle about her map', 4); });
+            // ...then a night on Barnacle's houseboat (Dana tells what she knows), and in the morning: the map
+            Dialog.start(STORY.kayakArrive, () => {
+                game.cutPic = drawHouseboatNight; drawHouseboatNight.t0 = undefined;
+                Dialog.start(STORY.houseboatNight, () => {
+                    game.cutPic = drawHouseboatMorning; drawHouseboatMorning.t0 = undefined;
+                    Dialog.start(STORY.houseboatMorning, () => { game.cutPic = null; game.cinematic = false; this.barnacleMap(game); });
+                });
+            });
             return;
         }
         const banner = () => game.showBanner('HARBOR TOWN', pr.done.harbor ? 'The lie is still running...' : 'Find where the lies are coming from!', 3);
@@ -899,7 +996,7 @@ const HARBOR_AREA = {
             ctx.globalCompositeOperation = 'lighter'; circle(ctx, l.x, l.y - 86, 40 + Math.sin(game.time * 3) * 3, 'rgba(255,200,120,0.2)'); ctx.globalCompositeOperation = 'source-over';
         }
     },
-    drawOverlay(ctx, game) { game.drawCityHaze(); },
+    drawOverlay(ctx, game) { game.drawCityHaze(); if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time); },
 
     goal(game) {
         const pr = game.progress;
