@@ -224,7 +224,6 @@ Object.assign(STORY, {
     carvers: [
         ['narrator', 'All around the cave, the ancient people are scratching on the walls with their little stones.'],
         ['narrator', 'A kid. A dog breathing fire. A girl with a flare. A lizard. A tiny robot. A giant shadow. And a huge fire... with a face.'],
-        ['narrator', 'Down in a crack in the wall, two tiny glowing eyes are watching too. Something small. And dark. It will remember all of you... for a very, very long time.'],
         ['lizard', 'Wait. WAIT. Those are the pictures! The cave pictures! We\'ve been finding those the WHOLE TIME!'],
         ['doc', 'They were drawing... us. They\'ve always been drawing us.'],
         ['jupiter', 'So the pictures were there because we came here. And we came here because of the pictures.'],
