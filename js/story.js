@@ -306,6 +306,7 @@ const SPEAKERS = {
     poolkid: { name: 'Kid in Floaties', look: { skin: '#e0ac7e', hair: '#1b1b1b', hairStyle: 'short', outfit: 'tee', shirt: '#2f80ed', accent: '#ffe066', pants: '#ff9f1c', shoes: '#ffffff', hat: 'none' } },
     flynn: { name: 'Flynn (Flint\'s FANCY cousin)', look: { skin: '#d9a066', hair: '#c0392b', hairStyle: 'short', outfit: 'jacket', shirt: '#ffffff', accent: '#ff6fd8', pants: '#2b2b4a', shoes: '#111', hat: 'none', mustache: '#c0392b' } },
     handler: { name: 'Bongo\'s Handler', look: { skin: '#b5774a', hair: '#2b1d12', hairStyle: 'ponytail', outfit: 'jacket', shirt: '#2f6b4a', accent: '#ffe066', pants: '#5a4a3a', shoes: '#2b1d12', hat: 'cap' } },
+    resortguard: { name: 'Resort Security', look: { skin: '#c68642', hair: '#1b1b1b', hairStyle: 'short', outfit: 'tee', shirt: '#1b1b2f', accent: '#ffe066', pants: '#1b1b2f', shoes: '#111', hat: 'none', glasses: true } },
     photog: { name: 'Resort Photographer', look: { skin: '#ffdbb5', hair: '#5a5a5a', hairStyle: 'short', outfit: 'tee', shirt: '#c9b8a0', accent: '#2b2b33', pants: '#3a3a4a', shoes: '#111', hat: 'beanie', hatColor: '#2b2b33', glasses: true } },
     marisol: { name: 'Marisol Bright (THE BRIGHT SIDE)', look: { skin: '#b5774a', hair: '#1b1b1b', hairStyle: 'long', outfit: 'jacket', shirt: '#9b6bff', accent: '#ffe066', pants: '#2b2b4a', shoes: '#111', hat: 'none' } },
     reaper: { name: 'The Grim Reaper', look: { skin: '#05030a', hair: '#05030a', hairStyle: 'bald', outfit: 'cape', shirt: '#120a1c', accent: '#2a2236', pants: '#120a1c', shoes: '#05030a', hat: 'hood' }, glowEyes: true },
@@ -1572,13 +1573,29 @@ const STORY = {
     ],
 
     // ---- MR. CLOCKRETE'S SHOP ----
+    clockDoorLocked: [
+        ['narrator', 'The door is LOCKED. A sign hangs on it: "CLOSED. GO AWAY. THIS MEANS YOU."'],
+        ['narrator', 'Up on the roof sits a GIANT golden statue of an old man\'s head. Big mustache. Fancy monocle. A sign under it says: "ME!"'],
+        ['lizard', 'Who puts a statue of their own HEAD on their own SHOP?'],
+        ['dana', 'Somebody who really, really likes himself.'],
+        ['hero', 'Mr. Clockrete? We just want to talk! ...Hello?'],
+        ['narrator', 'No answer.'],
+        ['dog', '*looks at the door. Looks at you. Wags.*'],
+    ],
+    clockreteDoor: [
+        ['clockrete', 'MY DOOR! My BEAUTIFUL door! Hand-carved! It had MY FACE on the knocker!'],
+        ['jupiter', 'Grandpa, your face is on EVERYTHING. There\'s a giant gold head of you on the roof.'],
+        ['clockrete', 'And it\'s the finest statue in Clockville! Now who is going to pay for my DOOR?'],
+        ['lizard', 'Not me! I don\'t have pockets.'],
+        ['dog', '*wags proudly*'],
+    ],
     clockreteMeet: [
         ['narrator', 'Inside: clocks on every wall, on every shelf, on the ceiling. Tall ones, tiny ones, cuckoo ones. All of them say 7:42.'],
         ['jupiter', 'We\'re CLOSED. If you\'re here to tell my grandpa to hush, you can turn right around and... wait. Is that a FIRE DOG?'],
         ['clockrete', 'Jupiter, let them in. Nobody who wanted to hush me ever brought a dog.'],
-        ['clockrete', 'Augustus Clockrete. Clockmaker. Sixty years fixing clocks, and I\'ve never seen anything like THIS.'],
+        ['clockrete', 'Augustus Clockrete. Clockmaker. The GREATEST clockmaker in the world, by the way. Sixty years fixing clocks, and I\'ve never seen anything like THIS.'],
         ['lizard', 'Master Clock! It\'s an HONOR. *bows so low he falls over*'],
-        ['clockrete', '...It\'s just Mr. Clockrete.'],
+        ['clockrete', '...Master Clock. Hm. I like that. Keep calling me that.'],
         ['lizard', 'Yes, Master Clock.'],
         ['jupiter', 'I\'m Jupiter. His granddaughter. Sorceress in training. Mostly training.'],
         ['hero', 'Mr. Clockrete, people say you SAW how the fire started.'],
@@ -1612,13 +1629,14 @@ const STORY = {
         ['hero', 'To the town square! Come on!'],
     ],
     clockreteTalk: [
-        ['clockrete', 'Go! The town square! I\'m old, but I\'m right behind you. Slowly. Very slowly.'],
+        ['clockrete', 'Go! The town square! I\'m right behind you. Right after I polish my statue.'],
     ],
     jupiterShopTalk: [
         ['jupiter', 'Go, go! I just need to find my spell book. It\'s around here somewhere. Under a clock. Everything is under a clock.'],
     ],
     clockreteAfterWin: [
         ['clockrete', 'The whole town saw it. Shadows. Out of MY clock tower. Nobody\'s calling me cracked today.'],
+        ['clockrete', 'They\'re calling me a HERO. I may need a SECOND statue. ...And you still owe me a door.'],
         ['clockrete', 'Look after my Jupiter. And Jupiter... look after THEM. They need it.'],
     ],
 
@@ -2192,6 +2210,14 @@ const STORY = {
         ['handler', 'Bongo\'s back! He\'s eating bananas and humming. Whatever happened to him in there... it\'s gone now.'],
         ['handler', 'Thank you. Nobody else will say it. So I will. Thank you.'],
     ],
+    // after Bongo: security blocks the road, so you HAVE to sneak out by kayak
+    resortRoadBlocked: [
+        ['resortguard', 'HALT. Nobody leaves by the Coast Road. Not after what happened to King Bongo.'],
+        ['resortguard', 'And YOU. You look EXACTLY like the fire dog gang. Exactly. Hmm.'],
+        ['dana', '*quietly* Back up. Slowly. We are NOT getting out that way.'],
+        ['lizard', 'The beach! There were kayaks on the beach!'],
+    ],
+    resortguardTalk: [ ['resortguard', 'The road is CLOSED. Move along. ...Have you checked in?'] ],
     photogTalk: [ ['photog', 'I\'m the resort photographer. I take welcome photos. And... um. Sorry about the whole recognizing-you thing.'] ],
     studioArrive: [
         ['narrator', 'BRIGHT SIDE STUDIOS. Cameras. Bright lights. A live audience. And at the desk... the most famous talk show host in the world.'],
@@ -2286,6 +2312,15 @@ const STORY = {
         ['dana', 'Barnacle. We need to get somewhere that\'s not on any map. Hush City.'],
         ['barnacle', '...*long whistle* Hush City. Now THAT\'S a place nobody comes back from talking about.'],
         ['barnacle', 'Come aboard and dry off. We\'ll talk maps in the morning.'],
+    ],
+    // (if you walked back to Harbor Town instead of kayaking)
+    barnacleGreetWalk: [
+        ['barnacle', 'Ahoy! I saw you on the telly. Ye fought a BABOON. On LIVE TV. The whole harbor is talking about it.'],
+        ['hero', 'We didn\'t— he was— it wasn\'t—'],
+        ['barnacle', 'I know, kid. His eyes were purple. I saw. Not everybody wants to see.'],
+        ['dana', 'Barnacle. We need to get somewhere that\'s not on any map. Hush City.'],
+        ['barnacle', '...*long whistle* Hush City. Now THAT\'S a place nobody comes back from talking about.'],
+        ['barnacle', 'Sit down. Have some fish. Let\'s talk maps.'],
     ],
 
     // ---- SIDE QUEST: THE GRIM REAPER ----

@@ -832,7 +832,11 @@ const HARBOR_AREA = {
         }
         if (n.who === 'barnacle') {
             if (!pr.seen.barnacleMet) { Dialog.start(STORY.barnacleMeet, () => { pr.seen.barnacleMet = true; game.save(); game.showBanner('A WAY IN!', 'Take Barnacle\'s ROWBOAT to Warehouse 9\'s sea door', 3.5); }); return; }
-            if (pr.seen.barnacleGreet && !pr.seen.hushMap) { this.barnacleMap(game); return; }
+            // after the Resort, she has the MAP talk (even if you walked here instead of kayaking)
+            if (pr.done.resort && !pr.seen.hushMap) {
+                if (!pr.seen.barnacleGreet) { pr.seen.barnacleGreet = true; game.save(); Dialog.start(STORY.barnacleGreetWalk, () => this.barnacleMap(game)); return; }
+                this.barnacleMap(game); return;
+            }
             if (pr.seen.hushMap) { Dialog.start(STORY.barnacleMapAfter); return; }
             const lines = after ? STORY.barnacleAfter : STORY.barnacleTalk;
             // ONE time only: a tip about Coral's dive (the gold trident... and the tentacles)
@@ -903,7 +907,7 @@ const HARBOR_AREA = {
         if (!pr.done.warehouse) return 'Take Barnacle\'s ROWBOAT to Warehouse 9';
         if (!pr.done.harbor) return 'Talk to Cap\'n Barnacle';
         if (!pr.done.resort) return 'Take the COAST ROAD east to the Resort!';
-        if (pr.seen.barnacleGreet && !pr.seen.hushMap) return 'Talk to Cap\'n Barnacle about her MAP';
+        if (pr.done.resort && !pr.seen.hushMap) return 'Talk to Cap\'n Barnacle about her MAP';
         if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: Burrowtown\'s main road, EAST end (Wide Open)';
         return 'Harbor Town';
     },
@@ -914,7 +918,7 @@ const HARBOR_AREA = {
         if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (game.cinematic) return;
         const b = game.npcs.find((n) => n.who === 'barnacle');
-        if ((!pr.seen.barnacleMet || (pr.seen.barnacleGreet && !pr.seen.hushMap)) && b) drawPointer(ctx, game, b, 'Cap\'n Barnacle', '#ffe066');
+        if ((!pr.seen.barnacleMet || (pr.done.resort && !pr.seen.hushMap)) && b) drawPointer(ctx, game, b, 'Cap\'n Barnacle', '#ffe066');
         else if (!pr.done.warehouse && s.boat) drawPointer(ctx, game, s.boat, 'Rowboat', '#9be7ff');
     },
     win() { return { title: '', lines: [] }; },

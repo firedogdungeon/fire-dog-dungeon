@@ -234,13 +234,58 @@ const CLOCK_THEME = {
     },
 
     drawClockShopDoor(ctx, px, py, time) {
-        rrect(ctx, px + 10, py + 14, 28, 34, 3, '#5a3a22');
-        ctx.fillStyle = `rgba(255,220,120,${0.6 + Math.sin(time * 3) * 0.15})`; ctx.fillRect(px + 15, py + 19, 18, 12);
+        const pr = game.progress;
+        this.drawHeadStatue(ctx, px + 24, py - 84, time);      // (Clockrete LOVES Clockrete)
+        if (pr.seen.clockDoorBurned) {
+            // Sparky's work: a burned-out hole where the door used to be
+            rrect(ctx, px + 8, py + 12, 32, 36, 3, '#1a1210');
+            ctx.fillStyle = '#050302';
+            ctx.beginPath(); ctx.moveTo(px + 12, py + 48); ctx.lineTo(px + 12, py + 22); ctx.lineTo(px + 17, py + 17); ctx.lineTo(px + 22, py + 21);
+            ctx.lineTo(px + 27, py + 15); ctx.lineTo(px + 32, py + 20); ctx.lineTo(px + 36, py + 18); ctx.lineTo(px + 36, py + 48); ctx.fill();
+            ctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 4; i++) circle(ctx, px + 11 + i * 9, py + 45 - (i % 2) * 4, 2.5, `rgba(255,120,30,${0.4 + Math.sin(time * 5 + i * 2) * 0.3})`);   // embers
+            ctx.globalCompositeOperation = 'source-over';
+        } else {
+            rrect(ctx, px + 10, py + 14, 28, 34, 3, '#5a3a22');
+            ctx.fillStyle = `rgba(255,220,120,${0.6 + Math.sin(time * 3) * 0.15})`; ctx.fillRect(px + 15, py + 19, 18, 12);
+            if (!pr.seen.clockreteMet) {       // LOCKED. A grumpy little sign.
+                rrect(ctx, px + 9, py + 32, 30, 11, 2, '#f6efdc');
+                outlinedText(ctx, 'CLOSED', px + 24, py + 37, 8, '#7a1f1f');
+                circle(ctx, px + 33, py + 30, 3, '#c9a24a');
+            }
+        }
         rrect(ctx, px - 70, py - 36, 188, 34, 6, '#2b1d12');
         rrect(ctx, px - 68, py - 34, 184, 30, 5, '#c9a24a');
         outlinedText(ctx, 'CLOCKRETE\'S', px + 24, py - 27, 10, '#2b1d12');
         outlinedText(ctx, 'TICK TOCK TIME SHOP', px + 24, py - 14, 12, '#7a1f1f');
         drawClockFace(ctx, px + 24, py - 50, 13);
+    },
+
+    // A GIANT GOLDEN STATUE OF MR. CLOCKRETE'S OWN HEAD, on top of his own shop. (Raf's idea.)
+    drawHeadStatue(ctx, x, y, time) {
+        rrect(ctx, x - 28, y - 2, 56, 16, 3, '#8a7e70');                 // the stand
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x - 28, y + 10, 56, 4);
+        outlinedText(ctx, 'ME!', x, y + 6, 10, '#ffe066');
+        rrect(ctx, x - 10, y - 14, 20, 14, 3, '#b8892a');                  // neck
+        const hy = y - 44;
+        const g = ctx.createRadialGradient(x - 10, hy - 12, 4, x, hy, 36);
+        g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#e0b43c'); g.addColorStop(1, '#9a6c14');
+        circle(ctx, x - 29, hy + 2, 7, '#c9982c'); circle(ctx, x + 29, hy + 2, 7, '#c9982c');   // ears
+        ellipse(ctx, x, hy, 28, 32, g);                                     // the big shiny head
+        circle(ctx, x - 25, hy - 12, 8, '#d9a838'); circle(ctx, x + 25, hy - 12, 8, '#d9a838');  // fluffy side hair
+        ctx.fillStyle = '#7a5410';
+        ctx.fillRect(x - 19, hy - 14, 13, 4); ctx.fillRect(x + 6, hy - 14, 13, 4);   // bushy eyebrows
+        circle(ctx, x - 11, hy - 5, 3, '#7a5410'); circle(ctx, x + 11, hy - 5, 3, '#7a5410');
+        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2;                     // a fancy monocle
+        ctx.beginPath(); ctx.arc(x + 11, hy - 5, 7, 0, Math.PI * 2); ctx.stroke();
+        ellipse(ctx, x, hy + 5, 5, 7, '#c9982c');                           // nose
+        ellipse(ctx, x - 9, hy + 14, 11, 5, '#a87a1c'); ellipse(ctx, x + 9, hy + 14, 11, 5, '#a87a1c');  // BIG mustache
+        ctx.strokeStyle = '#7a5410'; ctx.lineWidth = 2;                     // a smug little smile
+        ctx.beginPath(); ctx.arc(x, hy + 17, 7, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+        const tw = 0.5 + Math.sin(time * 3) * 0.5;                          // *ting!*
+        ctx.fillStyle = `rgba(255,255,255,${tw})`;
+        ctx.save(); ctx.translate(x + 17, hy - 22); ctx.rotate(time);
+        ctx.fillRect(-7, -1, 14, 2); ctx.fillRect(-1, -7, 2, 14); ctx.restore();
     },
 
     drawShadowWall(ctx, px, py, time, v) {
@@ -492,7 +537,7 @@ const CLOCK_AREA = {
         const pr = game.progress;
         game.hazards = new CityHazards(L);
         game.posterSpots = [];
-        game.swarm = null; game.towerScene = null; game.fallingClock = null; game.clockWobble = 0;
+        game.swarm = null; game.towerScene = null; game.fallingClock = null; game.clockWobble = 0; game.doorBurn = null;
         game.clockFallen = !!pr.done.clockville;
         const s = game.clockSpots = {};
         const roads = [], towers = [];
@@ -575,6 +620,7 @@ const CLOCK_AREA = {
         game.hazards.update(dt, game);
         if (game.fallingClock) game.fallingClock.update(dt, game);
         if (game.towerScene) { this.updateTowerScene(game, dt); return; }
+        if (game.doorBurn) { this.updateDoorBurn(game, dt); return; }
         if (game.cinematic) return;
         if (game.swarm) {
             game.swarm.update(dt, game);
@@ -597,7 +643,13 @@ const CLOCK_AREA = {
             Choice.open('Board the train? (back to the mountain)', [{ label: 'Yes, all aboard!', fn: () => { game.save(); game.enterArea('train', 'toMount'); } }, { label: 'Not yet', fn: () => {} }]);
             return;
         }
-        if (L.tileAt(p.x, p.y - 12) === 'E') { game.save(); game.enterArea('clockshop'); return; }
+        if (L.tileAt(p.x, p.y - 12) === 'E') {
+            if (!this.doorLocked(game)) { game.save(); game.enterArea('clockshop'); return; }
+            p.y = s.door.y + TILE * 0.95;          // BONK. It's locked.
+            if (!pr.seen.clockDoorLocked) { pr.seen.clockDoorLocked = true; game.save(); Dialog.start(STORY.clockDoorLocked); }
+            else FloatText.add(s.door.x, s.door.y - 10, 'LOCKED!', '#ffd0a8', 16);
+            return;
+        }
         if (L.tileAt(p.x, p.y - 12) === 'S') { game.openShop(); return; }
 
         if (Input.hit('t')) {
@@ -624,6 +676,15 @@ const CLOCK_AREA = {
             return;
         }
         const near = (t, r = 80) => t && dist(t, p) < r;
+        // Clockrete's door is LOCKED... but you have a FIRE DOG.
+        if (this.doorLocked(game) && pr.seen.clockDoorLocked && s.door && near({ x: s.door.x, y: s.door.y + TILE }, 80)) {
+            const d = game.dog;
+            if (d && !d.away) {
+                game.prompt = { x: s.door.x, y: s.door.y - 20, text: d.down ? `${SETTINGS.dogName} is knocked out! Wait for him...` : `ENTER = ${SETTINGS.dogName}, BURN THE DOOR DOWN!` };
+                if (!d.down && Input.hit('enter')) this.burnDoor(game);
+                return;
+            }
+        }
         for (const sp of game.posterSpots) {
             if (pr.posters.includes(sp.id) || !near({ x: sp.x, y: sp.y + TILE * 0.6 }, 70)) continue;
             game.prompt = { x: sp.x, y: sp.y + 50, text: 'ENTER = tear down the poster!' };
@@ -641,6 +702,39 @@ const CLOCK_AREA = {
                 if (pr.done.clockville) { game.save(); game.enterArea('lowroad', 'bunker'); }
                 else Dialog.start(STORY.clockBunker);
             }
+        }
+    },
+
+    // ---- SPARKY BURNS DOWN CLOCKRETE'S DOOR ----
+    doorLocked(game) { const pr = game.progress; return !pr.seen.clockreteMet && !pr.seen.clockDoorBurned && !!game.dog; },
+    burnDoor(game) {
+        const d = game.dog, s = game.clockSpots;
+        game.doorBurn = { t: 0, done: false };
+        game.cinematic = true;
+        game.prompt = null;
+        game.player.moving = false;
+        d.startBreath(angleTo(d, s.door), true, null);
+        FloatText.add(d.x, d.y - 34, 'WOOF!', '#ffb347', 18);
+        Sound.play('bigfire');
+    },
+    updateDoorBurn(game, dt) {
+        const B = game.doorBurn, s = game.clockSpots, pr = game.progress;
+        B.t += dt;
+        if (B.t < 1.5) for (let i = 0; i < 2; i++) flame(s.door.x + (Math.random() - 0.5) * 30, s.door.y + 14, -Math.PI / 2, 110, 0.9);
+        if (!B.done && B.t > 0.6) {
+            B.done = true;
+            pr.seen.clockDoorBurned = true;
+            game.save();
+            game.shake = 10;
+            Sound.play('crash');
+            poof(s.door.x, s.door.y + 10, 1.2, ['#ff7a2a', '#ffd23f', '#3a2a20', '#1a1210']);
+            FloatText.add(s.door.x, s.door.y - 40, 'FWOOOOSH!', '#ff7a2a', 26);
+        }
+        if (B.t > 1.8) {
+            game.doorBurn = null;
+            game.cinematic = false;
+            game.save();
+            game.enterArea('clockshop');
         }
     },
 
@@ -807,7 +901,9 @@ const CLOCKSHOP_AREA = {
         const pr = game.progress;
         if (pr.seen.clockreteMet) return;
         game.cinematic = true;
-        Dialog.start(STORY.clockreteMeet, () => {
+        const M = STORY.clockreteMeet;      // (burned the door? Then he's got something to say about THAT first.)
+        const meet = pr.seen.clockDoorBurned ? [M[0], ...STORY.clockreteDoor, ...M.slice(1)] : M;
+        Dialog.start(meet, () => {
             game.flashback = { stage: 0, t: 0 };
             Sound.play('moan');
             Dialog.start(STORY.clockFlashback, () => {

@@ -32,8 +32,8 @@ const ROW_TALK = [           // [how far along, who, what they say]
 ];
 const ROW_NOISE = 5;         // how many bumps before somebody up top hears you
 const ROW_EEL_AT = 6900;     // where OLD GNASHER is waiting
-const ROW_EEL_HITS = 5;      // bonks it takes to beat him
-const ROW_BOAT_HP = 4;       // chomps your boat can take before he FLIPS it
+const ROW_EEL_HITS = 3;      // bonks it takes to beat him (was 5: Raf said TOO HARD)
+const ROW_BOAT_HP = 6;       // chomps your boat can take before he FLIPS it
 const ROW_BUMP = [['lizard', 'OW! My tail!'], ['dana', 'SHHH!'], ['jupiter', 'Sorry! That was the boat! Not me!'], ['lizard', '*whispers* bonk.'], ['dog', '*yelp*'], ['dana', 'Steer, steer, STEER!']];
 const ROW_DUCK = [['lizard', 'I ducked! I\'m a duck now! Quack!'], ['jupiter', 'That was CLOSE.'], ['dana', 'Good. Keep your head down.']];
 const ROW_SPEAKER_COLORS = { lizard: '#b6ff9e', dana: '#9be7ff', jupiter: '#d8b4ff', dog: '#ffd0a8', hero: '#ffffff', doc: '#cfe8ff' };
@@ -111,7 +111,7 @@ const Row = {
     //   When he misses, his head gets STUCK by the boat: press SPACE to BONK it with an oar.
     //   Three bonks and he swims off. (He can't sink you. He just CHOMPS.)
     startEel(game) {
-        this.phase = 'eel'; this.eelHits = 0; this.eelDone = false; this.boatHP = ROW_BOAT_HP;
+        this.phase = 'eel'; this.eelHits = 0; this.eelDone = false; this.boatHP = ROW_BOAT_HP; this.chompRow = 0;
         this.eel = { state: 'intro', t: 2.6, side: 1 };
         Sound.play('rumble'); game.shake = 12;
         this.speak('lizard', 'Is that a NOODLE? A giant, ANGRY noodle?!');
@@ -120,31 +120,33 @@ const Row = {
         const E = this.eel;
         E.t -= dt;
         const steer = (Input.down('d', 'arrowright') ? 1 : 0) - (Input.down('a', 'arrowleft') ? 1 : 0);
-        this.x = clamp(this.x + steer * 1.6 * dt, -0.85, 0.85); this.steer = steer;
-        const mad = this.eelHits >= 2, tell = mad ? 1.1 : 1.4;
+        this.x = clamp(this.x + steer * 2.4 * dt, -0.85, 0.85); this.steer = steer;
+        const mad = this.eelHits >= 2, tell = mad ? 1.9 : 2.2;   // lots of time to see the bubbles and steer
         if (E.state === 'intro' && E.t <= 0) { E.state = 'bubbles'; E.t = tell; E.side = Math.random() < 0.5 ? -1 : 1; E.faked = false; }
         else if (E.state === 'bubbles') {
-            // when he's MAD, sometimes he FAKES you out: the bubbles jump to the other side!
-            if (mad && !E.faked && E.t < 0.75 && Math.random() < 0.5) { E.faked = true; E.side *= -1; this.speak('dana', 'WAIT! He switched! The OTHER side!'); }
             if (E.t > tell - 0.4 && E.t - dt <= tell - 0.4) { const who = pick(['dana', 'jupiter', 'hero']); if (who === 'hero' || game.progress.party.includes(who)) this.speak(who, E.side < 0 ? 'Bubbles on the LEFT! Steer RIGHT!' : 'Bubbles on the RIGHT! Steer LEFT!'); }
-            if (E.t <= 0) { E.state = 'lunge'; E.t = mad ? 0.38 : 0.5; Sound.play('sneeze'); }
+            if (E.t <= 0) { E.state = 'lunge'; E.t = mad ? 0.45 : 0.5; Sound.play('sneeze'); }
         } else if (E.state === 'lunge') {
             if (E.t <= 0) {
                 // did he get you? (you're on HIS side of the boat)
-                if (this.x * E.side > -0.25) {
+                // (after two chomps in a row he's worn out and ALWAYS misses: a free bonk)
+                if (this.x * E.side > -0.1 && (this.chompRow || 0) < 2) {
+                    this.chompRow = (this.chompRow || 0) + 1;
                     this.chomps++; this.boatHP--; game.shake = 14; Sound.play('crunch');
                     if (this.boatHP <= 0) { E.state = 'flip'; E.t = 2.8; Sound.play('down'); this.speak('lizard', 'GLUB GLUB GLUB! (He flipped the boat!)'); return; }
                     this.bumpWord = { text: 'CHOMP!', t: 1 };
                     this.speak(pick(['lizard', 'dana', 'jupiter'].filter((w) => game.progress.party.includes(w)).concat(['dog'])), pick(['He bit the BOAT!', 'He took a bite out of my SANDWICH!', 'OW! My tail! Again!', 'Steer AWAY from the bubbles!']));
                     E.state = 'back'; E.t = 1.0;
                 } else {
-                    E.state = 'stuck'; E.t = mad ? 1.3 : 1.7;
+                    const tired = (this.chompRow || 0) >= 2 && this.x * E.side > -0.1;
+                    this.chompRow = 0;
+                    E.state = 'stuck'; E.t = mad ? 2.8 : 3.2;
                     Sound.play('bonk');
-                    this.speak('jupiter', 'He MISSED! His head is stuck! BONK HIM! (SPACE)');
+                    this.speak('jupiter', tired ? 'He is SO tired he bonked his OWN head on the boat! BONK HIM! (SPACE)' : 'He MISSED! His head is stuck! BONK HIM! (SPACE)');
                 }
             }
         } else if (E.state === 'stuck') {
-            if (Input.hit(' ')) {
+            if (Input.hit(' ', 'enter')) {
                 this.eelHits++; E.flash = 0.2; game.shake = 8; Sound.play('hit');
                 this.bumpWord = { text: 'BONK!', t: 0.8 };
                 if (this.eelHits >= ROW_EEL_HITS) { E.state = 'leave'; E.t = 2.2; Sound.play('win'); this.speak('lizard', 'He\'s swimming away! ...He looks SULKY.'); return; }
@@ -153,7 +155,7 @@ const Row = {
         } else if (E.state === 'back' && E.t <= 0) { E.state = 'bubbles'; E.t = tell; E.side = Math.random() < 0.5 ? -1 : 1; E.faked = false; }
         else if (E.state === 'flip' && E.t <= 0) {
             // everybody climbs back in, soaking wet... and he's waiting. Try again!
-            this.eelHits = 0; this.boatHP = ROW_BOAT_HP; this.x = 0;
+            this.boatHP = ROW_BOAT_HP; this.x = 0;          // (your bonks still count!)
             E.state = 'intro'; E.t = 2.0;
             this.speak('dana', '*spits out water* Everybody back in the boat. We are NOT losing to a NOODLE.');
         }
@@ -167,6 +169,13 @@ const Row = {
             const bx = W / 2 + E.side * 300;
             for (let i = 0; i < 10; i++) { const s = (t * 1.5 + i / 10) % 1; circle(ctx, bx + Math.sin(t * 5 + i) * 60, 470 - s * 90, 5 + s * 6, `rgba(220,245,255,${0.7 * (1 - s)})`); }
             outlinedText(ctx, '!', bx, 330 + Math.sin(t * 10) * 5, 70, '#ff5e3a');
+            // a big green arrow on the SAFE side, so you know which way to go
+            const sx = W / 2 - E.side * 300, bob = Math.sin(t * 8) * 10;
+            ctx.save(); ctx.translate(sx - E.side * bob, 400); ctx.scale(-E.side, 1);
+            ctx.fillStyle = '#5aff7a'; ctx.strokeStyle = '#0b3a18'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.moveTo(-50, -18); ctx.lineTo(10, -18); ctx.lineTo(10, -42); ctx.lineTo(55, 0); ctx.lineTo(10, 42); ctx.lineTo(10, 18); ctx.lineTo(-50, 18); ctx.closePath(); ctx.stroke(); ctx.fill();
+            ctx.restore();
+            outlinedText(ctx, 'GO THIS WAY!', sx, 345, 24, '#5aff7a');
             return;
         }
         let hx = W / 2 + E.side * 330, hy = 360, size = 1;
@@ -302,7 +311,7 @@ const Row = {
         rrect(ctx, W - 236, 12, 220, 22, 7, 'rgba(0,0,0,0.6)');
         for (let i = 0; i < ROW_NOISE; i++) rrect(ctx, W - 232 + i * 43, 16, 39, 14, 4, i < this.noise ? '#ff4d6d' : 'rgba(255,255,255,0.12)');
         outlinedText(ctx, 'NOISE (shhh!)', W - 126, 46, 12, '#ffd0a8');
-        if (this.phase === 'eel' && this.eel) { rrect(ctx, W / 2 - 160, 60, 320, 22, 7, 'rgba(0,0,0,0.6)'); rrect(ctx, W / 2 - 158, 62, 316 * (1 - this.eelHits / ROW_EEL_HITS), 18, 5, '#5aa84e'); for (let i = 0; i < ROW_BOAT_HP; i++) drawHeart(ctx, 30 + i * 30, 90, 11, i < this.boatHP ? '#ff4d6d' : '#3a2a35'); outlinedText(ctx, 'BOAT', 30 + ROW_BOAT_HP * 30, 91, 12, '#ffffff', 'left'); outlinedText(ctx, 'OLD GNASHER', W / 2, 72, 13, '#ffffff'); outlinedText(ctx, 'Steer AWAY from the bubbles, then SPACE to bonk!', W / 2, 98, 14, '#ffe066'); }
+        if (this.phase === 'eel' && this.eel) { rrect(ctx, W / 2 - 160, 60, 320, 22, 7, 'rgba(0,0,0,0.6)'); rrect(ctx, W / 2 - 158, 62, 316 * (1 - this.eelHits / ROW_EEL_HITS), 18, 5, '#5aa84e'); for (let i = 0; i < ROW_BOAT_HP; i++) drawHeart(ctx, 30 + i * 30, 90, 11, i < this.boatHP ? '#ff4d6d' : '#3a2a35'); outlinedText(ctx, 'BOAT', 30 + ROW_BOAT_HP * 30, 91, 12, '#ffffff', 'left'); outlinedText(ctx, 'OLD GNASHER', W / 2, 72, 13, '#ffffff'); outlinedText(ctx, 'Steer to the GREEN ARROW, then SPACE to bonk!', W / 2, 98, 14, '#ffe066'); }
         // how far to the sea door
         const k = clamp(this.z / ROW_LEN, 0, 1);
         rrect(ctx, W / 2 - 150, H - 22, 300, 10, 5, 'rgba(0,0,0,0.6)'); rrect(ctx, W / 2 - 148, H - 20, Math.max(6, 296 * k), 6, 3, '#b48cff');

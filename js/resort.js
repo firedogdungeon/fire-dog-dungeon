@@ -495,6 +495,8 @@ const RESORT_AREA = {
         const pr = game.progress, s = game.resortSpots = {};
         game.posterSpots = []; game.staffChase = false; game.staffSpots = [];
         s.west = tilesCenter(findTiles(L, 'Q'));
+        // after the show: resort security blocks the Coast Road (you have to kayak out)
+        if (pr.done.resort && !pr.seen.kayaked && s.west) for (const dy of [-1, 1]) { const g = new NPC(s.west.x + TILE * 2, s.west.y + dy * TILE * 0.9, 'resortguard'); g.facing = Math.PI; game.npcs.push(g); }
         for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
             const t = L.tiles[ty][tx], x = (tx + 0.5) * TILE, y = (ty + 0.5) * TILE;
             if (t === 'E') s.door = { x, y };
@@ -566,7 +568,13 @@ const RESORT_AREA = {
     update(game, dt) {
         const L = game.level, p = game.player, pr = game.progress, s = game.resortSpots;
         if (game.cinematic) return;
-        if (L.tileAt(p.x - 16, p.y) === 'Q') { game.save(); game.enterArea('coast', 'resort'); return; }
+        const blocked = pr.done.resort && !pr.seen.kayaked;      // security won't let you walk out after the show
+        if (blocked && s.west && p.x < s.west.x + TILE * 3.2 && Math.abs(p.y - s.west.y) < TILE * 2.5) {
+            p.x = s.west.x + TILE * 3.6; p.kx = 300;
+            if (!pr.seen.roadBlocked) { pr.seen.roadBlocked = true; game.save(); Dialog.start(STORY.resortRoadBlocked, () => game.showBanner('THE ROAD IS BLOCKED', 'Sneak out by KAYAK: the beach, south', 3)); return; }
+            FloatText.add(p.x, p.y - 50, 'Security: "The road is CLOSED!" (Take a KAYAK from the beach)', '#ffe066', 14);
+        }
+        if (!blocked && L.tileAt(p.x - 16, p.y) === 'Q') { game.save(); game.enterArea('coast', 'resort'); return; }
         // heading down toward the beach after the show... that's when the kayak idea comes up
         if (pr.done.resort && !pr.seen.kayaked && !pr.seen.kayakIdea && p.y > 37 * TILE) {
             pr.seen.kayakIdea = true; game.save();
@@ -577,7 +585,8 @@ const RESORT_AREA = {
             if (!pr.seen.putted) { p.y += 30; FloatText.add(p.x, p.y - 50, 'The welcome team won\'t let you skip the welcome putt!', '#ffe066', 14); }
             else { game.save(); game.enterArea('studio'); return; }
         }
-        if (Input.hit('t') && !game.staffChase) {
+        if (Input.hit('t') && blocked) { FloatText.add(p.x, p.y - 50, 'No time for that! Get to the KAYAKS (the beach, south)', '#ffe066', 14); }
+        else if (Input.hit('t') && !game.staffChase) {
             game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
             WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
             return;
