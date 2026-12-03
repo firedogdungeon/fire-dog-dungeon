@@ -595,8 +595,9 @@ Object.assign(STORY, {
         ['cogcap', 'You\'re the ones who beat the swarm! Okay. But can you play SOCCER?'],
         ['cogcap', 'Us, the Clockville Cogs, versus you. First to 3. Winner gets the Golden Cog.'],
         ['lizard', 'I have NEVER played soccer. I have ALWAYS wanted to play soccer. Let me at that ball.'],
-        ['dana', '{dog} can be our goalie. He\'s fast. And he likes chasing round things.'],
-        ['narrator', 'HOW TO PLAY:  WASD = run.  SPACE = kick.  ENTER = pass (or call for the ball).  When the Cogs come at your goal, YOU control {dog}. First to 3 wins!'],
+        ['dana', 'Steve, you\'re in goal. That tongue of yours can reach anything.'],
+        ['lizard', 'GOALIE?! I accept. Nothing gets past the tongue. NOTHING.'],
+        ['narrator', 'HOW TO PLAY:  WASD = run.  SPACE = kick.  ENTER = pass (or call for the ball).  When the Cogs come at your goal, YOU control Steve (SPACE = TONGUE GRAB). First to 3 wins!'],
     ],
     soccerAgain: [['cogcap', 'Rematch? The Cogs NEVER say no to a rematch.']],
     soccerWin: [

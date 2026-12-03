@@ -4,10 +4,10 @@
 //
 //    WASD / arrows = run        SPACE = KICK (toward where you're running)
 //    ENTER = PASS to the closest teammate (or, when they have it, call for it)
-//    When the Cogs bring the ball near your goal, YOU control Sparky.
+//    When the Cogs bring the ball near your goal, YOU control Steve (SPACE = TONGUE!).
 //    Out of bounds = throw-ins, corners, goal kicks. Shove too hard = FREE KICK.
 //    Get near the ball to dribble it. First to 3 goals wins!
-//  Your team: you, Dana and Steve. Sparky is your GOALIE.
+//  Your team: you, Dana and Sparky. Steve is your GOALIE (he grabs shots with his TONGUE).
 //  (Steve trips over the ball. A lot. He says it's a "strategy.")
 // ============================================================
 
@@ -22,14 +22,14 @@ const Soccer = {
         this.players = [
             P(250, 355, 0, 'you', pr.look, pr.name),
             P(380, 230, 0, 'field', SPEAKERS.dana.look, 'Dana'),
-            P(380, 480, 0, 'steve', null, SETTINGS.lizardName),
-            P(90, 355, 0, 'goalie', null, SETTINGS.dogName),
+            P(380, 480, 0, 'dog', null, SETTINGS.dogName),
+            P(90, 355, 0, 'goalie', null, SETTINGS.lizardName),
             P(600, 230, 1, 'field', COG_LOOK('#c9a24a'), 'Cog'),
             P(600, 480, 1, 'field', COG_LOOK('#c9a24a'), 'Cog'),
             P(700, 355, 1, 'field', COG_LOOK('#c9a24a'), 'Cog Captain'),
             P(870, 355, 1, 'goalie', COG_LOOK('#7a5a2a'), 'Cog Keeper'),
         ];
-        this.resetBall(); this.owner = null; this.keeperMode = false; this.lastTouch = 0; Sound.play('whistle');
+        this.resetBall(); this.owner = null; this.keeperMode = false; this.out = null; this.tongueT = 0; this.lastTouch = 0; Sound.play('whistle');
     },
     resetBall() { this.ball = { x: (SOC.x1 + SOC.x2) / 2, y: (SOC.y1 + SOC.y2) / 2, vx: 0, vy: 0, z: 0 }; this.owner = null; this.setp = null; this.passTarget = null; for (const p of this.players || []) { p.x = p.homeX; p.y = p.homeY; p.vx = p.vy = 0; } },
     pop(text, color = '#ffffff') { this.word = { text, color, t: 1.6 }; },
@@ -47,6 +47,21 @@ const Soccer = {
         const mates = this.players.filter((q) => q.team === p.team && q !== p && q.role !== 'goalie');
         return mates.length ? mates.reduce((a, b) => (dist(a, p) < dist(b, p) ? a : b)) : null;
     },
+    // ---- STEVE'S TONGUE: snag the ball from way out ----
+    tongue(p, manual) {
+        const B = this.ball; p.tongueCD = manual ? 0.6 : 1.1;
+        const d = dist(p, B), reach = manual ? 100 : 80;
+        if (d < reach && !(this.owner && this.owner.team === p.team) && (manual || Math.random() < 0.55)) {
+            this.tongueT = 0.35; this.tongueFx = { x: B.x, y: B.y };
+            if (this.owner) this.owner.kickCD = 0.8;
+            this.owner = null; B.x = p.x + 10; B.y = p.y; B.vx = B.vy = 0; p.kickCD = 0; this.licked = true;
+            this.pop(pick(['SHLURP! Steve tongue-grabs it!', 'THWAP! The TONGUE!', 'Steve: "Nothing gets past the tongue."']), '#b6ff9e'); Sound.play('swing');
+        } else if (manual) {
+            const a = angleTo(p, B); this.tongueT = 0.25; this.tongueFx = { x: p.x + Math.cos(a) * Math.min(d, reach), y: p.y - 14 + Math.sin(a) * Math.min(d, reach) };
+        }
+    },
+    // ---- the ball went OUT: let everybody SEE it roll out, then the whistle ----
+    goOut(type, team, x, y) { this.out = { args: [type, team, x, y], t: 0.9 }; this.owner = null; this.pop('OUT!', '#ffffff'); },
     // ---- the ball went OUT, or somebody fouled: line up a set piece ----
     //   type: 'throw' (sideline), 'corner', 'goalkick', 'free'
     setPiece(type, team, x, y) {
@@ -98,14 +113,22 @@ const Soccer = {
         if (this.word) { this.word.t -= dt; if (this.word.t <= 0) this.word = null; }
         if (this.phase === 'over') { this.phaseT -= dt; if (this.phaseT <= 0 && Input.hit('enter', ' ')) this.finish(game); return; }
         if (this.phase === 'kickoff' || this.phase === 'goal') { this.phaseT -= dt; if (this.phaseT <= 0) { if (this.phase === 'goal') this.resetBall(); this.phase = 'play'; } if (this.phase !== 'play') return; }
+        if (this.tongueT > 0) this.tongueT -= dt;
+        if (this.out) {                                             // the ball rolls on past the line...
+            const B = this.ball, O = this.out; O.t -= dt;
+            B.x = clamp(B.x + B.vx * dt, 8, VIEW_W - 8); B.y = clamp(B.y + B.vy * dt, 60, VIEW_H - 30); const f = Math.exp(-2.5 * dt); B.vx *= f; B.vy *= f;
+            for (const q of this.players) { q.vx *= 0.85; q.vy *= 0.85; }
+            if (O.t <= 0) { this.out = null; this.setPiece(...O.args); }
+            return;
+        }
         if (this.setp) { this.takeSetPiece(dt); return; }          // (the clock stops for set pieces)
         this.t -= dt;
         if (this.passT > 0) { this.passT -= dt; if (this.passT <= 0) this.passTarget = null; }
         const B = this.ball, me = this.players[0], oppGoal = (team) => ({ x: team ? SOC.x1 : SOC.x2, y: (SOC.gy1 + SOC.gy2) / 2 });
         const keeper = this.players.find((q) => q.team === 0 && q.role === 'goalie');
-        // the Cogs are coming at your goal? YOU take over Sparky!
+        // the Cogs are coming at your goal? YOU take over Steve!
         const danger = B.x < SOC.x1 + 300 && !(this.owner && this.owner.team === 0);
-        if (danger !== this.keeperMode) { this.keeperMode = danger; if (danger) this.pop('YOU\'RE SPARKY! Block the shot!', '#ffb347'); }
+        if (danger !== this.keeperMode) { this.keeperMode = danger; if (danger) this.pop('YOU\'RE STEVE! SPACE = TONGUE GRAB!', '#b6ff9e'); }
         const controlled = this.keeperMode ? keeper : me;
         // ENTER: pass it! (or, if a teammate has it, call for it)
         if (Input.hit('enter') && this.owner && this.owner.team === 0) {
@@ -113,20 +136,25 @@ const Soccer = {
             else if (this.owner.role !== 'goalie' && !this.keeperMode) { this.passTo(this.owner, me); this.pop(pick(['"Here! I\'m open!"', '"Pass it!"']), '#ffffff'); }
         }
         for (const p of this.players) {
-            p.kickCD -= dt; p.tripT -= dt;
+            p.kickCD -= dt; p.tripT -= dt; p.tongueCD = (p.tongueCD || 0) - dt;
             let ax = 0, ay = 0, sp = p.role === 'goalie' ? 240 : p.team ? 228 : 215;
             if (p.tripT > 0) { p.vx *= 0.9; p.vy *= 0.9; continue; }
             if (p === controlled) {
                 ax = (Input.down('d', 'arrowright') ? 1 : 0) - (Input.down('a', 'arrowleft') ? 1 : 0);
                 ay = (Input.down('s', 'arrowdown') ? 1 : 0) - (Input.down('w', 'arrowup') ? 1 : 0);
                 sp = p.role === 'goalie' ? 270 : 250;
-                if (p.role === 'goalie') { if (p.x > SOC.x1 + 150 && ax > 0) ax = 0; }      // Sparky stays near his goal
+                if (p.role === 'goalie') {
+                    if (p.x > SOC.x1 + 150 && ax > 0) ax = 0;      // Steve stays near his goal
+                    if (Input.hit(' ', 'j') && this.owner !== p) this.tongue(p, true);
+                }
                 if (Input.hit(' ', 'j') && this.owner === p) { const g = oppGoal(0); const aim = ax || ay ? Math.atan2(ay, ax) : Math.atan2(g.y - p.y, g.x - p.x); this.kick(p, aim, 640); }
             } else if (p.role === 'goalie') {
                 // stay in the goal, follow the ball up and down
                 const gx = p.team ? SOC.x2 - 30 : SOC.x1 + 30, ty = clamp(B.y, SOC.gy1 - 10, SOC.gy2 + 10);
                 ax = gx - p.x; ay = ty - p.y;
                 if (dist(p, B) < 150 && (p.team ? B.x > SOC.x2 - 170 : B.x < SOC.x1 + 170)) { ax = B.x - p.x; ay = B.y - p.y; }
+                // Steve flicks his tongue at shots coming in
+                if (!p.team && p.tongueCD <= 0 && dist(p, B) > 30 && dist(p, B) < 80 && (B.vx < -60 || (this.owner && this.owner.team === 1))) this.tongue(p, false);
                 const l = Math.hypot(ax, ay); if (l < 6) ax = ay = 0;
             } else {
                 // field players: chase the ball if you're the closest on your team... otherwise hold your spot
@@ -149,11 +177,11 @@ const Soccer = {
             if (!this.owner && p.kickCD <= 0 && dist(p, B) < (p.role === 'goalie' ? 30 : 24)) {
                 if (p.role === 'steve' && Math.random() < 0.35) { p.tripT = 1.2; this.kick(p, rand(0, 7), 300); this.pop(pick(['*TRIPS over the ball*', 'Steve: "That was a STRATEGY."', 'Steve: "I meant to do that."']), '#b6ff9e'); continue; }
                 this.owner = p; this.lastTouch = p.team; if (this.passTarget === p) this.passTarget = null;
-                if (p.role === 'goalie') { const g = oppGoal(p.team); this.kick(p, Math.atan2(g.y - p.y + rand(-160, 160), g.x - p.x), 620); if (!p.team) this.pop(pick(['WOOF! (Sparky SAVES it!)', '*Sparky catches it in his mouth*']), '#ffb347'); }
+                if (p.role === 'goalie') { const g = oppGoal(p.team); this.kick(p, Math.atan2(g.y - p.y + rand(-160, 160), g.x - p.x), 620); if (!p.team && !this.licked) this.pop(pick(['Steve SAVES it! (with his belly)', 'Steve: \"Mine!\"']), '#b6ff9e'); this.licked = false; }
             }
             // steal it from the other team (push too hard and it's a FOUL: free kick!)
             if (this.owner && this.owner.team !== p.team && p.kickCD <= 0 && dist(p, this.owner) < 26 && Math.random() < (p === controlled ? 0.22 : p.team ? 0.16 : 0.08)) {
-                if (Math.random() < 0.09) { const o = this.owner; p.kickCD = 1; this.pop(p.team ? 'FOUL on the Cogs!' : 'FOUL! Too much shoving!', '#ffffff'); this.setPiece('free', o.team, o.x, o.y); return; }
+                if (Math.random() < 0.06) { const o = this.owner; p.kickCD = 1; this.pop(p.team ? 'FOUL on the Cogs!' : 'FOUL! Too much shoving!', '#ffffff'); this.setPiece('free', o.team, o.x, o.y); return; }
                 this.owner.kickCD = 0.8; this.owner = p; this.lastTouch = p.team; Sound.play('swing');
             }
         }
@@ -162,21 +190,21 @@ const Soccer = {
         else {
             B.x += B.vx * dt; B.y += B.vy * dt; const f = Math.exp(-1.3 * dt); B.vx *= f; B.vy *= f;
             // OUT over a sideline: throw-in for the team that DIDN'T touch it last
-            if (B.y < SOC.y1 || B.y > SOC.y2) return this.setPiece('throw', 1 - (this.lastTouch || 0), B.x, B.y < SOC.y1 ? SOC.y1 : SOC.y2);
+            if (B.y < SOC.y1 || B.y > SOC.y2) return this.goOut('throw', 1 - (this.lastTouch || 0), B.x, B.y < SOC.y1 ? SOC.y1 : SOC.y2);
             const inMouth = B.y > SOC.gy1 && B.y < SOC.gy2;
             // over an END line: goal! ...or a corner kick, or a goal kick
             for (const [line, defend] of [[SOC.x1, 0], [SOC.x2, 1]]) {
                 if (defend ? B.x <= line : B.x >= line) continue;
                 if (inMouth) return this.goal(1 - defend);
-                if (this.lastTouch === defend) return this.setPiece('corner', 1 - defend, line, B.y < (SOC.y1 + SOC.y2) / 2 ? SOC.y1 : SOC.y2);
-                return this.setPiece('goalkick', defend, defend ? SOC.x2 - 70 : SOC.x1 + 70, (SOC.gy1 + SOC.gy2) / 2);
+                if (this.lastTouch === defend) return this.goOut('corner', 1 - defend, line, B.y < (SOC.y1 + SOC.y2) / 2 ? SOC.y1 : SOC.y2);
+                return this.goOut('goalkick', defend, defend ? SOC.x2 - 70 : SOC.x1 + 70, (SOC.gy1 + SOC.gy2) / 2);
             }
         }
         if (this.t <= 0) this.end();
     },
     goal(team) {
         this.score[team]++; this.phase = 'goal'; this.phaseT = 2; this.owner = null; Sound.play(team ? 'hurt' : 'win'); this.game.shake = 6;
-        this.pop(team ? pick(['The Cogs score! (Sparky was chasing his tail.)', 'GOAL, Cogs!']) : pick(['GOOOOOAL!!!', 'FIRE DOG FC SCORES!', 'GOOOAL! Steve is doing a victory dance.']), team ? '#ff8fa3' : '#ffe066');
+        this.pop(team ? pick(['The Cogs score! (Steve was licking his own eyeball.)', 'GOAL, Cogs!']) : pick(['GOOOOOAL!!!', 'FIRE DOG FC SCORES!', 'GOOOAL! Steve is doing a victory dance in the goal.']), team ? '#ff8fa3' : '#ffe066');
         if (this.score[team] >= SOC.win) this.end();
     },
     end() { this.phase = 'over'; this.phaseT = 1.5; this.won = this.score[0] > this.score[1]; },
@@ -216,7 +244,11 @@ const Soccer = {
         const B = this.ball;
         const list = [...this.players].sort((a, b) => a.y - b.y);
         for (const p of list) {
-            if (p.role === 'goalie' && !p.team) cutDog(ctx, p.x, p.y, 1.4, this.t, { facing: p.facing, moving: Math.hypot(p.vx, p.vy) > 20 });
+            if (p.role === 'dog') cutDog(ctx, p.x, p.y, 1.4, this.t, { facing: p.facing, moving: Math.hypot(p.vx, p.vy) > 20 });
+            else if (p.role === 'goalie' && !p.team) {
+                drawLizard(ctx, p.x, p.y, { facing: p.facing }, this.t);
+                if (this.tongueT > 0) { const T = this.tongueFx; ctx.strokeStyle = '#ff6f91'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p.x + 6, p.y - 14); ctx.lineTo(T.x, T.y); ctx.stroke(); circle(ctx, T.x, T.y, 7, '#ff6f91'); }
+            }
             else if (p.role === 'steve') { ctx.save(); ctx.translate(p.x, p.y); if (p.tripT > 0) ctx.rotate(Math.PI / 2); drawLizard(ctx, 0, 0, { facing: p.facing }, this.t); ctx.restore(); if (p.tripT > 0) drawDizzyStars(ctx, p.x, p.y - 30, this.t); }
             else drawPerson(ctx, p.x, p.y, p.look, { facing: p.facing, moving: Math.hypot(p.vx, p.vy) > 20, walkT: p.walkT });
             const ctrl = this.keeperMode ? p.role === 'goalie' && !p.team : p.role === 'you';
@@ -233,7 +265,7 @@ const Soccer = {
         outlinedText(ctx, `FIRE DOG FC  ${this.score[0]} - ${this.score[1]}  THE COGS`, VIEW_W / 2, 30, 18, '#ffe066');
         const m = Math.max(0, Math.ceil(this.t)); outlinedText(ctx, `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`, VIEW_W / 2 + 250, 30, 16, '#ffffff');
         const yours = this.setp && this.setp.taker === this.players[0];
-        outlinedText(ctx, yours ? 'Arrows = aim   SPACE = kick it   ENTER = pass to a teammate' : this.keeperMode ? 'YOU’RE SPARKY! Arrows = move   Get in front of the ball!' : 'WASD = run   SPACE = kick   ENTER = pass (or call for it)   first to 3!', VIEW_W / 2, VIEW_H - 18, 14, yours || this.keeperMode ? '#ffe066' : '#ffffff');
+        outlinedText(ctx, yours ? 'Arrows = aim   SPACE = kick it   ENTER = pass to a teammate' : this.keeperMode ? 'YOU’RE STEVE! Arrows = move   SPACE = TONGUE GRAB the ball!' : 'WASD = run   SPACE = kick   ENTER = pass (or call for it)   first to 3!', VIEW_W / 2, VIEW_H - 18, 14, yours || this.keeperMode ? '#ffe066' : '#ffffff');
         if (this.phase === 'kickoff') outlinedText(ctx, 'KICKOFF!', VIEW_W / 2, VIEW_H / 2 - 120, 40, '#ffe066');
         if (this.word) outlinedText(ctx, this.word.text, VIEW_W / 2, 90, 22, this.word.color);
         if (this.phase === 'over') {
