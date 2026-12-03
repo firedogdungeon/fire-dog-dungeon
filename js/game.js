@@ -558,7 +558,7 @@ const game = {
     // 0.25 (calm-ish) ... 1 (EVERYBODY is looking for you). null = it doesn't apply here.
     wantedHeat() {
         const pr = this.progress, S = this.posterSpots;
-        if (pr.done.capital || !S || !S.length || this.state !== 'play') return null;
+        if (pr.done.capital || !S || !S.length || this.state !== 'play' || this.bossFight || (this.area && this.area.noHud)) return null;
         const left = S.filter((sp) => !pr.posters.includes(sp.id)).length;
         return 0.25 + 0.75 * (left / S.length);
     },

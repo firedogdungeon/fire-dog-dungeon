@@ -492,6 +492,7 @@ class MechPlayer extends Player {
         this.r = 36; this.maxHp = this.hp = SETTINGS.mechHearts; this.isMech = true;
         this.punchCD = 0; this.punchT = 0; this.rocketCD = 0; this.chargeCD = 0; this.chargeT = 0; this.step = 0; this.sirenCD = 0; this.sirenT = 0;
         this.tongueCD = 0; this.tongue = null; this.steveSayT = 4;
+        this.flyT = 0; this.flyCD = 0; this.lift = 0;       // THRUSTERS (Raf's idea!)
     }
     get weapon() { return WEAPONS.sword; }
     update(dt, game) {
@@ -501,7 +502,15 @@ class MechPlayer extends Player {
         this.moving = !!(mx || my);
         if (this.moving && this.chargeT <= 0) { const l = Math.hypot(mx, my); mx /= l; my /= l; this.facing = Math.atan2(my, mx); this.walkT += dt; }
         this.invuln -= dt; this.punchCD -= dt; this.punchT -= dt; this.rocketCD -= dt; this.chargeCD -= dt; this.chargeT -= dt; this.sirenCD -= dt; this.sirenT -= dt;
-        let vx = mx * 175, vy = my * 175;
+        this.flyT -= dt; this.flyCD -= dt;
+        if (Input.hit('e') && this.flyCD <= 0 && this.chargeT <= 0) {
+            this.flyT = SETTINGS.mechFlyTime; this.flyCD = SETTINGS.mechFlyCooldown; Sound.play('whoosh'); game.shake = 6;
+            FloatText.add(this.x, this.y - 130, pick(['THRUSTERS!', 'WHOOOOSH!', 'Steve: "WE\'RE FLYING!!!"']), '#7fd3ff', 18);
+        }
+        const wasUp = this.lift > 5;
+        this.lift += ((this.flyT > 0 ? 70 : 0) - this.lift) * Math.min(1, dt * 8);
+        if (wasUp && this.lift <= 5 && this.flyT <= 0) { Sound.play('thud'); game.shake = 9; dust(this.x, this.y + 10, 14); FloatText.add(this.x, this.y - 100, 'THUD!', '#ffffff', 16); }
+        let vx = mx * (this.flyT > 0 ? 300 : 175), vy = my * (this.flyT > 0 ? 300 : 175);
         if (this.chargeT > 0) {
             vx = Math.cos(this.facing) * 620; vy = Math.sin(this.facing) * 620;
             for (const e of game.enemies) if (isHostile(e) && !this.chargeHits.has(e) && dist(this, e) < e.r + this.r + 10) { this.chargeHits.add(e); e.takeHit(SETTINGS.mechChargeDamage, this.facing, 300, game); Sound.play('crash'); game.shake = 12; }
@@ -551,6 +560,7 @@ class MechPlayer extends Player {
     }
     hurt(amount, fromX, fromY, game) {
         if (this.invuln > 0 || this.hp <= 0) return;
+        if (this.lift > 25) { if (!(this.missT > game.time)) { this.missT = game.time + 0.8; FloatText.add(this.x, this.y - 150, 'MISSED! (flying!)', '#7fd3ff', 13); } return; }      // up in the air: lasers, stomps and debris can't reach him
         this.hp -= amount; this.invuln = 0.7;
         const a = Math.atan2(this.y - fromY, this.x - fromX); this.kx = Math.cos(a) * 200; this.ky = Math.sin(a) * 200;
         Sound.play('clank'); game.shake = Math.max(game.shake, 10);
@@ -560,6 +570,12 @@ class MechPlayer extends Player {
     draw(ctx, time) {
         if (this.invuln > 0 && Math.floor(time * 16) % 2 === 0) ctx.globalAlpha = 0.6;
         const flip = Math.cos(this.facing) < 0 ? -1 : 1;
+        if (this.lift > 1) {
+            // his shadow stays on the ground... and the thruster flames roar out of his feet
+            ellipse(ctx, this.x, this.y + 14, 50 - this.lift * 0.2, 12, 'rgba(0,0,0,0.3)');
+            ctx.save(); ctx.translate(0, -this.lift);
+            for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const fl = 18 + Math.random() * 16; ctx.fillStyle = k === 0 ? '#ff8a1c' : k === 1 ? '#ffd23f' : '#ffffff'; ctx.beginPath(); ctx.moveTo(this.x + sd * 16 - 7 + k * 2, this.y + 14); ctx.lineTo(this.x + sd * 16 + 7 - k * 2, this.y + 14); ctx.lineTo(this.x + sd * 16, this.y + 14 + fl - k * 6); ctx.fill(); }
+        }
         drawRobot(ctx, this.x, this.y + 12, 0.72, { core: 0.5 + this.hp / this.maxHp * 0.5, step: this.moving ? Math.sin(this.walkT * 8) : 0 }, time);
         // the punch
         if (this.punchT > 0) { const k = this.punchT / 0.2; ctx.strokeStyle = `rgba(255,255,255,${k})`; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(this.x, this.y - 50, 95, this.facing - 0.8, this.facing + 0.8); ctx.stroke(); }
@@ -572,6 +588,7 @@ class MechPlayer extends Player {
             const ex = sx + Math.cos(T.a) * T.len * k, ey = sy + Math.sin(T.a) * T.len * k;
             ctx.strokeStyle = '#ff6f91'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); circle(ctx, ex, ey, 9, '#ff8fa3');
         }
+        if (this.lift > 1) ctx.restore();
         ctx.globalAlpha = 1;
     }
 }
@@ -720,7 +737,7 @@ const CAPITAL_AREA = {
             game.cinematic = true;
             Dialog.start(STORY.brawlStart, () => {
                 game.cinematic = false; game.bossFight = true; game.boss.awake = true; game.checkpoint = 'boss';
-                game.showBanner('MEGA-COP 9000 vs 9 TRILLION', 'SPACE punch  F rocket  Q charge  R siren  G STEVE\'S TONGUE', 4.5);
+                game.showBanner('MEGA-COP 9000 vs 9 TRILLION', 'SPACE punch  F rocket  Q charge  R siren  G tongue  E THRUSTERS', 4.5);
             });
             return;
         }
@@ -883,7 +900,7 @@ const CAPITAL_AREA = {
             rrect(ctx, 82, 38, Math.max(6, 326 * k), 22, 6, k > 0.5 ? '#6fdc5a' : k > 0.25 ? '#ffd23f' : '#ff4d6d');
             outlinedText(ctx, `${Math.ceil(p.hp)} / ${p.maxHp}`, 245, 49, 13, '#ffffff');
             // the ABILITY buttons (they fill back up as they recharge)
-            const abil = [['SPACE', 'PUNCH', p.punchCD, 0.42, '#ffffff'], ['F', 'ROCKET FIST', p.rocketCD, 2.2, '#ffb347'], ['Q', 'CHARGE', p.chargeCD, 4, '#7fd3ff'], ['R', 'SIREN BLAST', p.sirenCD, 7, '#ff6f91'], ['G', 'STEVE\'S TONGUE', p.tongueCD, 2.6, '#b6ff9e']];
+            const abil = [['SPACE', 'PUNCH', p.punchCD, 0.42, '#ffffff'], ['F', 'ROCKET FIST', p.rocketCD, 2.2, '#ffb347'], ['Q', 'CHARGE', p.chargeCD, 4, '#7fd3ff'], ['R', 'SIREN BLAST', p.sirenCD, 7, '#ff6f91'], ['G', 'STEVE\'S TONGUE', p.tongueCD, 2.6, '#b6ff9e'], ['E', 'THRUSTERS', p.flyCD, SETTINGS.mechFlyCooldown, '#7fd3ff']];
             abil.forEach(([key, name, cd, max, col], i) => {
                 const x = 16 + i * 128, y = VIEW_H - 74, ready = cd <= 0;
                 rrect(ctx, x, y, 120, 58, 10, ready ? 'rgba(20,30,60,0.9)' : 'rgba(20,20,28,0.85)');

@@ -97,6 +97,8 @@ const SETTINGS = {
     clampTime: 2.5,         // seconds to hold ENTER to unplug each clamp (the factory)
     mechHearts: 24,         // MEGA-COP 9000's power (when YOU drive him)
     mechBatteryCharge: 12,
+    mechFlyTime: 1.3,       // MEGA-COP's THRUSTERS: how long he flies (nothing on the ground can hit him)
+    mechFlyCooldown: 8,     // ...and how long they take to recharge (a LONG time: use them wisely!)
     debrisBossDamage: 4,    // a falling chunk of building that lands on 9 Trillion
     mechTongueDamage: 4,     // Steve's tongue (riding MEGA-COP) vs 9 Trillion  // how much power each of Doc's batteries puts back
     mechPunchDamage: 6,

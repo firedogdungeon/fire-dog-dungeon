@@ -111,7 +111,7 @@ Object.assign(STORY, {
         ['dana', '*from the side of the plaza, with everyone else* We\'ll keep the little ones off you! GO!'],
         ['megacop', 'You steer. I will do the punching. ...You may use your tongue.'],
         ['lizard', 'I was ALWAYS going to use my tongue.'],
-        ['narrator', 'MEGA-COP\'s moves: SPACE = PUNCH.  F = ROCKET FIST.  Q = SHOULDER CHARGE.  R = SIREN BLAST.  G = STEVE\'S TONGUE!'],
+        ['narrator', 'MEGA-COP\'s moves: SPACE = PUNCH.  F = ROCKET FIST.  Q = SHOULDER CHARGE.  R = SIREN BLAST.  G = STEVE\'S TONGUE!  E = THRUSTERS (fly over lasers and stomps)!'],
     ],
     brawlWin: [
         ['narrator', '9 Trillion staggers. Sparks pour out of its chest. Its purple eyes flicker... and go dark.'],
