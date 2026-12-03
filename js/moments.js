@@ -74,6 +74,36 @@ const MOMENT_PICS = [
         circle(ctx, 400, 330, 16, '#c9a24a'); circle(ctx, 400, 330, 12, '#f4f1ea'); ctx.strokeStyle = '#2b1d12'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(400, 330); ctx.lineTo(395, 322); ctx.moveTo(400, 330); ctx.lineTo(408, 332); ctx.stroke();
         ctx.strokeStyle = '#c9a24a'; ctx.beginPath(); ctx.moveTo(400, 314); ctx.quadraticCurveTo(380, 290, 360, 300); ctx.stroke();
     }],
+    // ---- JUPITER's wind spell... JELLY BEANS everywhere (and her OWN hat flies off) ----
+    [/JELLY BEANS\. Hundreds of them, spraying out of the wand/i, (ctx, t) => {
+        momentBg(ctx, '#3a1a1a', '#1a0a0a');
+        ctx.fillStyle = '#5a2a1a'; ctx.fillRect(0, 380, VIEW_W, 70);
+        // Jupiter, mid-spell: wand UP, leaning back (no hat anymore!)
+        ctx.save(); ctx.translate(280, 430); ctx.rotate(-0.08); ctx.scale(3.4, 3.4); drawPerson(ctx, 0, 0, { ...SPEAKERS.jupiter.look, hat: 'none' }, { facing: 0, noShadow: true }); ctx.restore();
+        ctx.strokeStyle = '#6a3a1a'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(320, 330); ctx.lineTo(370, 240); ctx.stroke();
+        circle(ctx, 372, 236, 7, '#ffe066');
+        // the JELLY BEAN fountain
+        const cols = ['#ff4d6d', '#ffd23f', '#6fdc5a', '#9b6bff', '#ff9f1c', '#7fd3ff', '#ffffff'];
+        for (let k = 0; k < 70; k++) {
+            const q = ((t * 0.9) + k / 70) % 1, a = -1.3 + Math.sin(k * 7.3) * 0.7, sp = 300 + (k * 37) % 260;
+            const x = 372 + Math.cos(a) * sp * q, y = 236 + Math.sin(a) * sp * q + 420 * q * q;
+            if (y > 400) continue;
+            ctx.save(); ctx.translate(x, y); ctx.rotate(k + t * 6); ellipse(ctx, 0, 0, 7, 4, cols[k % cols.length]); ctx.restore();
+        }
+        // her HAT, flipping away on the little puff of wind
+        const hq = (t * 0.5) % 1;
+        ctx.save(); ctx.translate(280 - hq * 220, 140 - Math.sin(hq * Math.PI) * 90); ctx.rotate(-hq * 8);
+        ctx.fillStyle = '#5a2a8a'; ctx.beginPath(); ctx.moveTo(-26, 10); ctx.lineTo(26, 10); ctx.lineTo(4, -44); ctx.closePath(); ctx.fill(); ctx.fillRect(-34, 8, 68, 7);
+        ctx.restore();
+        for (let k = 0; k < 3; k++) { ctx.strokeStyle = 'rgba(230,240,255,0.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(230 - k * 30, 150, 18 + k * 6, 2.2, 3.8); ctx.stroke(); }
+        // Steve, catching them with his tongue
+        cutLizard(ctx, 560, 420, 2.8, t, Math.PI);
+        const tq = Math.abs(Math.sin(t * 5)); ctx.strokeStyle = '#ff6f91'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(545, 330); ctx.lineTo(545 - tq * 70, 330 - tq * 110); ctx.stroke(); circle(ctx, 545 - tq * 70, 330 - tq * 110, 7, '#ff8fa3');
+        // the Vice President: not impressed. Not even a little.
+        ctx.save(); ctx.translate(800, 430); ctx.scale(3.2, 3.2); drawPerson(ctx, 0, 0, VP_LOOK, { facing: Math.PI, noShadow: true }); ctx.restore();
+        outlinedText(ctx, '...', 800, 250, 24, '#e8eeff');
+        outlinedText(ctx, 'GUST OF... JELLY BEANS?!', 480, 50, 26, '#ffe066');
+    }],
     // ---- STEVE + UNCLE DOUG: the HUG (their tails hug too) ----
     [/They hug\. Their tails do a little hug too/i, (ctx, t) => {
         momentBg(ctx, '#5a4630', '#2a2018');
