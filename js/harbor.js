@@ -176,6 +176,7 @@ const LOW_THEME = {
         }
         WIDE_THEME.drawTile(ctx, L, t === 'z' ? '.' : t, tx, ty, px, py, time);
     },
+    drawOver(ctx, L, t, tx, ty, px, py, time) { WIDE_THEME.drawOver(ctx, L, t, tx, ty, px, py, time); },
 };
 
 // OFFICER DANA... under Gloom's control. She doesn't want to fight you.
@@ -492,6 +493,7 @@ const LOW_AREA = {
         if (game.danaBoss && game.danaBoss.freed) return 'Dana is back!';
         if (game.danaBoss) return 'Wear Dana down... she\'s still in there!';
         if (!pr.seen.danaSaved) return 'Head EAST toward Harbor Town';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: WEST to Clockville, then the train back to the mountain';
         return 'Climb the ladder EAST up to Harbor Town!';
     },
     drawHud(ctx, game) {
@@ -1005,7 +1007,7 @@ const HARBOR_AREA = {
         if (!pr.done.harbor) return 'Talk to Cap\'n Barnacle';
         if (!pr.done.resort) return 'Take the COAST ROAD east to the Resort!';
         if (pr.done.resort && !pr.seen.hushMap) return 'Talk to Cap\'n Barnacle about her MAP';
-        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: Burrowtown\'s main road, EAST end (Wide Open)';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: the Low Road WEST to Clockville, then the train';
         return 'Harbor Town';
     },
     drawHud(ctx, game) {

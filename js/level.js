@@ -236,6 +236,12 @@ class Level {
                 this.theme.drawTile(ctx, this, this.tiles[ty][tx], tx, ty, tx * TILE, ty * TILE, time, gateHint);
             }
         }
+        // glows (lanterns, campfires) go on AFTER all the tiles, so the next tile over doesn't cut them off
+        if (this.theme.drawOver) {
+            for (let ty = Math.max(0, y1 - 5); ty <= Math.min(this.h - 1, y2 + 1); ty++)
+                for (let tx = Math.max(0, x1 - 5); tx <= Math.min(this.w - 1, x2 + 1); tx++)
+                    this.theme.drawOver(ctx, this, this.tiles[ty][tx], tx, ty, tx * TILE, ty * TILE, time);
+        }
     }
 }
 

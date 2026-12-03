@@ -127,7 +127,7 @@ const TRAIN_AREA = {
                     game.cutPic = drawTrainArriveCut;
                     Dialog.start(STORY[game.trainDest === 'clockville' ? 'trainArriveClock' : 'trainArriveMount'], () => {
                         game.cutPic = null; game.save();
-                        if (game.trainDest === 'clockville') game.enterArea('clockville', 'road'); else game.enterArea('mountain', 'road');
+                        if (game.trainDest === 'clockville') game.enterArea('clockville', 'road'); else { game.enterArea('mountain', 'road'); if (pr.seen.hushMap && !pr.done.hush) game.showBanner('SNOWCAP STATION', 'Hush City: down the trail SOUTH to the Wide Open, then EAST along the Burrowtown road', 5); }
                     });
                 };
                 if (!pr.seen.trainFirst) {
@@ -137,6 +137,10 @@ const TRAIN_AREA = {
                         reviveParty(game); game.player.hp = game.player.maxHp;
                         Sound.play('heart'); arrive();
                     });
+                } else if (game.trainDest === 'mountain' && pr.seen.hushMap && !pr.done.hush && !pr.seen.hushTrain) {
+                    // the ride back toward Hush City (hats pulled low: the Bongo posters are everywhere now)
+                    game.cutPic = drawTrainRestCut;
+                    Dialog.start(STORY.trainHushRide, () => { pr.seen.hushTrain = true; reviveParty(game); game.player.hp = game.player.maxHp; arrive(); });
                 } else { game.cutPic = drawTrainRestCut; Dialog.start(STORY.trainRideAgain, () => { reviveParty(game); arrive(); }); }
             }
         }

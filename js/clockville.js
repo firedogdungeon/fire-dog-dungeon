@@ -26,16 +26,16 @@ const CLOCK_1 = [
     '##############################TTTTT#######################',
     '################ww############TTTTT#######################',
     '##..............ww############TTTTT#######################',
-    '##......$.......ww############TTTTT#################W#####',
+    '##......$.......ww############TTTTT##############A##W#####',
     '######...#######ww####,,,,,,,,,,,,,,,,,,,,,,####........##',
     '####W#...#######ww####,,,,,,,,,,,,,,,,,,,,,,####......$.##',
     '##..............ww####,,l,,,,,,,,,,,,,,,,l,,####........##',
     '##........f.b...ww####,,,,,,,,,,,,,,,,,,,,,,####...#######',
     '##..............ww####,,,,gg,,,,,,,,,,gg,,,,####..k#######',
     '######...#######ww####,,,,gg,,,,,,,,,,gg,,,,####...#######',
-    '######...#######==...z,,,,,,,,,,!,,,,,,,,,,,z......#######',
-    '######.v.#######==...z,,,,,2,,,,,,,,,,,,,,,,z......#######',
-    '######...#######==...z,,,,,,,,,,oo,,,,,,,,,,z......#######',
+    '######..........==...z,,,,,,,,,,!,,,,,,,,,,,z......#######',
+    '######.v........==...z,,,,,2,,,,,,,,,,,,,,,,z......#######',
+    '######..........==...z,,,,,,,,,,oo,,,,,,,,,,z......#######',
     '######...#######ww####,,,,,,,,,,oo,,,,,,,,,,####...#######',
     '######...#######ww####,,,,,,,,,,,,,,,,,,,,,,####...#######',
     '######...###W###ww####,,,,gg,,,,,,,,,,gg,,,,####v..#######',
@@ -110,21 +110,21 @@ const CLOCK_HOUSES = [
 ];
 
 const CLOCK_THEME = {
-    tileChars: '#.,w=fvTolgWRSBKEzZQ',
-    solid: '#wTolWRBKZ',
+    tileChars: '#.,w=fvTolgWRSBKEzZQA',
+    solid: '#wTolWRBKZA',
     floor: '.',
     groundChars: '.,',
     prepare(L) { L.region = L.tiles.map((r) => r.map(() => 0)); },     // (so the city fire code works here too)
 
     drawTile(ctx, L, t, tx, ty, px, py, time) {
         const v = tileHash(tx, ty);
-        if (t === '#' || t === 'W' || t === 'R' || t === 'E') {
+        if (t === '#' || t === 'W' || t === 'R' || t === 'E' || t === 'A') {
             this.drawHouse(ctx, L, tx, ty, px, py, time, v);
             if (t === 'W' || t === 'R') WIDE_THEME.drawPoster(ctx, px, py, t === 'R', v);
             if (t === 'E') this.drawClockShopDoor(ctx, px, py, time);
             return;
         }
-        if (t === 'T') { if (L.tile(tx - 1, ty) !== 'T' && L.tile(tx, ty - 1) !== 'T') this.drawTower(ctx, px, py, time); return; }
+        if (t === 'T') return;                 // (the tower is drawn in drawOver, after all the tiles)
         if (t === 'S') { CITY_THEME.drawShopDoor(ctx, L, tx, ty, px, py, time); return; }
         if (t === 'w' || t === '=') { WIDE_THEME.drawWater(ctx, px, py, time, tx, ty); if (t === '=') this.drawBridge(ctx, L, tx, ty, px, py); return; }
 
@@ -143,7 +143,6 @@ const CLOCK_THEME = {
         if (t === 'v') CITY_THEME.drawVent(ctx, px, py);
         if (t === 'g') this.drawFlowers(ctx, px, py, v);
         if (t === 'l') this.drawLamp(ctx, px, py, time);
-        if (t === 'o' && L.tile(tx - 1, ty) !== 'o' && L.tile(tx, ty - 1) !== 'o') this.drawFountain(ctx, px, py, time);
         if (t === 'B') this.drawBunker(ctx, px, py, time);
         if (t === 'K') this.drawStone(ctx, px, py, time);
         if (t === 'Q' && L.tile(tx, ty - 1) !== 'Q' && L.tile(tx, ty + 1) === 'Q') this.drawRoadSign(ctx, px, py, time);
@@ -189,6 +188,39 @@ const CLOCK_THEME = {
         if (L.tile(tx, ty + 1) !== '=') { ctx.fillStyle = '#5a5048'; ctx.fillRect(px, py + TILE - 6, TILE, 6); }
     },
 
+    // big things that cover more than one tile go on AFTER all the tiles (so no tile cuts them off)
+    drawOver(ctx, L, t, tx, ty, px, py, time) {
+        if (t === 'T' && L.tile(tx - 1, ty) !== 'T' && L.tile(tx, ty - 1) !== 'T') this.drawTower(ctx, px, py, time);
+        if (t === 'o' && L.tile(tx - 1, ty) !== 'o' && L.tile(tx, ty - 1) !== 'o') this.drawFountain(ctx, px, py, time);
+        if (t === 'A') this.drawStadium(ctx, px, py, time, game.progress.done.clockville);
+    },
+    // ---- THE COGS STADIUM (back corner of town): the big wall, the flags, the gate ----
+    drawStadium(ctx, px, py, time, open) {
+        const x0 = px - TILE * 2, x1 = px + TILE * 3, top = py - TILE * 3 - 10, bot = py + TILE;
+        // the curved outer wall
+        ctx.fillStyle = '#b8926a'; ctx.beginPath(); ctx.moveTo(x0, bot); ctx.lineTo(x0, top + 30); ctx.quadraticCurveTo((x0 + x1) / 2, top - 20, x1, top + 30); ctx.lineTo(x1, bot); ctx.fill();
+        ctx.fillStyle = '#9a7650'; ctx.fillRect(x0, top + 54, x1 - x0, 8); ctx.fillRect(x0, bot - 16, x1 - x0, 16);
+        // a row of arches (and a few fans peeking out)
+        for (let i = 0; i < 6; i++) {
+            const ax = x0 + 22 + i * 38; if (Math.abs(ax + 14 - (px + 24)) < 30) continue;
+            ctx.fillStyle = '#3a2a1e'; ctx.beginPath(); ctx.moveTo(ax, top + 110); ctx.lineTo(ax, top + 82); ctx.arc(ax + 14, top + 82, 14, Math.PI, 0); ctx.lineTo(ax + 28, top + 110); ctx.fill();
+            if (open && i % 2 === 0) circle(ctx, ax + 14, top + 92 + Math.abs(Math.sin(time * 5 + i)) * -4, 6, ['#f2c18d', '#8d5524', '#ffdbb5'][i % 3]);
+        }
+        // flags along the top
+        for (let i = 0; i < 5; i++) {
+            const fx = x0 + 24 + i * 48, fy = top + 26 - Math.sin((i / 4) * Math.PI) * 30;
+            ctx.fillStyle = '#5a4a3a'; ctx.fillRect(fx, fy - 26, 3, 28);
+            ctx.fillStyle = i % 2 ? '#c9a24a' : '#2f80ed'; ctx.beginPath(); ctx.moveTo(fx + 3, fy - 26); ctx.lineTo(fx + 22 + Math.sin(time * 6 + i) * 3, fy - 20); ctx.lineTo(fx + 3, fy - 14); ctx.fill();
+        }
+        // the sign
+        rrect(ctx, px - 50, top + 30, 148, 30, 6, '#2b2b33'); outlinedText(ctx, 'COGS STADIUM', px + 24, top + 45, 14, '#ffe066');
+        drawClockFace(ctx, px - 64, top + 45, 13, '#5a3a22'); drawClockFace(ctx, px + 112, top + 45, 13, '#5a3a22');
+        // the big gate
+        ctx.fillStyle = open ? '#4a7a3a' : '#1b1410'; ctx.beginPath(); ctx.moveTo(px + 2, bot); ctx.lineTo(px + 2, py - 2); ctx.arc(px + 24, py - 2, 22, Math.PI, 0); ctx.lineTo(px + 46, bot); ctx.fill();
+        if (open) { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px + 6, py + 30); ctx.lineTo(px + 42, py + 30); ctx.stroke(); }
+        else { ctx.strokeStyle = '#5a5a64'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(px + 8 + i * 8, py - 18); ctx.lineTo(px + 8 + i * 8, bot); ctx.stroke(); } }
+        ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(px + 2, bot); ctx.lineTo(px + 2, py - 2); ctx.arc(px + 24, py - 2, 22, Math.PI, 0); ctx.lineTo(px + 46, bot); ctx.stroke();
+    },
     drawFlowers(ctx, px, py, v) {
         ctx.fillStyle = '#4a6a3a'; ctx.fillRect(px + 2, py + 2, TILE - 4, TILE - 4);
         for (let i = 0; i < 6; i++) circle(ctx, px + 8 + ((v >> i) % 32), py + 8 + ((v >> (i + 3)) % 32), 3, ['#ff6fd8', '#ffd23f', '#ffffff', '#c0392b'][(v + i) % 4]);
@@ -546,6 +578,7 @@ const CLOCK_AREA = {
             if (t === 'Q') roads.push({ tx, ty });
             if (t === 'T') towers.push({ tx, ty });
             if (t === 'E') s.door = { x, y };
+            if (t === 'A') s.stadium = { x, y };
             if (t === 'S') s.shop = { x, y };
             if (t === 'K') s.carving = { x, y };
             if (t === 'B') s.bunker = { x, y };
@@ -576,7 +609,7 @@ const CLOCK_AREA = {
         game.pickups = L.pickupSpawns.map((p) => makePickup(p.type, p.x, p.y, true));
         // after the swarm: the Clockville Cogs want a soccer game in the square
         game.cogs = null;
-        if (pr.done.clockville && s.plazaStart) { game.cogs = new NPC(s.plazaStart.x + TILE * 3, s.plazaStart.y, 'cogcap'); game.npcs.push(game.cogs); }
+        if (pr.done.clockville && s.stadium) { game.cogs = new NPC(s.stadium.x + TILE * 1.6, s.stadium.y + TILE * 1.3, 'cogcap'); game.cogs.facing = Math.PI; game.npcs.push(game.cogs); }
         const start = this.spot(game, game.entry || 'road');
         if (start) L.playerStart = start;
         game.campCheckpoint = this.spot(game, 'road');
@@ -628,8 +661,13 @@ const CLOCK_AREA = {
             return;
         }
         leashMonsters(game, dt);
-        if (game.cogs && dist(game.cogs, p) < 80) {
-            game.prompt = { x: game.cogs.x, y: game.cogs.y - 52, text: 'ENTER = SOCCER! (vs the Clockville Cogs)' };
+        // THE COGS STADIUM: closed until the swarm is beaten
+        if (s.stadium && dist(p, { x: s.stadium.x, y: s.stadium.y + TILE }) < 50 && !pr.done.clockville) {
+            game.prompt = { x: s.stadium.x, y: s.stadium.y - 30, text: 'CLOSED: Big game postponed (the sky is on fire)' };
+            return;
+        }
+        if (game.cogs && (dist(game.cogs, p) < 80 || dist(p, { x: s.stadium.x, y: s.stadium.y + TILE }) < 50)) {
+            game.prompt = { x: s.stadium.x + 24, y: s.stadium.y - 40, text: 'ENTER = COGS STADIUM: SOCCER! (vs the Clockville Cogs)' };
             if (Input.hit('enter')) Dialog.start(STORY[pr.seen.soccerAsk ? 'soccerAgain' : 'soccerAsk'], () => { pr.seen.soccerAsk = true; Soccer.start(game); });
             return;
         }
@@ -830,7 +868,8 @@ const CLOCK_AREA = {
         if (!pr.seen.clockreteMet) return 'Find Clockrete\'s Tick Tock Time Shop (east side of town)';
         if (!pr.done.clockville) return 'The clock tower! Go to the town square!';
         if (!pr.done.harbor) return 'Climb down the BUNKER hatch: the Low Road goes to Harbor Town';
-        return 'Explore Clockville!';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: take the TRAIN back to the mountain (the station, west side)';
+        return pr.seen.soccerWon ? 'Explore Clockville!' : 'Explore Clockville! (The COGS STADIUM is in the northeast corner)';
     },
 
     drawHud(ctx, game) {

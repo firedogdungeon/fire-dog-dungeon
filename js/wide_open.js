@@ -275,10 +275,16 @@ const WIDE_THEME = {
     },
     drawLantern(ctx, px, py, time, v) {
         ctx.fillStyle = '#2b2b33'; ctx.fillRect(px + 22, py, 4, 42);
-        ctx.globalCompositeOperation = 'lighter';
-        circle(ctx, px + 24, py + 2, 34, `rgba(255,200,110,${0.16 + Math.sin(time * 4 + v) * 0.04})`);
-        ctx.globalCompositeOperation = 'source-over';
         rrect(ctx, px + 16, py - 8, 16, 18, 4, '#ffd27a');
+    },
+    // the soft light around lanterns and campfires (drawn after all the tiles: see Level.draw)
+    drawOver(ctx, L, t, tx, ty, px, py, time) {
+        if (t !== 'L' && t !== 'f') return;
+        ctx.globalCompositeOperation = 'lighter';
+        if (t === 'L') circle(ctx, px + 24, py + 2, 34, `rgba(255,200,110,${0.16 + Math.sin(time * 4 + tileHash(tx, ty)) * 0.04})`);
+        else circle(ctx, px + 24, py + 28, 70, `rgba(255,140,40,${0.14 * (0.8 + Math.sin(time * 9) * 0.15)})`);
+        ctx.globalCompositeOperation = 'source-over';
+        if (t === 'L') rrect(ctx, px + 16, py - 8, 16, 18, 4, '#ffd27a');     // (the lantern itself on top of its glow)
     },
 
     // ---- THE GLOWSHROOM FOREST ----
@@ -399,9 +405,6 @@ const WIDE_THEME = {
 
     drawCampfire(ctx, px, py, time) {
         const glow = 0.8 + Math.sin(time * 9) * 0.15;
-        ctx.globalCompositeOperation = 'lighter';
-        circle(ctx, px + 24, py + 28, 70, `rgba(255,140,40,${0.14 * glow})`);
-        ctx.globalCompositeOperation = 'source-over';
         for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; circle(ctx, px + 24 + Math.cos(a) * 17, py + 30 + Math.sin(a) * 9, 5, '#6a6470'); }
         ctx.fillStyle = '#5a3a22'; ctx.fillRect(px + 12, py + 28, 24, 5); ctx.fillRect(px + 20, py + 22, 6, 14);
         ctx.fillStyle = '#ff9f1c';

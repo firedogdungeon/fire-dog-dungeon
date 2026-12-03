@@ -466,6 +466,23 @@ Object.assign(STORY, {
         ['narrator', 'SNOWCAP STATION. The Clockville Express is waiting at the platform, hissing steam.'],
         ['conductor', 'ALL ABOARD! Clockville Express! Watch your step. And your tail, lizard.'],
     ],
+    // the ride back toward Hush City
+    trainHushRide: [
+        ['narrator', 'Clackety-clack. The train rolls back toward the mountain. Everybody keeps their hats pulled low.'],
+        ['narrator', 'Across the aisle, a man reads the morning paper. Front page: a sad baboon, and the fire dog gang standing over him.'],
+        ['lizard', '*whispers* That\'s a terrible picture of me.'],
+        ['jupiter', '*tapping on the armrest* Two... one... three. Two... one... three.'],
+        ['dana', 'You\'ve got it.'],
+        ['jupiter', 'I know. I just don\'t want to forget it at the door.'],
+        ['hero', 'Barnacle said we have to look like we belong in there. How do we look like we belong in Hush City?'],
+        ['lizard', 'I can look mean. Watch. *squints*'],
+        ['dana', 'That\'s your hungry face.'],
+        ['lizard', 'It\'s ALSO my mean face.'],
+        ['narrator', 'The conductor stops at your seats. Looks at {dog}. Looks at the newspaper. Looks at {dog} again.'],
+        ['conductor', '...Tickets. Lovely. Enjoy the ride.'],
+        ['dana', '*quietly, once he\'s gone* Not everybody believes it.'],
+        ['narrator', '{dog} falls asleep on the hero\'s shoe. Out the window, the mountain gets closer.'],
+    ],
     trainBoardClock: [
         ['narrator', 'CLOCKVILLE STATION. The train back to the mountain is waiting, hissing steam.'],
         ['conductor', 'ALL ABOARD! Back to Snowcap Station! Find a seat, any seat.'],
@@ -579,7 +596,7 @@ Object.assign(STORY, {
         ['cogcap', 'Us, the Clockville Cogs, versus you. First to 3. Winner gets the Golden Cog.'],
         ['lizard', 'I have NEVER played soccer. I have ALWAYS wanted to play soccer. Let me at that ball.'],
         ['dana', '{dog} can be our goalie. He\'s fast. And he likes chasing round things.'],
-        ['narrator', 'HOW TO PLAY:  WASD = run.  SPACE = kick.  Get close to the ball to dribble it. First to 3 goals wins!'],
+        ['narrator', 'HOW TO PLAY:  WASD = run.  SPACE = kick.  ENTER = pass (or call for the ball).  When the Cogs come at your goal, YOU control {dog}. First to 3 wins!'],
     ],
     soccerAgain: [['cogcap', 'Rematch? The Cogs NEVER say no to a rematch.']],
     soccerWin: [

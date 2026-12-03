@@ -842,6 +842,7 @@ const MOUNT_AREA = {
         if (!pr.done.mountain) return 'Get to the red START gate and SKI!';
         if (!pr.seen.clockRumor) return 'Go to the Snowcap Inn and listen for rumors!';
         if (!pr.done.clockville) return 'Take the road EAST to Clockville!';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: down the trail SOUTH to the Wide Open (Burrowtown, east end)';
         return 'Explore the mountain! (Or ski the Fire Run again at the summit)';
     },
 
