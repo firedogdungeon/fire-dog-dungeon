@@ -248,9 +248,10 @@ class JailGuard extends Monster {
     update(dt, game) {
         this.vx = this.vy = 0;
         if (this.dizzy) { this.physics(dt, game); return; }
-        this.noticePlayer(game, 340);
+        const heat = this.isGoon ? game.wantedHeat() : null, hm = heat === null ? 1 : 0.7 + heat * 0.6;     // (the WANTED heat)
+        this.noticePlayer(game, 340 * hm);
         const p = game.player;
-        this.shootCD -= dt;
+        this.shootCD -= dt * hm;
         if (this.aggro) {
             const d = dist(this, p), a = angleTo(this, p);
             if (this.aimT > 0) {
@@ -264,7 +265,7 @@ class JailGuard extends Monster {
             } else {
                 this.facing = a;
                 let s = 0;
-                if (d > 230) s = 80; else if (d < 150) s = -65;
+                if (d > 230) s = 80 * hm; else if (d < 150) s = -65;
                 const side = Math.sin(this.t * 0.8) * 45;
                 this.vx = Math.cos(a) * s + Math.cos(a + Math.PI / 2) * side;
                 this.vy = Math.sin(a) * s + Math.sin(a + Math.PI / 2) * side;

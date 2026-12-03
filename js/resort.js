@@ -795,6 +795,7 @@ const STUDIO_AREA = {
         const B = game.bongo = new KingBongo(game.bongoSpot.x, game.bongoSpot.y);
         game.enemies.push(B);
         poof(B.x, B.y, 2, ['#8e44ff', '#2b1d40', '#b48cff']);
+        game.focus = B;
         Dialog.start(STORY.bongoArrive, () => {
             this.audienceFlees(game);
             game.cinematic = false; game.bossFight = true; game.checkpoint = 'boss';

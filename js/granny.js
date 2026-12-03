@@ -524,6 +524,7 @@ const GRANNY_AREA = {
         if (first) {
             game.cinematic = true;
             const gw = new GloomWatcher(4 * TILE, 10.5 * TILE); game.npcs.push(gw); game.gloomPeek = gw;
+            game.focus = gw;
             Dialog.start(STORY.swarmStart, () => {
                 gw.leaving = true; game.cinematic = false;
                 game.showBanner('HOLD THE TUNNEL!', `${SETTINGS.grannySwarm} Shades. Don't let them reach Granny's door!`, 4);

@@ -668,7 +668,7 @@ const AREAS = {
             p.invuln = Math.max(p.invuln, 0.5);
             switch (R.step) {
                 case 'net':
-                    if (R.t > 1.6) { R.step = 'rumble'; R.t = 0; Sound.play('rumble'); FloatText.add(p.x, p.y - 70, '*RUMBLE RUMBLE*', '#ffffff', 18); }
+                    if (R.t > 1.6) { R.step = 'rumble'; R.t = 0; game.focus = tilesCenter(game.doors.w); Sound.play('rumble'); FloatText.add(p.x, p.y - 70, '*RUMBLE RUMBLE*', '#ffffff', 18); }
                     break;
                 case 'rumble':
                     game.shake = Math.max(game.shake, 3 + R.t * 6);
@@ -681,7 +681,7 @@ const AREAS = {
                         game.shake = 20;
                         const c = tilesCenter(game.doors.w);
                         game.megacop = new MegaCopCameo(c.x, c.y - 40, L.arena.y1 + 140);
-                        game.npcs.push(game.megacop);
+                        game.npcs.push(game.megacop); game.focus = game.megacop;
                         R.step = 'enter'; R.t = 0;
                     }
                     break;
@@ -707,6 +707,7 @@ const AREAS = {
                     break;
                 case 'leave':
                     if (game.megacop.done || R.t > 7) {
+                        game.focus = null;
                         game.npcs = game.npcs.filter((n) => n !== game.megacop);
                         R.step = 'done';
                         Dialog.start(STORY.afterRescue, () => {

@@ -1202,6 +1202,7 @@ const BACK_AREA = {
             if (B.state === 'float' && game.robotIntroT <= 0) {
                 setTiles(L, findTiles(L, 'Y'), ',');
                 for (let i = 0; i < 20; i++) Particles.add({ x: B.x + rand(-30, 30), y: 9.5 * TILE, vx: rand(-260, 260), vy: rand(-260, -40), life: 0.9, size: 5, color: pick(['#7a5236', '#5a3a22', '#f2e6c8']), drag: 2 });
+                game.focus = B;
                 Dialog.start(STORY.robotGloomMeet, () => {
                     game.cinematic = false; game.bossFight = true; game.checkpoint = 'boss';
                     game.showBanner('COMMANDER GLOOM?!', 'Watch the dotted line (DASH) and the red beam (EYE BEAM)!', 3.5);
@@ -1490,16 +1491,21 @@ class HushCitizen extends NPC {
         if (this.glitchT > 0) {
             // flicker + a ghost copy, slightly off to the side
             ctx.globalAlpha = 0.35;
-            drawPerson(ctx, this.x + Math.sin(time * 60) * 5, this.y, { ...this.look, shirt: '#7fd3ff' }, { facing: this.facing, noShadow: true });
+            drawPerson(ctx, this.x + Math.sin(time * 60) * 5, this.y, { ...this.look, shirt: '#8e44ff' }, { facing: this.facing, noShadow: true, glowEyes: true });
             ctx.globalAlpha = Math.floor(time * 24) % 2 ? 0.4 : 1;
+            drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, glowEyes: true });      // (his eyes go PURPLE)
+            ctx.globalAlpha = 1;
+            return;
         }
         super.draw(ctx, time);
         ctx.globalAlpha = 1;
     }
 }
 const HUSH_GLITCH_SAYS = {
-    pip: 'The screen tells us everything.', wendell: 'Forty years I\'ve lived here.', mags: 'Members only. That\'s the rule.', ferris: 'Which way is the wind blowing today?',
-    bristle: 'She came on a silver airship.', tobias: 'As long as nobody\'s loud.', lou: 'Big box. Always.', ivy: 'He looks bored.',
+    pip: 'The screen says it was the dog. The screen is always right.', wendell: 'Shadows? There are no shadows in Hush City. There never were.',
+    mags: 'Nobody named Gloom. Never heard of him. It was the DOG.', ferris: 'I saw it. The dog. Nine feet tall. I definitely saw it.',
+    bristle: 'The fire dog burned my sister\'s house. I think. Somebody told me.', tobias: 'Robbers are fine. The DOG is the problem.',
+    lou: 'If you ever see a fire dog... scream. That\'s the rule.', ivy: 'The statue told me the dog did it. Statues don\'t lie.',
 };
 // a Hush City robber. While you're in DISGUISE, you're just another thug to him:
 // he ignores you (and you can't start a fight without blowing your cover).

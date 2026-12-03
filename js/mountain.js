@@ -155,7 +155,16 @@ const MOUNT_THEME = {
 
     drawTile(ctx, L, t, tx, ty, px, py, time) {
         const v = tileHash(tx, ty);
-        if (t === '#') { drawCliff(ctx, L, tx, ty, px, py, v); return; }
+        if (t === '#') {
+            drawCliff(ctx, L, tx, ty, px, py, v);
+            // ...melting: ICICLES along the bottom edge, dripping
+            if (L.tile(tx, ty + 1) !== '#' && v % 2 === 0) {
+                ctx.fillStyle = 'rgba(210,235,255,0.85)';
+                for (let k = 0; k < 3; k++) { const ix = px + 8 + k * 15 + (v % 5), len = 7 + ((v >> k) % 8); ctx.beginPath(); ctx.moveTo(ix - 3, py + TILE - 2); ctx.lineTo(ix + 3, py + TILE - 2); ctx.lineTo(ix, py + TILE - 2 + len); ctx.fill(); }
+                const dq = ((time * 0.9 + v * 0.13) % 1); circle(ctx, px + 23 + (v % 5), py + TILE + 6 + dq * 26, 1.8, `rgba(150,200,255,${1 - dq})`);
+            }
+            return;
+        }
         if (t === 'W' || t === 'R') { drawCliff(ctx, L, tx, ty, px, py, v); WIDE_THEME.drawPoster(ctx, px, py, t === 'R', v); return; }
         if (t === 'H') { drawCliff(ctx, L, tx, ty, px, py, v); this.drawHollowDoor(ctx, px, py, time); return; }
         if (t === 'T') { if (L.tile(tx - 1, ty) !== 'T' && L.tile(tx, ty - 1) !== 'T') this.drawTower(ctx, px, py, time); return; }
@@ -176,7 +185,19 @@ const MOUNT_THEME = {
             ctx.fillStyle = '#f3f7fc'; ctx.fillRect(px, py, TILE, TILE);
             ellipse(ctx, px + 14 + (v % 12), py + 30, 14, 6, '#ffffff');
             ellipse(ctx, px + 32, py + 16 + (v % 10), 12, 5, '#e6eef8');
-        } else drawSnow(ctx, px, py, v);
+        } else {
+            drawSnow(ctx, px, py, v);
+            // ...but it's MELTING. The sky is on fire, after all.
+            const mh = (Math.imul(v ^ (v >>> 15), 2246822519) >>> 0) >>> 8;      // (a well-mixed number, so the melt looks random)
+            if (mh % 9 === 1) { ctx.fillStyle = 'rgba(150,135,118,0.75)'; ctx.beginPath(); ctx.ellipse(px + 16 + (v % 14), py + 22 + (v % 10), 12, 7, (v % 3) * 0.4, 0, 7); ctx.fill(); }        // bare wet ground showing through
+            if (mh % 8 === 3) {                                                                                                                                              // a slushy puddle (with the fire reflected in it)
+                ellipse(ctx, px + 24, py + 30, 15, 6, 'rgba(120,150,180,0.55)');
+                ellipse(ctx, px + 20 + Math.sin(time * 2 + v) * 3, py + 29, 6, 2, `rgba(255,150,60,${0.35 + Math.sin(time * 3 + v) * 0.15})`);
+            }
+            if (mh % 15 === 6) { for (let k = 0; k < 3; k++) { const q = (time * 0.35 + k / 3 + v * 0.07) % 1; circle(ctx, px + 24 + Math.sin(q * 6 + v) * 5, py + 30 - q * 34, 4 + q * 5, `rgba(255,255,255,${0.28 * (1 - q)})`); } }   // steam wisps
+            ctx.fillStyle = 'rgba(255,140,60,0.08)'; ctx.fillRect(px, py, TILE, TILE);                                                                                 // the orange glow of the sky on everything
+        }
+        if (t === ',' && v % 6 === 0) { ellipse(ctx, px + 22, py + 26, 13, 5, 'rgba(110,130,150,0.5)'); ellipse(ctx, px + 18, py + 25, 5, 1.6, 'rgba(255,150,60,0.35)'); }    // muddy melt-water on the trail
         if ('#WRH'.includes(L.tile(tx, ty - 1))) { ctx.fillStyle = 'rgba(30,40,70,0.25)'; ctx.fillRect(px, py, TILE, 10); }
 
         // ---- things on the ground ----
@@ -187,7 +208,7 @@ const MOUNT_THEME = {
         if (t === 'Y') WIDE_THEME.drawSignpost(ctx, px, py);
         if (t === 'Q' && L.tile(tx - 1, ty) === 'Q' && L.tile(tx + 1, ty) === 'Q') this.drawTrailDown(ctx, px, py, time);
         if (t === 'S') this.drawSkiRack(ctx, px, py);
-        if (t === 'J' && L.tile(tx, ty - 1) !== 'J') { const b = Math.sin(time * 4) * 4; ctx.fillStyle = 'rgba(255,224,102,0.85)'; ctx.beginPath(); ctx.moveTo(px + 14 + b, py + 34); ctx.lineTo(px + 14 + b, py + 58); ctx.lineTo(px + 30 + b, py + 46); ctx.fill(); outlinedText(ctx, 'TO CLOCKVILLE', px - 10, py + 16, 12, '#ffe066', 'right'); }
+        if (t === 'J' && L.tile(tx, ty - 1) !== 'J') { const b = Math.sin(time * 4) * 4; ctx.fillStyle = 'rgba(255,224,102,0.85)'; ctx.beginPath(); ctx.moveTo(px + 14 + b, py + 34); ctx.lineTo(px + 14 + b, py + 58); ctx.lineTo(px + 30 + b, py + 46); ctx.fill(); outlinedText(ctx, 'TRAIN STATION (to Clockville)', px - 10, py + 16, 12, '#ffe066', 'right'); }
         if (t === 'X') this.drawStartGate(ctx, px, py, time);
         if (t === 'V') this.drawChimneyHole(ctx, px, py, time);
     },

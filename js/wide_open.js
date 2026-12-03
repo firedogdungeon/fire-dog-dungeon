@@ -455,15 +455,22 @@ const WIDE_THEME = {
             ctx.beginPath(); ctx.moveTo(px + 36, py + 40); ctx.lineTo(px + 38, py + 30); ctx.lineTo(px + 30, py + 42); ctx.fill();
             return;
         }
-        rrect(ctx, px + 8, py + 10, 32, 36, 2, '#efe4c8');
-        ctx.fillStyle = '#c0392b'; ctx.fillRect(px + 8, py + 10, 32, 8);
-        outlinedText(ctx, 'WANTED', px + 24, py + 14, 7, '#ffffff');
-        // a VERY mean drawing of a dog (not accurate)
-        ellipse(ctx, px + 24, py + 30, 9, 6, '#b5651d');
-        circle(ctx, px + 31, py + 26, 4, '#b5651d');
-        ctx.fillStyle = '#ff5e3a';
-        ctx.beginPath(); ctx.moveTo(px + 34, py + 26); ctx.lineTo(px + 40, py + 22); ctx.lineTo(px + 39, py + 29); ctx.fill();
-        ctx.fillStyle = '#2b1d12'; ctx.fillRect(px + 13, py + 40, 22, 2);
+        rrect(ctx, px + 5, py + 6, 38, 40, 2, '#efe4c8');
+        ctx.fillStyle = '#c0392b'; ctx.fillRect(px + 5, py + 6, 38, 8);
+        outlinedText(ctx, 'WANTED', px + 24, py + 10, 7, '#ffffff');
+        // the FIRE DOG (drawn VERY mean, with a big scary fire breath)
+        const fur = '#c8641e', dark = '#7a3410';
+        ctx.fillStyle = dark; for (const lx of [14, 18, 25, 29]) ctx.fillRect(px + lx, py + 31, 3, 6);             // legs
+        ellipse(ctx, px + 22, py + 29, 9, 5, fur);                                                                  // body
+        ctx.strokeStyle = dark; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px + 13, py + 27); ctx.quadraticCurveTo(px + 9, py + 24, px + 10, py + 19); ctx.stroke();   // tail
+        circle(ctx, px + 10, py + 18, 2.6, '#ff9f1c'); circle(ctx, px + 10, py + 17.5, 1.3, '#ffe066');            // tail flame
+        circle(ctx, px + 30, py + 24, 4.6, fur);                                                                    // head
+        ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(px + 27.5, py + 21); ctx.lineTo(px + 28.5, py + 15.5); ctx.lineTo(px + 31, py + 20.5); ctx.fill();   // pointy ear
+        ellipse(ctx, px + 34, py + 25.5, 3, 2, '#e8a060'); circle(ctx, px + 36.6, py + 25, 1, '#1b1b1b');          // snout + nose
+        circle(ctx, px + 30.5, py + 23, 0.9, '#1b1b1b'); ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px + 29, py + 21.4); ctx.lineTo(px + 32, py + 22.2); ctx.stroke();   // a MEAN eyebrow
+        ctx.fillStyle = '#ff5e3a'; ctx.beginPath(); ctx.moveTo(px + 37, py + 25); ctx.lineTo(px + 43, py + 20); ctx.lineTo(px + 42, py + 25); ctx.lineTo(px + 43, py + 30); ctx.fill();   // FIRE BREATH
+        ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(px + 37, py + 25); ctx.lineTo(px + 41, py + 23); ctx.lineTo(px + 41, py + 27); ctx.fill();
+        outlinedText(ctx, 'FIRE DOG', px + 24, py + 41, 6, '#2b1d12');
     },
 
     // the fire dog, glowing in the middle of a big circle...

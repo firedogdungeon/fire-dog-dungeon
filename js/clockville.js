@@ -665,6 +665,7 @@ const CLOCK_AREA = {
             Sound.play('moan');
         } else if (S.step === 'gloom' && S.t > 1.3) {
             S.step = 'talk2';
+            game.focus = game.gloomWatch;
             Dialog.start(STORY.towerGloom, () => this.startSwarm(game));
         }
     },

@@ -381,7 +381,7 @@ const STORY = {
     // right after you pick your look
     welcome: [
         ['granny', 'There you are, {name}! Come here, let me look at you. My, what a look!'],
-        ['granny', 'I\'m Granny Tunnels. I keep this shelter running. And I\'ve got a little job for you.'],
+        ['granny', 'I\'ve known you since you were THIS big, and I\'ve never once seen you sit still. Good. Because I\'ve got a little job for you.'],
         ['granny', 'You\'ve been training SO hard with that sword. Swinging it at rocks. Swinging it at mushrooms. Swinging it at my laundry...'],
         ['granny', 'I think you\'re ready for the real thing. You and {dog} both.'],
         ['dog', 'WOOF! *a proud little puff of fire*'],

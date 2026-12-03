@@ -239,8 +239,8 @@ Object.assign(STORY, {
         ['lizard', '*whispers* Why are we whispering? ...Okay, I get it. I get it.'],
     ],
     hushGlitch: [
-        ['lizard', 'Did... did everybody see that?'],
-        ['dana', '*rubs her temple*'],
+        ['lizard', 'Did... did everybody see that? His eyes went PURPLE.'],
+        ['dana', '*rubs her temple* ...That wasn\'t him talking.'],
     ],
     hushBlown: [
         ['narrator', 'The thug looks at you. Looks at your weapon. Looks at the dog.'],
@@ -285,7 +285,7 @@ Object.assign(STORY, {
     ],
     pipTalk: [
         ['pip', 'There\'s no newspaper in Hush City. Too loud. The President\'s screen tells us everything.'],
-        ['pip', '...It tells us the same thing a lot.'],
+        ['pip', '...And the screen says the fire dog gang is DANGEROUS. So don\'t stand so close, okay?'],
     ],
     pipThanks: [
         ['pip', 'He took my lunch money every day this week. You\'re not like the other thugs. You\'re, like... nice ones?'],
@@ -294,22 +294,25 @@ Object.assign(STORY, {
     wendellTalk: [
         ['wendell', 'I\'ve lived here forty years. Used to be a mining town. Then the President moved his thugs in.'],
         ['wendell', 'They do his dirty jobs. He lets them do whatever they want down here. Everybody gets what they want except us.'],
+        ['wendell', 'Still. Better thugs than that fire dog. At least thugs don\'t set the sky on fire.'],
     ],
     magsTalk: [
         ['mags', 'The Quiet Room. That\'s Boss Muffler\'s club. Members only.'],
         ['mags', 'He\'s got the President\'s walkie-talkie in there. A direct line. Nobody gets in the front.'],
         ['mags', 'I hear there\'s a back door. Never seen it. Never looked.'],
+        ['mags', 'And if that fire dog ever shows up here, I\'m telling Muffler myself. Everybody would.'],
     ],
     ferrisTalk: [
         ['ferris', 'I wash the windows at the Lockup. Guy in the corner cell writes on the walls. Numbers. Drawings of dogs.'],
         ['ferris', 'He keeps asking me which way the wind blows. Every day. Writes it down.'],
+        ['ferris', 'He says the fire dog is innocent. That\'s how you know he\'s cracked.'],
     ],
     ferrisThanks: [
         ['ferris', 'Thanks. Hey, if you\'re going by the Lockup, the corner cell is on the east side. Guy\'s harmless. Weird, but harmless.'],
     ],
     bristleTalk: [
         ['bristle', 'The Vice President came this morning. On a silver airship. A real sorceress, they say.'],
-        ['bristle', 'She looked at our city like it made her sad.'],
+        ['bristle', 'She looked at our city like it made her sad. ...Probably because of that DOG.'],
     ],
     bristleThanks: [
         ['bristle', 'Oh, bless you. My knitting money. Here, some for you.'],
@@ -317,19 +320,20 @@ Object.assign(STORY, {
     ],
     tobiasTalk: [
         ['tobias', 'Robbers on every corner. Patrol walks right past them. As long as nobody\'s loud.'],
+        ['tobias', 'If that fire dog gang ever comes through, though? I\'ll be VERY loud.'],
     ],
     tobiasThanks: [
         ['tobias', 'Huh. A thug stopping a robbery. Now I\'ve seen everything.'],
     ],
     louTalk: [
-        ['lou', 'Tip: everybody in Hush City owns a big box. You never know when you\'ll need to hide in one.'],
+        ['lou', 'Tip: everybody in Hush City owns a big box. In case the fire dog gang comes through. You hide, and you wait.'],
     ],
     louThanks: [
         ['lou', 'Thanks, hon. Remember: big box. Always.'],
     ],
     ivyTalk: [
         ['ivy', 'That\'s the statue. THE QUIET CITIZEN. We\'re supposed to be like him.'],
-        ['ivy', 'I think he looks bored.'],
+        ['ivy', 'He would NEVER set the sky on fire. Not like SOME dogs.'],
     ],
     quietFront: [
         ['narrator', 'A man the size of a door opens a slot in the door.'],

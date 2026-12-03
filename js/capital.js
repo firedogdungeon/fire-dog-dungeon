@@ -1094,6 +1094,7 @@ const ROOF_AREA = {
         poof(B.x, B.y, 1); B.x = game.helipad.x; B.y = game.helipad.y; poof(B.x, B.y, 1);
         game.cinematic = true;
         const C = game.chief = new BrickleyMini(13.5 * TILE, 20 * TILE); game.enemies.push(C);
+        game.focus = C;
         Dialog.start(STORY.chiefArrives, () => { game.cinematic = false; C.awake = true; game.showBanner('CHIEF BRICKLEY', 'He doesn\'t want to do this. Neither do you.', 3.5); });
     },
     update(game, dt) {

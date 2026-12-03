@@ -66,6 +66,12 @@ const Save = {
     write(p) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(p)); } catch (e) { /* saving not allowed */ } },
 };
 
+const HEAT_WHISPERS = {
+    hot: ['The fire dog is NINE feet tall now!', 'I heard it eats CHILDREN!', 'It breathes LAVA, you know.', 'Lock your doors! The fire dog gang is near!', 'The posters say it has HORNS!', 'My cousin saw it burn a MOUNTAIN.'],
+    warm: ['Did you see the posters? That dog...', 'They say the dog started it all.', 'Keep an eye out for a fire dog.', 'The posters say the dog did it. So...'],
+    cool: ['...was it really the dog?', 'I never actually SAW the dog do anything.', 'Funny. All the posters are gone.', 'Maybe the posters were wrong.', 'Who even put those posters up?'],
+};
+const HEAT_PATROL_AREAS = ['wideopen', 'mountain', 'clockville', 'harbor', 'coast'];
 const game = {
     state: 'title',     // 'title', 'intro', 'picker', 'map', 'play', 'paused', 'shop', 'over', 'areaWin'
     time: 0,
@@ -185,6 +191,7 @@ const game = {
         this.jupiterRevived = false;     // Jupiter's WAKE-UP SPELL works once per place
         this.docRevived = false;         // ...and so does Doc's WAKE-UP TONIC
         this.hiding = null; this.thugGear = false; this.dogGear = false; this.mapView = false;
+        this.posterSpots = null; this.focus = null; this.patrolT = undefined; this.whisperT = 4;      // (the WANTED heat is per place)
         this.time = 0; this.playTime = 0;
         Particles.list = [];
         FloatText.list = [];
@@ -392,6 +399,8 @@ const game = {
             this.shake = Math.max(0, this.shake - 30 * dt);
             return;
         }
+        if (this.focus && !Dialog.active) this.focus = null;     // (the arrival is over: back to following you)
+        this.updateHeat(dt);
         const p = this.player;
         p.update(dt, this);
         this.dog.update(dt, this);
@@ -545,9 +554,56 @@ const game = {
         this.save();      // you keep the coins you picked up!
     },
 
+    // ---------- THE WANTED HEAT ----------
+    // 0.25 (calm-ish) ... 1 (EVERYBODY is looking for you). null = it doesn't apply here.
+    wantedHeat() {
+        const pr = this.progress, S = this.posterSpots;
+        if (pr.done.capital || !S || !S.length || this.state !== 'play') return null;
+        const left = S.filter((sp) => !pr.posters.includes(sp.id)).length;
+        return 0.25 + 0.75 * (left / S.length);
+    },
+    updateHeat(dt) {
+        const heat = this.wantedHeat();
+        if (heat === null || this.cinematic || this.bossFight || Dialog.active) return;
+        const p = this.player;
+        // WHISPERS in the crowd: wilder when the posters are up, doubtful when they're down
+        this.whisperT = (this.whisperT || 4) - dt;
+        if (this.whisperT <= 0) {
+            this.whisperT = rand(5, 9);
+            const near = this.npcs.filter((n) => n.look && dist(n, p) < 420 && !n.noWhisper);
+            if (near.length) {
+                const n = pick(near);
+                const pool = heat > 0.7 ? HEAT_WHISPERS.hot : heat > 0.45 ? HEAT_WHISPERS.warm : HEAT_WHISPERS.cool;
+                FloatText.add(n.x, n.y - 46, pick(pool), heat > 0.7 ? '#ff8fa3' : heat > 0.45 ? '#ffd0a8' : '#cfe8ff', 12);
+            }
+        }
+        // EXTRA PATROLS when it's hot (the Warden's guys come looking)
+        if (!HEAT_PATROL_AREAS.includes(this.areaId) || heat < 0.55) return;
+        this.patrolT = (this.patrolT === undefined ? 10 : this.patrolT) - dt;
+        if (this.patrolT > 0) return;
+        this.patrolT = 22 - heat * 10;
+        if (this.enemies.filter((e) => e.heatPatrol && !e.dead && !e.dizzy).length >= (heat > 0.85 ? 2 : 1)) return;
+        const L = this.level;
+        for (let tries = 0; tries < 30; tries++) {
+            const a = rand(0, Math.PI * 2), d = rand(460, 620), x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+            const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+            if (tx < 1 || ty < 1 || tx >= L.w - 1 || ty >= L.h - 1 || L.isSolid(tx, ty)) continue;
+            const g = new JailGuard(x, y); g.isGoon = true; g.heatPatrol = true; g.aggro = true; g.home = { x, y }; g.countsForGate = false;
+            this.enemies.push(g);
+            FloatText.add(p.x, p.y - 60, pick(['*TWEEEET!* "There they are!"', 'A Warden patrol! (Too many posters up...)', '"I KNEW I saw that dog!"']), '#ff8fa3', 14);
+            break;
+        }
+    },
+
     // ---------- CAMERA (follows you around the map) ----------
     cameraTarget() {
         const p = this.player, L = this.level;
+        // somebody is ARRIVING (a robot through the wall, a boss out of nowhere)? Make sure you can see them.
+        if (this.focus && (this.cinematic || Dialog.active) && this.focus.x !== undefined) {
+            const f = this.focus, far = Math.abs(f.x - p.x) > VIEW_W * 0.6 || Math.abs(f.y - p.y) > VIEW_H * 0.6;
+            const cx = far ? f.x : (f.x + p.x) / 2, cy = far ? f.y : (f.y + p.y) / 2;
+            return { x: clamp(cx - VIEW_W / 2, Math.min(0, L.w * TILE - VIEW_W), Math.max(0, L.w * TILE - VIEW_W)), y: clamp(cy - VIEW_H / 2, Math.min(0, L.h * TILE - VIEW_H), Math.max(0, L.h * TILE - VIEW_H)) };
+        }
         if (this.area.cameraTarget) { const t = this.area.cameraTarget(this); if (t) return t; }
         return {
             x: clamp(p.x - VIEW_W / 2, 0, L.w * TILE - VIEW_W),
@@ -605,6 +661,7 @@ const game = {
             case 'credits': Credits.draw(ctx, this); break;
             default:       this.drawWorld(); break;
         }
+        if (this.state === 'play' && !this.cutPic && !this.truthPic) { const mp = momentForLine(); if (mp) mp(ctx, this.time); }      // SHOW IT HAPPENING
         if (!Dialog.active) Panel.draw(ctx, t);
         Dialog.draw(ctx, t);
         Choice.draw(ctx, t);
@@ -656,10 +713,17 @@ const game = {
         else if (A.look === 'hq') this.drawAlarm();
         else if (A.look === 'jail') this.drawJailLights();
         else this.drawVignette();
-        const inCut = this.cutaway || ((this.cutPic || this.truthPic) && Dialog.active);
+        const inCut = this.cutaway || ((this.cutPic || this.truthPic || momentForLine()) && Dialog.active);
         if (!this.flashback && !inCut) {          // (no buttons and health bars during a flashback or a picture scene)
             if (!A.noHud) this.drawHUD();               // (some places draw their OWN, like when you drive MEGA-COP)
             if (A.drawHud) A.drawHud(ctx, this);
+        }
+        if (!inCut && !this.flashback) {
+            const heat = this.wantedHeat();
+            if (heat !== null) {
+                const stars = Math.max(1, Math.ceil(heat * 5));
+                outlinedText(ctx, 'WANTED: ' + '★'.repeat(stars) + '☆'.repeat(5 - stars), VIEW_W - 16, VIEW_H - 62, 15, stars >= 4 ? '#ff6f6f' : stars >= 3 ? '#ffd0a8' : '#b6ff9e', 'right');
+            }
         }
         if (this.night) this.drawNight();
         if (this.mapView) drawBarnacleMap(ctx, this);
