@@ -221,7 +221,7 @@ const CRACK_AREA = {
         game.cutPic = drawCrackArriveCut;
         Dialog.start(STORY.crackArrive, () => {
             game.cutPic = null; game.cinematic = false; game.bossFight = true; game.boss.awake = true;
-            game.showBanner('THE LIVING FIRE', 'Rings of fire: stand in the GAP!', 4);
+            game.showBanner('ANCIENT FIRE MONSTER HOLPID', 'Rings of fire: stand in the GAP!', 4);
         });
     },
     retry(game) { game.enterArea('crack'); return true; },
@@ -292,8 +292,8 @@ const CRACK_AREA = {
         if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
     },
     cameraTarget(game) { return frameBoss(game, game.boss, 160); },
-    goal(game) { return game.bossFight ? 'THE LIVING FIRE! (Rings: stand in the GAP)' : 'The crack in the sky'; },
-    drawHud(ctx, game) { const B = game.boss; if (game.bossFight && B && !B.calm) drawBossBar(ctx, 'THE LIVING FIRE', Math.max(0, B.hp), B.maxHp, '#ff8a1c'); },
+    goal(game) { return game.bossFight ? 'ANCIENT FIRE MONSTER HOLPID! (Rings: stand in the GAP)' : 'The crack in the sky'; },
+    drawHud(ctx, game) { const B = game.boss; if (game.bossFight && B && !B.calm) drawBossBar(ctx, 'ANCIENT FIRE MONSTER HOLPID', Math.max(0, B.hp), B.maxHp, '#ff8a1c'); },
     win() { return { title: '', lines: [] }; },
 };
 

@@ -12,7 +12,7 @@ const ANCIENT_LOOK = { skin: '#b5774a', hair: '#3a2a1a', hairStyle: 'long', outf
 const ANCIENT_KID_LOOK = { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'spiky', outfit: 'apron', shirt: '#a07a4a', accent: '#e0c080', pants: '#6a4a2a', shoes: '#4a3a2a', hat: 'none' };
 Object.assign(SPEAKERS, {
     minicop: { name: 'MINICOP 9000', isMini: true },
-    fire: { name: 'The Living Fire', isFire: true },
+    fire: { name: 'Ancient Fire Monster Holpid', isFire: true },      // (Raf named him!)
     gideonNow: { name: 'Gideon', look: { ...GLOOM_LOOK, hat: 'none' } },
     oldDog: { name: '{dog}', isDog: true, old: true },
     elder: { name: 'An Ancient Carver', look: ANCIENT_LOOK },
@@ -105,6 +105,7 @@ Object.assign(STORY, {
         ['narrator', 'It lowers its huge burning head... right down to {dog}\'s level.'],
         ['dog', '*steps forward. Not scared at all.*'],
         ['narrator', 'They touch noses.'],
+        ['dog', '*a soft little woof* (...Holpid.)'],
         ['dana', 'It\'s not attacking anymore. It\'s... it was never angry. It\'s LOST. It\'s in the wrong place.'],
         ['doc', 'I\'ve studied the core of the Earth my whole life.'],
         ['jupiter', 'I\'ve read every spellbook in Clockville.'],
