@@ -91,7 +91,7 @@ class Player {
             } else {
                 this.swingTime = w.swingTime;
                 this.swingCD = w.cooldown;
-                Sound.play(w === WEAPONS.hammer ? 'heavy' : 'swing');
+                Sound.play(w === WEAPONS.hammer || w.heavy ? 'heavy' : 'swing');
             }
         }
         if (this.swingTime > 0) {
@@ -132,7 +132,7 @@ class Player {
             if (splash) FloatText.add(e.x, e.y - 40, 'SPLASH!', '#9be7ff', 15);
             Sound.play('hit');
             game.shake = Math.max(game.shake, w.shake || 3);
-            if (w.shake) FloatText.add(e.x, e.y - 30, 'BONK!', '#ffe066', 16);
+            if (w.shake) FloatText.add(e.x, e.y - 30, w.hitText || 'BONK!', '#ffe066', 16);
             sparkleBurst(e.x - Math.cos(a) * e.r * 0.6, e.y - Math.sin(a) * e.r * 0.6, '#ffffff', 6);
             this.addSpecial(SETTINGS.specialPerHit);
         }

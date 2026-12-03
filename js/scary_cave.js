@@ -11,6 +11,7 @@
 //    D  the door to the boss cave     P  where YOU start
 //    !  where something jumps out at Dana...
 //
+//    G  GRINCHOP, the Goofy Evil (optional mini-boss in the west side cave. Drawn by Raf!)
 //  Creatures:  C Clawbie (shambly zombie-demon with CLAWS)
 //              L Lurker (hides in the dark, then... BOO!)
 //              z Zipwing    p Pip the cave explorer (a friend)
@@ -30,12 +31,12 @@ const SCARY_1 = [
     '########c..........................c########',
     '####################DD######################',
     '####################..######################',
-    '############c.................c.....########',
-    '############......f.....p...........########',
-    '############..k.............C.......##....##',
-    '############..........h.............##.K..##',
-    '############c.....C.........k.....c.##....##',
-    '################........###############.####',
+    '#c.........c#c................c.....########',
+    '#...........#.....f.....p...........########',
+    '#..G........#.k.............C.......##....##',
+    '#...........#.........h.............##.K..##',
+    '#c........hc#c....C.........k.....c.##....##',
+    '########..######........###############.####',
     '####..w......L.......C.......L.......w..####',
     '####...............................z....####',
     '####..C.......k........L.........C......####',
@@ -667,12 +668,25 @@ const SCARY_AREA = {
                 case 'L': game.enemies.push(new Lurker(m.x, m.y)); break;
                 case 'z': game.enemies.push(new Zipwing(m.x, m.y)); break;
                 case 'p': { const n = new NPC(m.x, m.y, 'pip'); n.story = 'pipTalk'; game.npcs.push(n); break; }
+                case 'G': this.makeGrinchop(game, m); break;
                 case '!': game.trigger = { x: m.x, y: m.y }; break;
             }
         }
         game.pickups = L.pickupSpawns.map((p) => makePickup(p.type, p.x, p.y, true));
         this.makeBoss(game);
     },
+
+    // GRINCHOP lives in the little west cave (once you've won his axe, he's gone home... into the wall)
+    makeGrinchop(game, m) {
+        game.grin = null;
+        if (game.progress.weapons.includes('axe')) return;
+        const tx = Math.floor(m.x / TILE), ty = Math.floor(m.y / TILE);
+        const room = { x1: TILE, y1: (ty - 2) * TILE, x2: 12 * TILE, y2: (ty + 4) * TILE };
+        const g = new Grinchop(TILE + 44, (ty + 0.5) * TILE + 20);
+        g.room = room; g.home = { x: g.x, y: g.y };
+        game.grin = g; game.enemies.push(g);
+    },
+    inGrinRoom(game, w) { const R = game.grin && game.grin.room; return !!R && w.x > R.x1 && w.x < R.x2 && w.y > R.y1 && w.y < R.y2; },
 
     makeBoss(game) {
         const L = game.level;
@@ -710,6 +724,9 @@ const SCARY_AREA = {
             L.doorLocked = false;
             game.bossFight = false;
         }
+        // Grinchop gets all his health back (and his hands go home)
+        game.enemies = game.enemies.filter((e) => !(e instanceof GrabHand));
+        if (game.grin && !game.grin.dead && !game.grin.beaten) { const G = game.grin; G.hp = G.maxHp; G.awake = false; G.state = 'idle'; G.lean = G.leanTo = 0; G.x = G.home.x; G.y = G.home.y; }
         game.shots = [];
         Particles.list = []; FloatText.list = [];
         game.snapCamera();
@@ -723,6 +740,7 @@ const SCARY_AREA = {
         this.creepy(game, dt);
         this.handleTalk(game);
 
+        this.updateGrinchop(game, dt);
         // something jumps out at Dana...
         if (game.trigger && !game.triggerDone && dist(p, game.trigger) < 90) {
             game.triggerDone = true;
@@ -763,6 +781,36 @@ const SCARY_AREA = {
         if (game.bossDefeated && game.winTimer > 0) {
             game.winTimer -= dt;
             if (game.winTimer <= 0) game.areaComplete();
+        }
+    },
+
+    // GRINCHOP: a giggle echoes near his cave... walk in and he wakes up
+    updateGrinchop(game, dt) {
+        const G = game.grin, p = game.player, pr = game.progress;
+        if (!G || G.dead) return;
+        if (!G.awake && !G.beaten) {
+            const R = G.room, door = { x: 9 * TILE, y: R.y2 + TILE };
+            game.grinGiggleT = (game.grinGiggleT || 0) - dt;
+            if (dist(p, door) < 260 && game.grinGiggleT <= 0 && !Dialog.active) { game.grinGiggleT = 7; Sound.play('moan'); FloatText.add(door.x, door.y - 70, pick(['*hyuk hyuk hyuk...*', '*giggle giggle*', '*a goofy laugh echoes out of the cave*']), '#9fc0ff', 14); }
+            if (this.inGrinRoom(game, p) && p.y < R.y2 - 30 && !Dialog.active) {
+                for (const a of game.allies) if (!this.inGrinRoom(game, a)) a.teleportTo(p);
+                game.shake = 6;
+                const go = () => { G.awake = true; G.cd = 1.2; game.showBanner('GRINCHOP, THE GOOFY EVIL', 'Purple cracks = GRABBY HANDS. Axe goes up = MOVE!', 3.5); };
+                if (!pr.seen.grinchopMeet) { pr.seen.grinchopMeet = true; Dialog.start(STORY.grinchopMeet, go); } else { Dialog.start(STORY.grinchopAgain, go); }
+            }
+            return;
+        }
+        if (G.beaten && !G.thanked && !Dialog.active) {
+            G.thanked = true;
+            game.dropLoot(G);
+            Dialog.start(STORY.grinchopWin, () => {
+                if (!pr.weapons.includes('axe')) pr.weapons.push('axe');
+                game.equipWeapon('axe'); game.save();
+                Sound.play('powerup');
+                game.showBanner('YOU GOT GRINCHOP\'S AXE!', 'Strong like the Mega Hammer, but FASTER. TAB to switch weapons.', 4.5);
+                G.sinkT = 1.6;          // and he waves... and sinks back into his wall
+                FloatText.add(G.x + 30, G.y - 200, 'BYE BYE! VISIT AGAIN! HYUK!', '#9fc0ff', 16);
+            });
         }
     },
 
@@ -878,6 +926,7 @@ const SCARY_AREA = {
         for (const m of game.lightSpots) light(m.x, m.y, 85, 0.7);
         for (const b of [...game.braziers, ...game.campfires]) if (b.lit) light(b.x, b.y, BRAZIER_LIGHT + Math.sin(t * 9 + b.x) * 8);
         if (game.carvingSpot) light(game.carvingSpot.x, game.carvingSpot.y + 20, 60, 0.6);
+        if (game.grin && !game.grin.dead && game.grin.awake) light(game.grin.x + 50, game.grin.y - 60, 210 + Math.sin(t * 3) * 10, 0.7);     // Grinchop glows a spooky blue... ish
         ctx.drawImage(this.dark, 0, 0);
         // eyes in the dark...
         ctx.save();
@@ -889,6 +938,7 @@ const SCARY_AREA = {
     goal(game) {
         if (game.bossDefeated) return 'The dark is gone!';
         if (game.bossFight) return 'Defeat THE LIGHT EATER! (light the fire bowls!)';
+        if (game.grin && game.grin.awake && !game.grin.beaten && this.inGrinRoom(game, game.player)) return 'GRINCHOP! (purple cracks = hands. Axe up = MOVE!)';
         if (game.campfires.some((c) => c.lit)) return 'Find the way through the dark...';
         return 'Stay close to the light...';
     },
@@ -896,6 +946,8 @@ const SCARY_AREA = {
     drawHud(ctx, game) {
         const E = game.eater;
         if (game.bossFight && !E.gone) drawBossBar(ctx, E.lit ? 'THE LIGHT EATER  (it\'s in the LIGHT - hit it!)' : 'THE LIGHT EATER  (only a shadow...)', E.hp, E.maxHp, E.lit ? '#ffe066' : '#7a6aff');
+        const G = game.grin;
+        if (G && G.awake && !G.beaten && !G.dead && this.inGrinRoom(game, game.player)) { drawBossBar(ctx, 'GRINCHOP, THE GOOFY EVIL', G.hp, G.maxHp, '#6a8aff'); return; }
         if (game.bossFight || game.bossDefeated) return;
         drawPointer(ctx, game, tilesCenter(game.level.doors), 'Way out?', '#c9b8ff');
     },

@@ -53,7 +53,8 @@ const SETTINGS = {
     // ---- The Secret Tunnels ----
     lizardName: 'Steve',    // the slimy lizard guy's name! Change it to anything you want.
     faceHealth: 40,         // THE EVIL FACE in the Drippy Caves
-    lightEaterHealth: 36,   // THE LIGHT EATER in the Shivering Dark
+    lightEaterHealth: 36,
+    grinchopHealth: 26,     // GRINCHOP, the Goofy Evil (optional mini-boss in the Shivering Dark)   // THE LIGHT EATER in the Shivering Dark
     dougHealth: 50,         // UNCLE DOUG'S TAIL in the Rumbly Caverns
     braveryBribe: 5,        // coins it costs to make Steve brave (press R in the spooky cave)
     braveryTime: 25,        // how many seconds his bravery lasts

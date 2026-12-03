@@ -58,6 +58,7 @@ const SPEAKERS = {
     lizard: { name: 'Slimy {lizard}', isLizard: true },
     face:   { name: 'The Evil Face', isFace: true },
     eater:  { name: 'The Light Eater', isEater: true },
+    grinchop: { name: 'Grinchop', isGrin: true },        // the Goofy Evil (Raf drew him!)
     doug:   { name: 'Uncle Doug', isLizard: true, lizLook: DOUG_LOOK, tailColor: '#b08a3a' },
     dougVoice: { name: '??? (up in the ceiling)', isTail: true },
     pip: {
@@ -858,6 +859,7 @@ const STORY = {
         ['pip', 'You can\'t hurt a shadow in the dark. But in the LIGHT? It\'s just a big grumpy blob.'],
         ['pip', 'In its cave there are big fire bowls. If your dog could light them... hmm. Your dog breathes FIRE? Oh, that\'s VERY lucky.'],
         ['pip', 'Also, there\'s a weird carving in a little room on the east side. Old. VERY old. I didn\'t go in. It\'s dark.'],
+        ['pip', 'And the little cave on the WEST side? Don\'t. Something BIG lives in there. Something with an AXE. It giggles. All. Night. Long.'],
     ],
     eaterBoss: [
         ['narrator', 'The door slams shut. It\'s pitch black. Then... two big glowing eyes open in the dark.'],
@@ -883,6 +885,26 @@ const STORY = {
         ['dog', '...Woof. (He hid behind a rock the ENTIRE time.)'],
         ['dana', 'You hid behind a rock. The ENTIRE time.'],
         ['lizard', 'I was PROTECTING the rock. There\'s a difference. Also, I\'m keeping the bravery coins.'],
+    ],
+    // ---- GRINCHOP, THE GOOFY EVIL (optional! drawn by Raf) ----
+    grinchopMeet: [
+        ['narrator', 'Something HUGE leans out of the wall. A big blue pointy head. A giant AXE. And a grin with WAY too many teeth.'],
+        ['grinchop', 'HYUK HYUK HYUK! VISITORS! Nobody EVER visits Grinchop!'],
+        ['grinchop', 'I am VERY evil. The MOST evil. ...Goofy evil. But still EVIL!'],
+        ['lizard', '*peeking out from behind a rock* He seems kind of fun, actually?'],
+        ['dana', 'He has an AXE, Steve.'],
+        ['grinchop', 'Ooh, you like my axe? EVERYBODY likes my axe. Beat me and it\'s YOURS! Hyuk!'],
+        ['narrator', 'TIP: PURPLE CRACKS in the floor = his GRABBY HANDS are coming up. Bonk them! And when he lifts the axe... MOVE!'],
+    ],
+    grinchopAgain: [
+        ['grinchop', 'HYUK! You came BACK! Nobody ever comes back! Round two!'],
+    ],
+    grinchopWin: [
+        ['grinchop', 'Hyuk... hyuk... ow. Okay. OKAY. You win.'],
+        ['grinchop', 'Here. Take the axe. TAKE it! It was getting heavy anyway.'],
+        ['narrator', 'You got GRINCHOP\'S AXE!'],
+        ['grinchop', 'Come visit sometime! Nobody visits. ...Bring snacks.'],
+        ['dog', 'Woof. (He was kind of nice. For an evil guy.)'],
     ],
     scaryAfter: [
         ['narrator', 'Two caves down, one to go! THE RUMBLY CAVERNS are open on the Tunnel Map.'],
@@ -2436,6 +2458,8 @@ const Dialog = {
             ellipse(ctx, px - 18, py - 4, 11, 7, '#e8e2ff'); ellipse(ctx, px + 18, py - 4, 11, 7, '#e8e2ff');
             ctx.fillStyle = '#e8e2ff';
             ctx.beginPath(); ctx.moveTo(px - 24, py + 18); for (let i = 0; i <= 8; i++) ctx.lineTo(px - 24 + i * 6, py + 18 + (i % 2 ? 7 : 0)); ctx.lineTo(px + 24, py + 18); ctx.quadraticCurveTo(px, py + 32, px - 24, py + 18); ctx.fill();
+        } else if (sp.isGrin) {
+            drawGrinchopPortrait(ctx, px, py, time);
         } else if (sp.isTail) {
             ctx.fillStyle = '#2a1e14'; ctx.fillRect(px - 70, py - 70, 140, 140);
             ellipse(ctx, px, py - 52, 50, 16, '#120c08');

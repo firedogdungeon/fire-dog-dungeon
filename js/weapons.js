@@ -66,6 +66,9 @@ function drawWeapon(ctx, id, len = 44) {
         case 'trident':
             drawTrident(ctx, len);
             break;
+        case 'axe':
+            drawAxe(ctx, len);
+            break;
         case 'boomerang':
             ctx.strokeStyle = '#c98a3c'; ctx.lineWidth = 6; ctx.lineCap = 'round';
             ctx.beginPath(); ctx.moveTo(4, -10); ctx.lineTo(14, 0); ctx.lineTo(4, 10); ctx.stroke();
