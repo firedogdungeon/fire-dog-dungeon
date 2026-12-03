@@ -694,7 +694,14 @@ const HARBOR_AREA = {
             const who = HARBOR_PEOPLE[m.kind];
             if (who) {
                 const n = new NPC(m.x, m.y, who); n.k = game.npcs.length;
-                game.npcs.push(n); continue;
+                game.npcs.push(n);
+                if (who === 'barnacle') {       // THE CLAW: on the dock, right next to Cap'n Barnacle
+                    for (const [dx, dy] of [[2, 0], [-2, 0], [2, 1], [-2, 1], [3, 0], [-3, 0], [0, 2]]) {
+                        const x = m.x + dx * TILE, y = m.y + dy * TILE;
+                        if (!L.isSolid(Math.floor(x / TILE), Math.floor(y / TILE))) { game.npcs.push(new ClawCabinet(x, y)); break; }
+                    }
+                }
+                continue;
             }
             let e = null;
             if (m.kind === 'r') e = new Robber(m.x, m.y);
@@ -767,7 +774,7 @@ const HARBOR_AREA = {
         game.prompt = null;
         for (const n of game.npcs) {
             if (!n.who || dist(n, p) > 64) continue;
-            game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' };
+            game.prompt = { x: n.x, y: n.y - 52, text: n.who === 'claw' ? `ENTER = THE CLAW (${CLAW.cost} coins a try)` : 'ENTER = talk' };
             if (Input.hit('enter')) this.talkTo(game, n);
             return;
         }
@@ -808,6 +815,11 @@ const HARBOR_AREA = {
 
     talkTo(game, n) {
         const pr = game.progress, after = pr.done.harbor;
+        if (n.who === 'claw') {
+            const go = () => { if (pr.coins < CLAW.cost) { Dialog.start(STORY.clawBroke); return; } pr.coins -= CLAW.cost; Sound.play('coin'); Claw.start(game); };
+            if (!pr.seen.clawIntro) { pr.seen.clawIntro = true; Dialog.start(STORY.clawIntro, go); } else go();
+            return;
+        }
         if (n.who === 'barnacle') {
             if (!pr.seen.barnacleMet) { Dialog.start(STORY.barnacleMeet, () => { pr.seen.barnacleMet = true; game.save(); game.showBanner('A WAY IN!', 'Take Barnacle\'s ROWBOAT to Warehouse 9\'s sea door', 3.5); }); return; }
             if (pr.seen.barnacleGreet && !pr.seen.hushMap) { this.barnacleMap(game); return; }

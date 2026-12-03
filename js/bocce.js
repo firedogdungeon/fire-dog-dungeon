@@ -14,7 +14,7 @@ const BOC = { x1: 70, x2: 890, y1: 220, y2: 470, foul: 170, fromX: 115, win: 5, 
 const BOCCE_REWARDS = [
     { coins: 40, text: 'the GOLDEN PALLINO trophy... and 40 coins!' },
     { coins: 10, soup: true, text: 'a jar of soup for everybody (soup refilled!) and 10 coins' },
-    { coins: 20, mushrooms: 3, text: '3 glowing mushrooms and 20 coins' },
+    { coins: 20, mushrooms: 12, text: '12 glowing mushrooms (a whole soup\'s worth!) and 20 coins' },
     { coins: 30, text: '30 coins (Dash pays in very small, very shiny coins)' },
     { coins: 15, soup: true, text: 'a soup refill and 15 coins' },
 ];

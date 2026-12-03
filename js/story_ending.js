@@ -460,6 +460,14 @@ Object.assign(STORY, {
         ['conductor', 'SNOWCAP STATION! Bottom of the mountain! Mind the snow. It\'s the only cold thing left.'],
     ],
 
+    // ---- THE CLAW (Harbor Town) ----
+    clawIntro: [
+        ['narrator', 'A shiny arcade cabinet on the dock, sparkling with sea spray. Lights blinking. A sign: THE CLAW. 20 COINS A TRY.'],
+        ['lizard', 'I\'ve watched SO many people play this. Nobody EVER wins. I love it. Let\'s do it.'],
+        ['narrator', 'HOW TO PLAY: LEFT/RIGHT to move the claw. SPACE to DROP it. Line it up right over a prize... and hope it holds on.'],
+    ],
+    clawBroke: [['narrator', 'THE CLAW costs 20 coins a try. Your pockets are too light. The claw looks disappointed.']],
+
     // ---- THE PALLINO CLUB (a secret bocce speakeasy in Burrowtown) ----
     roccoClub: [
         ['rocco', 'Hmph. Old Rocco. Dug these tunnels fifty years. ...You look like you could use some fun. Real fun.'],

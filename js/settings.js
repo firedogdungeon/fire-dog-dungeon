@@ -48,7 +48,7 @@ const SETTINGS = {
     chiefHealth: 40,        // Chief Brickley (beat his whole health bar... then someone shows up!)
     soupHeal: 4,            // how many hearts Granny's Healing Soup fills (press H)
     homeSoupHeal: 2,        // how many hearts YOUR homemade mushroom soup fills
-    mushroomsPerSoup: 3,    // mushrooms it takes to cook one soup at a campfire
+    mushroomsPerSoup: 12,   // mushrooms it takes to cook one soup at a campfire (there are about 34 in the Wide Open, and they grow back)
 
     // ---- The Secret Tunnels ----
     lizardName: 'Steve',    // the slimy lizard guy's name! Change it to anything you want.

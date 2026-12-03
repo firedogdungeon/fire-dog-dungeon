@@ -1655,7 +1655,7 @@ const STORY = {
     ],
     mushroomTip: [
         ['narrator', 'You picked a glowing MUSHROOM! They\'re tucked away all over the Wide Open. (And they grow back!)'],
-        ['narrator', 'TIP: Find a CAMPFIRE and press ENTER to cook 3 mushrooms into a Homemade Soup. Press H to drink soup (Granny\'s first, then yours).'],
+        ['narrator', 'TIP: Find a CAMPFIRE and press ENTER to cook 12 mushrooms into a Homemade Soup. Press H to drink soup (Granny\'s first, then yours).'],
         ['lizard', 'Can you eat them raw? *nibble* ...My tongue is glowing. Is my tongue glowing?'],
         ['dana', 'Your tongue is glowing.'],
     ],
@@ -1758,7 +1758,7 @@ const STORY = {
     // ---- THE GLOWSHROOM FOREST ----
     franTalk: [
         ['fran', 'Fungus Fran, at your service! Forager, cook, and mushroom expert.'],
-        ['fran', 'See those little glowing mushrooms all over? Pick \'em! Three mushrooms plus a campfire makes a soup that heals you right up.'],
+        ['fran', 'See those little glowing mushrooms all over? Pick \'em! Twelve mushrooms plus a campfire makes a soup that heals you right up. Takes a lot of picking. Worth it.'],
         ['fran', 'But careful. If a mushroom has TEETH... that\'s not a mushroom. That\'s a Mimicap. Bonk it.'],
     ],
     boingTalk: [
