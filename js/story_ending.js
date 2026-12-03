@@ -473,8 +473,9 @@ Object.assign(STORY, {
         ['jupiter', 'Grandpa spent a whole month trying to fix his. Took every clock apart. Put them back together. Took them apart again.'],
         ['jupiter', 'Not one of them ticked. ...He never stopped trying, though. Whistling the whole time.'],
         ['jupiter', '*takes out his old pocket watch* ...This one\'s still stopped too. He said it was good luck anyway.'],
-        ['dana', '*quietly* He\'d be proud of you. You know that, right?'],
-        ['jupiter', '*puts the watch away* ...Come on. Let\'s find that walkie.'],
+        ['jupiter', 'Everybody in town calls him cracked. ...He\'s not cracked. He\'s RIGHT. He just needs somebody to prove it.'],
+        ['dana', 'Then let\'s do him proud.'],
+        ['jupiter', '*puts the watch away* ...Yeah. Let\'s go find that walkie.'],
     ],
 
     // ---- THE CLAW (Harbor Town) ----
