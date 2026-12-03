@@ -466,6 +466,12 @@ Object.assign(STORY, {
         ['lizard', 'I\'ve watched SO many people play this. Nobody EVER wins. I love it. Let\'s do it.'],
         ['narrator', 'HOW TO PLAY: LEFT/RIGHT to move the claw. SPACE to DROP it. Line it up right over a prize... and hope it holds on.'],
     ],
+    sureIntro: [
+        ['narrator', 'A GOLD arcade cabinet, extra shiny. THE SURE THING. 100 COINS. A PRIZE EVERY TIME!'],
+        ['dana', '100 coins? For a prize worth maybe 25? That\'s the worst deal I\'ve ever seen.'],
+        ['lizard', '...I want to do it SO bad.'],
+    ],
+    sureBroke: [['narrator', 'THE SURE THING costs 100 coins. Sure is expensive.']],
     clawBroke: [['narrator', 'THE CLAW costs 20 coins a try. Your pockets are too light. The claw looks disappointed.']],
 
     // ---- THE PALLINO CLUB (a secret bocce speakeasy in Burrowtown) ----

@@ -698,7 +698,12 @@ const HARBOR_AREA = {
                 if (who === 'barnacle') {       // THE CLAW: on the dock, right next to Cap'n Barnacle
                     for (const [dx, dy] of [[2, 0], [-2, 0], [2, 1], [-2, 1], [3, 0], [-3, 0], [0, 2]]) {
                         const x = m.x + dx * TILE, y = m.y + dy * TILE;
-                        if (!L.isSolid(Math.floor(x / TILE), Math.floor(y / TILE))) { game.npcs.push(new ClawCabinet(x, y)); break; }
+                        if (!L.isSolid(Math.floor(x / TILE), Math.floor(y / TILE))) {
+                            game.npcs.push(new ClawCabinet(x, y));
+                            const x2 = x + (dx >= 0 ? 1 : -1) * TILE * 1.9;
+                            if (!L.isSolid(Math.floor(x2 / TILE), Math.floor(y / TILE))) game.npcs.push(new ClawCabinet(x2, y, true));      // ...and its gold big brother: THE SURE THING
+                            break;
+                        }
                     }
                 }
                 continue;
@@ -774,7 +779,7 @@ const HARBOR_AREA = {
         game.prompt = null;
         for (const n of game.npcs) {
             if (!n.who || dist(n, p) > 64) continue;
-            game.prompt = { x: n.x, y: n.y - 52, text: n.who === 'claw' ? `ENTER = THE CLAW (${CLAW.cost} coins a try)` : 'ENTER = talk' };
+            game.prompt = { x: n.x, y: n.y - 52, text: n.who === 'claw' ? `ENTER = THE CLAW (${CLAW.cost} coins a try)` : n.who === 'claw100' ? `ENTER = THE SURE THING (${CLAW.sureCost} coins: a prize EVERY time)` : 'ENTER = talk' };
             if (Input.hit('enter')) this.talkTo(game, n);
             return;
         }
@@ -815,6 +820,11 @@ const HARBOR_AREA = {
 
     talkTo(game, n) {
         const pr = game.progress, after = pr.done.harbor;
+        if (n.who === 'claw100') {
+            const go = () => { if (pr.coins < CLAW.sureCost) { Dialog.start(STORY.sureBroke); return; } pr.coins -= CLAW.sureCost; Sound.play('coin'); Claw.start(game, true); };
+            if (!pr.seen.sureIntro) { pr.seen.sureIntro = true; Dialog.start(STORY.sureIntro, go); } else go();
+            return;
+        }
         if (n.who === 'claw') {
             const go = () => { if (pr.coins < CLAW.cost) { Dialog.start(STORY.clawBroke); return; } pr.coins -= CLAW.cost; Sound.play('coin'); Claw.start(game); };
             if (!pr.seen.clawIntro) { pr.seen.clawIntro = true; Dialog.start(STORY.clawIntro, go); } else go();

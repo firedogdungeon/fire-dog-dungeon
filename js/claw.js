@@ -8,7 +8,7 @@
 //  special collectibles (a Sparky plushie! a Steve bobblehead!).
 // ============================================================
 
-const CLAW = { x1: 190, x2: 770, top: 120, floor: 470, chuteX: 230, cost: 20 };
+const CLAW = { x1: 190, x2: 770, top: 120, floor: 470, chuteX: 230, cost: 20, sureCost: 100 };
 const CLAW_PRIZES = [
     { id: 'coins5', name: '25 coins', r: 20, weight: 1, n: 4 },
     { id: 'coins15', name: '60 coins', r: 22, weight: 1.4, n: 2 },
@@ -21,7 +21,8 @@ const CLAW_PRIZES = [
     { id: 'kibble', name: 'a bag of SPICY KIBBLE', r: 22, weight: 1.8, n: 1, rare: true },
 ];
 const Claw = {
-    start(game) {
+    start(game, sure = false) {
+        this.sure = sure;
         this.game = game; game.state = 'claw'; this.t = 0;
         // fill the pit with prizes (in a random jumble)
         this.prizes = [];
@@ -35,8 +36,9 @@ const Claw = {
     newTry() { this.cx = CLAW.chuteX + 60; this.cy = CLAW.top; this.open = 1; this.phase = 'move'; this.held = null; this.msg = null; this.timer = 12; },
     pay(game) {
         const pr = game.progress;
-        if (pr.coins < CLAW.cost) { this.msg = { text: `Not enough coins! (${CLAW.cost} coins a try)`, color: '#ff8fa3' }; this.phase = 'result'; return false; }
-        pr.coins -= CLAW.cost; Sound.play('coin'); return true;
+        const cost = this.sure ? CLAW.sureCost : CLAW.cost;
+        if (pr.coins < cost) { this.msg = { text: `Not enough coins! (${cost} coins a try)`, color: '#ff8fa3' }; this.phase = 'result'; return false; }
+        pr.coins -= cost; Sound.play('coin'); return true;
     },
     win(game, P) {
         const pr = game.progress;
@@ -77,9 +79,14 @@ const Claw = {
             case 'close': {
                 this.closeT -= dt; this.open = Math.max(0, this.closeT / 0.4);
                 if (this.closeT <= 0) {
-                    // did it GRAB something? (closer to the middle = better)
+                    // did it GRAB something? (closer to the middle = better... but even lined up perfectly, sometimes it just doesn't)
                     const P = this.prizes.filter((q) => Math.abs(q.x - this.cx) < q.r && Math.abs(q.y - q.r - this.cy) < 30).sort((a, b) => Math.abs(a.x - this.cx) - Math.abs(b.x - this.cx))[0];
-                    if (P) { const centered = 1 - Math.abs(P.x - this.cx) / P.r; if (Math.random() < 0.35 + centered * 0.55 / P.weight) { this.held = P; this.slipAt = Math.random() < 0.22 * P.weight ? rand(0.2, 0.8) : null; } }
+                    if (this.sure) {      // THE SURE THING: grabs the closest prize, every time. Never drops it.
+                        const Q = P || this.prizes.slice().sort((a, b) => Math.abs(a.x - this.cx) - Math.abs(b.x - this.cx))[0];
+                        if (Q) { this.held = Q; this.slipAt = null; Q.x = this.cx; Q.y = this.cy + Q.r + 4; }
+                        this.phase = 'lift'; break;
+                    }
+                    if (P) { const centered = 1 - Math.abs(P.x - this.cx) / P.r; if (Math.random() < Math.min(0.75, 0.45 + centered * 0.4 / P.weight)) { this.held = P; this.slipAt = Math.random() < Math.min(0.8, 0.5 * P.weight) ? rand(0.3, 0.55) : null; } }      // it grabs a LOT... and drops it a third or halfway there a LOT
                     this.phase = 'lift';
                 }
                 break;
@@ -93,13 +100,15 @@ const Claw = {
                 const startX = this.carryFrom || (this.carryFrom = this.cx);
                 this.cx -= 200 * dt;
                 if (this.held) {
-                    this.held.x = this.cx; this.held.y = this.cy + this.held.r + 4;
                     const q = 1 - (this.cx - CLAW.chuteX) / Math.max(1, startX - CLAW.chuteX);
+                    const wob = (this.slipAt !== null ? 1 + q * 3 : 0.6) * Math.sin(this.t * 14);      // it WOBBLES (more and more... uh oh)
+                    this.held.x = this.cx + wob * 3; this.held.y = this.cy + this.held.r + 4 + Math.abs(wob) * 1.5; this.held.rot = wob * 0.15;
+                    if (this.slipAt !== null && q > this.slipAt - 0.15 && Math.random() < 0.08) this.msg = { text: pick(['It\'s slipping...', 'Hold on... hold on...', 'Steve: "Don\'t you DARE drop it."']), color: '#ffd0a8' };
                     if (this.slipAt !== null && q > this.slipAt) { this.held.vy = 0; this.held = null; this.msg = { text: pick(['NOOO! It slipped!', 'So close!', 'The claw is RIGGED! (It isn\'t. Probably.)']), color: '#ff8fa3' }; Sound.play('bonk'); }
                 }
                 if (this.cx <= CLAW.chuteX) {
                     this.cx = CLAW.chuteX; this.open = 1; this.carryFrom = null;
-                    if (this.held) { const P = this.held; this.prizes = this.prizes.filter((x) => x !== P); this.held = null; this.win(game, P); }
+                    if (this.held) { const P = this.held; this.prizes = this.prizes.filter((x) => x !== P); this.held = null; this.msg = null; this.win(game, P); }
                     else if (!this.msg) this.msg = { text: pick(['Nothing... Try again!', 'The claw came up EMPTY.', 'Steve: "I could have done that. With my TONGUE."']), color: '#cfe8ff' };
                     this.phase = 'result';
                 }
@@ -113,7 +122,7 @@ const Claw = {
     },
     drawPrize(ctx, P, time) {
         const { x, y, r } = P;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(P === this.held ? 0 : P.rot);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(P.rot);
         if (P.id === 'coins5' || P.id === 'coins15') { ellipse(ctx, 0, 4, r * 0.8, r * 0.75, '#a0703a'); ctx.fillStyle = '#7a5226'; ctx.fillRect(-5, -r * 0.6, 10, 6); outlinedText(ctx, P.id === 'coins5' ? '25' : '60', 0, 6, 12, '#ffe066'); }
         else if (P.id === 'soup') { rrect(ctx, -12, -14, 24, 28, 5, '#c9a87a'); rrect(ctx, -13, -18, 26, 6, 2, '#8a5a2a'); outlinedText(ctx, 'SOUP', 0, 2, 8, '#5a3a22'); }
         else if (P.id === 'shrooms') { for (const [mx, my] of [[-8, 4], [6, 2], [0, -6]]) { ctx.fillStyle = '#e8e2d8'; ctx.fillRect(mx - 2, my, 4, 8); ctx.fillStyle = '#7fd3ff'; ctx.beginPath(); ctx.arc(mx, my, 7, Math.PI, 0); ctx.fill(); } }
@@ -128,9 +137,10 @@ const Claw = {
         const t = this.t;
         // the arcade cabinet (pink and teal, lights blinking all around)
         ctx.fillStyle = '#14101e'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-        rrect(ctx, 130, 20, 700, 600, 24, '#ff6fa8'); rrect(ctx, 150, 40, 660, 560, 18, '#3ad0c8');
+        rrect(ctx, 130, 20, 700, 600, 24, this.sure ? '#c9a24a' : '#ff6fa8'); rrect(ctx, 150, 40, 660, 560, 18, this.sure ? '#ffe9a0' : '#3ad0c8');
         for (let k = 0; k < 26; k++) { const x = 160 + k * 25; circle(ctx, x, 30, 5, (Math.floor(t * 6) + k) % 3 ? '#ffe066' : '#ffffff'); }
-        outlinedText(ctx, 'THE CLAW', VIEW_W / 2, 70, 30, '#ffe066');
+        outlinedText(ctx, this.sure ? 'THE SURE THING' : 'THE CLAW', VIEW_W / 2, 70, 30, this.sure ? '#7a4a10' : '#ffe066');
+        if (this.sure) outlinedText(ctx, 'A PRIZE EVERY TIME! (100 coins)', VIEW_W / 2, 98, 13, '#7a4a10');
         // the glass box
         rrect(ctx, CLAW.x1 - 20, CLAW.top - 30, CLAW.x2 - CLAW.x1 + 40, CLAW.floor - CLAW.top + 60, 10, '#1a2a3a');
         ctx.fillStyle = 'rgba(160,220,255,0.08)'; ctx.fillRect(CLAW.x1 - 20, CLAW.top - 30, CLAW.x2 - CLAW.x1 + 40, CLAW.floor - CLAW.top + 60);
@@ -151,23 +161,23 @@ const Claw = {
         rrect(ctx, 170, 540, 620, 50, 10, '#1a1028');
         outlinedText(ctx, `COINS: ${game.progress.coins}`, 260, 565, 16, '#ffe066');
         if (this.phase === 'move') outlinedText(ctx, `LEFT/RIGHT = move   SPACE = DROP!   (${Math.ceil(this.timer)})`, 560, 565, 14, '#ffffff');
-        if (this.phase === 'result') outlinedText(ctx, `ENTER = play again (${CLAW.cost} coins)    X = done`, 560, 565, 14, '#ffffff');
+        if (this.phase === 'result') outlinedText(ctx, `ENTER = play again (${this.sure ? CLAW.sureCost : CLAW.cost} coins)    X = done`, 560, 565, 14, '#ffffff');
         if (this.msg) { rrect(ctx, 200, 210, 560, this.msg.line ? 80 : 56, 12, 'rgba(10,10,20,0.85)'); outlinedText(ctx, this.msg.text, VIEW_W / 2, 238, 17, this.msg.color); if (this.msg.line) outlinedText(ctx, this.msg.line, VIEW_W / 2, 266, 14, '#ffffff'); }
         if (game.progress.clawPrizes && game.progress.clawPrizes.length) outlinedText(ctx, `Collectibles: ${game.progress.clawPrizes.length} / 4`, 700, 100, 13, '#ffffff');
     },
 };
 // the cabinet itself, standing on the dock
 class ClawCabinet {
-    constructor(x, y) { this.x = x; this.y = y; this.who = 'claw'; this.r = 20; this.facing = Math.PI / 2; }
+    constructor(x, y, sure = false) { this.x = x; this.y = y; this.sure = sure; this.who = sure ? 'claw100' : 'claw'; this.r = 20; this.facing = Math.PI / 2; }
     update() {}
     draw(ctx, time) {
         const x = this.x, y = this.y;
         ellipse(ctx, x, y + 16, 22, 6, 'rgba(0,0,0,0.35)');
-        rrect(ctx, x - 20, y - 54, 40, 70, 6, '#ff6fa8'); rrect(ctx, x - 15, y - 48, 30, 28, 4, '#1a2a3a');
+        rrect(ctx, x - 20, y - 54, 40, 70, 6, this.sure ? '#c9a24a' : '#ff6fa8'); rrect(ctx, x - 15, y - 48, 30, 28, 4, '#1a2a3a');
         for (let k = 0; k < 3; k++) circle(ctx, x - 8 + k * 8, y - 28, 4, ['#ffe066', '#7fd3ff', '#b6ff9e'][k]);
         ctx.strokeStyle = '#d4d4dc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 48); ctx.lineTo(x, y - 40); ctx.stroke();
         rrect(ctx, x - 16, y - 14, 32, 10, 3, '#3ad0c8');
         for (let k = 0; k < 5; k++) circle(ctx, x - 16 + k * 8, y - 58, 2.5, (Math.floor(time * 6) + k) % 2 ? '#ffe066' : '#ffffff');
-        outlinedText(ctx, 'THE CLAW', x, y - 68, 11, '#ffe066');
+        outlinedText(ctx, this.sure ? 'SURE THING' : 'THE CLAW', x, y - (this.sure ? 80 : 68), 11, '#ffe066');
     }
 }
