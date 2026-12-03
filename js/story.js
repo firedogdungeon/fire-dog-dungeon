@@ -1913,6 +1913,10 @@ const STORY = {
     barnacleTalk: [
         ['barnacle', 'Rowboat\'s down on the pier. Row QUIET. Pretend you\'re a fish. A quiet fish.'],
     ],
+    barnacleTrident: [
+        ['barnacle', 'Oh, and one more thing. Coral, the diver at the end of the long pier? She swears there\'s a GOLD TRIDENT at the bottom of this harbor.'],
+        ['barnacle', 'Guarded by somethin\' with a LOT of arms. ...Ask her for a snorkel sometime. If ye dare. Arr.'],
+    ],
     barnacleAfter: [
         ['barnacle', 'Chin up, kids. The truth is slow, but it\'s STUBBORN.'],
         ['barnacle', 'And if ye ever need to get somewhere that ain\'t on any map... you come find old Barnacle. Arr.'],

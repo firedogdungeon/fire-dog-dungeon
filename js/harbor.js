@@ -834,7 +834,10 @@ const HARBOR_AREA = {
             if (!pr.seen.barnacleMet) { Dialog.start(STORY.barnacleMeet, () => { pr.seen.barnacleMet = true; game.save(); game.showBanner('A WAY IN!', 'Take Barnacle\'s ROWBOAT to Warehouse 9\'s sea door', 3.5); }); return; }
             if (pr.seen.barnacleGreet && !pr.seen.hushMap) { this.barnacleMap(game); return; }
             if (pr.seen.hushMap) { Dialog.start(STORY.barnacleMapAfter); return; }
-            Dialog.start(after ? STORY.barnacleAfter : STORY.barnacleTalk); return;
+            const lines = after ? STORY.barnacleAfter : STORY.barnacleTalk;
+            // ONE time only: a tip about Coral's dive (the gold trident... and the tentacles)
+            if (!pr.seen.tridentTip && !pr.done.reef) { pr.seen.tridentTip = true; game.save(); Dialog.start([...lines, ...STORY.barnacleTrident]); return; }
+            Dialog.start(lines); return;
         }
         if (n.who === 'coral') {
             if (!pr.snorkel) { Dialog.start(STORY.coralMeet, () => { pr.snorkel = true; game.save(); Sound.play('powerup'); game.showBanner('YOU GOT A SNORKEL!', 'Dive in at the end of the long pier (optional side quest)', 3.5); }); return; }
