@@ -2450,7 +2450,7 @@ const Dialog = {
             drawClover(ctx, px - 6, py + 22, time, 1, 4.2);
         } else if (sp.isFire) {
             ctx.fillStyle = '#3a1408'; ctx.fillRect(px - 70, py - 70, 140, 140);
-            drawLivingFire(ctx, px, py + 70, 0.55, time, 'angry');
+            drawLivingFire(ctx, px, py + 72, 0.44, time, 'angry');
         } else if (sp.isMini) {
             ctx.fillStyle = '#1b2438'; ctx.fillRect(px - 70, py - 70, 140, 140);
             drawMiniCop(ctx, px, py + 50, 2.4, time, true);

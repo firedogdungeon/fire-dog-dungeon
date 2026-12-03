@@ -40,11 +40,50 @@ function drawMiniCop(ctx, x, y, s, time, siren = false) {
     circle(ctx, -5, -49, 3.5, siren ? (on ? '#ff4d6d' : '#7a1f2a') : '#7a1f2a'); circle(ctx, 5, -49, 3.5, siren ? (on ? '#2f80ed' : '#1b2f5a') : '#1b2f5a');
     ctx.restore();
 }
-// THE LIVING FIRE (used in the fight AND the picture scenes). mood: 'angry' | 'calm'
+// ANCIENT FIRE MONSTER HOLPID: drawn by RAF! (his drawing, colored like fire: img/holpid_*.png)
+// The original pen drawing is in img/holpid_original_by_raf.jpg.
+const HOLPID_IMG = {};
+if (typeof Image !== 'undefined') for (const k of ['angry', 'calm']) { const im = new Image(); im.src = 'img/holpid_' + k + '.png'; HOLPID_IMG[k] = im; }
+const HOLPID_ASPECT = 550 / 633;
+// the flame tongues lick up off his spikes (spots on the drawing, as fractions of its size)
+const HOLPID_TIPS = [[0.47, 0.03], [0.73, 0.02], [0.27, 0.1], [0.06, 0.3], [0.9, 0.22], [0.97, 0.5], [0.02, 0.58], [0.6, 0.06], [0.84, 0.62]];
+// (used in the fight AND the picture scenes). mood: 'angry' | 'calm'.  x, y = where his feet touch the ground
 function drawLivingFire(ctx, x, y, s, time, mood = 'angry', hurt = 0) {
+    const calm = mood === 'calm', im = HOLPID_IMG[calm ? 'calm' : 'angry'];
+    if (im && im.complete && im.naturalWidth) {
+        const H = 330 * s * (1 + Math.sin(time * (calm ? 1.6 : 3.2)) * (calm ? 0.015 : 0.03)), W = H * HOLPID_ASPECT * (1 - Math.sin(time * (calm ? 1.6 : 3.2)) * 0.015);
+        const left = x - W / 2, top = y - H;
+        // a fiery glow behind him
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const gl = ctx.createRadialGradient(x, y - H * 0.6, 10, x, y - H * 0.6, H * 0.75);
+        gl.addColorStop(0, calm ? 'rgba(255,190,90,0.22)' : 'rgba(255,100,30,0.5)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y - H * 0.6, H * 0.75, 0, 7); ctx.fill();
+        ctx.restore();
+        // RAF'S DRAWING
+        ctx.drawImage(im, left, top, W, H);
+        // a hot shimmer over him (it flickers, like real fire)
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (calm ? 0.03 : 0.14) + Math.sin(time * 11) * (calm ? 0.02 : 0.05);
+        ctx.drawImage(im, left - 2, top - 3, W + 4, H + 3);
+        ctx.restore();
+        // flame tongues licking up off his spikes
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        HOLPID_TIPS.forEach(([fx, fy], k) => {
+            const tx = left + fx * W, ty = top + fy * H, f = (calm ? 10 : 18) * s + Math.sin(time * 9 + k * 1.7) * 7 * s;
+            ctx.fillStyle = calm ? 'rgba(255,220,130,0.6)' : 'rgba(255,170,50,0.75)';
+            ctx.beginPath(); ctx.moveTo(tx - 7 * s, ty + 4 * s); ctx.quadraticCurveTo(tx + Math.sin(time * 6 + k) * 6 * s, ty - f * 2, tx + 7 * s, ty + 4 * s); ctx.fill();
+            circle(ctx, tx, ty - f * 0.6, 3 * s, 'rgba(255,240,180,0.6)');
+        });
+        ctx.restore();
+        // the big eye in the middle glows (brighter when he's angry)
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        circle(ctx, left + 0.45 * W, top + 0.35 * H, (calm ? 18 : 26) * s + Math.sin(time * 5) * 4 * s, calm ? 'rgba(255,240,200,0.35)' : 'rgba(255,255,200,0.45)');
+        ctx.restore();
+        if (hurt > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.3, hurt * 2.5); ctx.drawImage(im, left, top, W, H); ctx.restore(); }
+        return;
+    }
+    // (if the picture hasn't loaded yet: the old drawn fire)
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     ctx.globalCompositeOperation = 'lighter';
-    const calm = mood === 'calm';
     const gl = ctx.createRadialGradient(0, -90, 10, 0, -90, 190); gl.addColorStop(0, calm ? 'rgba(255,200,90,0.35)' : 'rgba(255,90,20,0.35)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, -90, 190, 0, 7); ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
@@ -78,7 +117,7 @@ function frameBoss(game, B, lift = 0) {
     const L = game.level, p = game.player;
     let cx = p.x, cy = p.y;
     if (B && !B.dead) { cx = (p.x * 0.6 + B.x * 0.4); cy = (p.y + B.y - lift) / 2; }
-    return { x: clamp(cx - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(cy - VIEW_H / 2, -80, L.h * TILE - VIEW_H) };
+    return { x: clamp(cx - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(cy - VIEW_H / 2, -160, L.h * TILE - VIEW_H) };
 }
 // ============================================================
 // THE LIVING FIRE
@@ -209,10 +248,10 @@ const CRACK_AREA = {
     setup(game) {
         const rows = makeIsland(34, 26);
         const L = game.level = new Level(rows, CRACK_THEME);
-        L.playerStart = { x: 17 * TILE, y: 16 * TILE };
+        L.playerStart = { x: 17 * TILE, y: 14 * TILE };
         L.arena = { x1: 0, y1: 0, x2: L.w * TILE, y2: L.h * TILE };
         L.crumble = {};
-        game.boss = new LivingFire(17 * TILE, 6.5 * TILE); game.enemies.push(game.boss);
+        game.boss = new LivingFire(17 * TILE, 8.5 * TILE); game.enemies.push(game.boss);
         game.bossFight = false; game.cutPic = null; game.crumbles = 0;
         game.campCheckpoint = L.playerStart;
     },
@@ -251,7 +290,7 @@ const CRACK_AREA = {
                     if (!w || w.away) continue;
                     if (L.isSolid(Math.floor(w.x / TILE), Math.floor(w.y / TILE))) {
                         // fell off the edge! (the President's helicopter scoops you back up)
-                        w.x = L.w / 2 * TILE + rand(-60, 60); w.y = 14 * TILE;
+                        w.x = L.w / 2 * TILE + rand(-60, 60); w.y = 15 * TILE;
                         if (w === p) { p.hurt(1, w.x, w.y + 50, game); FloatText.add(w.x, w.y - 50, 'WHOA! *scooped up by the helicopter*', '#ffe066', 14); }
                     }
                 }
@@ -288,10 +327,10 @@ const CRACK_AREA = {
         ctx.strokeStyle = '#1b0f2a'; ctx.lineWidth = 30; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(100, -10); ctx.lineTo(330, 30); ctx.lineTo(460, 6); ctx.lineTo(680, 40); ctx.lineTo(880, -10); ctx.stroke();
         ctx.strokeStyle = `rgba(230,200,255,${0.5 + Math.sin(game.time * 4) * 0.3})`; ctx.lineWidth = 6; ctx.stroke();
-        game.drawVignette();
+        // (no dark vignette up here: it's the burning sky, and Holpid should BLAZE)
         if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
     },
-    cameraTarget(game) { return frameBoss(game, game.boss, 160); },
+    cameraTarget(game) { return frameBoss(game, game.boss, 330); },
     goal(game) { return game.bossFight ? 'ANCIENT FIRE MONSTER HOLPID! (Rings: stand in the GAP)' : 'The crack in the sky'; },
     drawHud(ctx, game) { const B = game.boss; if (game.bossFight && B && !B.calm) drawBossBar(ctx, 'ANCIENT FIRE MONSTER HOLPID', Math.max(0, B.hp), B.maxHp, '#ff8a1c'); },
     win() { return { title: '', lines: [] }; },
