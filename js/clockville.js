@@ -591,7 +591,11 @@ const CLOCK_AREA = {
         if (pr.seen.clockreteMet && !pr.done.clockville && s.trigger && dist(p, s.trigger) < 330) { this.startTowerScene(game); return; }
 
         const tile = L.tileAt(p.x, p.y);
-        if (tile === 'Q') { game.save(); game.enterArea('train', 'toMount'); return; }        // the train back to the mountain
+        if (tile === 'Q') {        // the train back to the mountain (asks first)
+            p.x += 50;
+            Choice.open('Board the train? (back to the mountain)', [{ label: 'Yes, all aboard!', fn: () => { game.save(); game.enterArea('train', 'toMount'); } }, { label: 'Not yet', fn: () => {} }]);
+            return;
+        }
         if (L.tileAt(p.x, p.y - 12) === 'E') { game.save(); game.enterArea('clockshop'); return; }
         if (L.tileAt(p.x, p.y - 12) === 'S') { game.openShop(); return; }
 

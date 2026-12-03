@@ -672,7 +672,11 @@ const MOUNT_AREA = {
         if (tile === 'H') { game.save(); game.enterArea('hollow'); return; }
         if (L.tileAt(p.x, p.y) === 'E') { game.save(); game.enterArea('snowinn'); return; }
         if (L.tileAt(p.x + 10, p.y) === 'J') {
-            if (pr.seen.clockRumor) { game.save(); game.enterArea('train', 'toClock'); return; }      // all aboard the Clockville Express!
+            if (pr.seen.clockRumor) {      // the Clockville Express (asks first)
+                p.x -= 50;
+                Choice.open('Board the Clockville Express? (to Clockville)', [{ label: 'Yes, all aboard!', fn: () => { game.save(); game.enterArea('train', 'toClock'); } }, { label: 'Not yet', fn: () => {} }]);
+                return;
+            }
             p.x -= 30;
             if (!game.roadMsgT || game.time > game.roadMsgT) { game.roadMsgT = game.time + 3; Dialog.start(STORY.clockRoadEarly); }
         }
