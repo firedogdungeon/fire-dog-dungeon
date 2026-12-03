@@ -448,6 +448,14 @@ Object.assign(STORY, {
     trainRideAgain: [
         ['narrator', 'You sink into your seats. Clackety-clack. Clackety-clack. {dog} is asleep before the train even moves.'],
     ],
+    trainBoardMount: [
+        ['narrator', 'SNOWCAP STATION. The Clockville Express is waiting at the platform, hissing steam.'],
+        ['conductor', 'ALL ABOARD! Clockville Express! Watch your step. And your tail, lizard.'],
+    ],
+    trainBoardClock: [
+        ['narrator', 'CLOCKVILLE STATION. The train back to the mountain is waiting, hissing steam.'],
+        ['conductor', 'ALL ABOARD! Back to Snowcap Station! Find a seat, any seat.'],
+    ],
     trainArriveClock: [
         ['conductor', 'CLOCKVILLE! Next stop, CLOCKVILLE! Mind the gap. And the clocks. They don\'t work.'],
     ],

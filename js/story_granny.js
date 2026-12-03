@@ -161,7 +161,7 @@ Object.assign(STORY, {
         ['narrator', 'The last Shade bursts into purple smoke. The tunnel is quiet.'],
         ['lizard', '*flops onto the ground* Fifty. I counted. I definitely counted. Most of them were mine.'],
         ['granny', '*opening the door, holding a rolling pin* Is it over? I was ready.'],
-        ['dana', 'He\'s gone. For now. He knows where you live, Granny.'],
+        ['dana', 'He\'s gone. For now. He knows where you live, Mrs. Tunnels.'],
         ['granny', 'Let him come. I have soup, a rolling pin, and nothing left to be scared of.'],
     ],
     megacopIntercept: [
@@ -187,7 +187,7 @@ Object.assign(STORY, {
         ['doc', 'He may have just been ignoring you.'],
         ['jupiter', 'Do you have a better idea?'],
         ['doc', '*long pause* ...No. Ninety seconds is not a lot of time to plan an invasion, though.'],
-        ['jupiter', 'Then we plan FAST. Granny, does that big mushroom still talk to Mossbeard?'],
+        ['jupiter', 'Then we plan FAST. Mrs. Tunnels, does that big mushroom still talk to Mossbeard?'],
         ['granny', 'Every Sunday.'],
         ['jupiter', 'Okay. Okay okay okay. Everybody hold hands. ...Dana, especially you.'],
         ['narrator', 'Jupiter raises her wand. The air goes quiet and purple. Dana gasps... and then smiles.'],
@@ -238,7 +238,7 @@ Object.assign(STORY, {
         ['clover', '*happy little bunny hop*'],
     ],
     bunnyGirlTalk: [
-        ['bunnygirl', 'Clover likes carrots, and Granny\'s soup, and your doggy.'],
+        ['bunnygirl', 'Clover likes carrots, and Mrs. Tunnels\' soup, and your doggy.'],
         ['clover', '*nibble nibble*'],
         ['bunnygirl', 'Is your doggy really a FIRE dog? ...He\'s so warm. Clover thinks he\'s a heater.'],
     ],

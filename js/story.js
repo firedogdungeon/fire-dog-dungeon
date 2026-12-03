@@ -496,7 +496,7 @@ const STORY = {
         ['robot', 'HELLO, FRIEND. THANK YOU FOR FIXING ME.'],
         ['chief', '{name}! You saved {robot}! And the whole station!'],
         ['chief', 'Commander Gloom got away... but now we know who\'s behind all this.'],
-        ['chief', 'Granny Tunnels told me about you. She said you\'re the bravest kid underground. She was right.'],
+        ['chief', 'Mrs. Tunnels told me about you. She said you\'re the bravest kid underground. She was right.'],
     ],
     chiefHq: [
         ['chief', 'Beat the SECURITY MECH upstairs to open the hangar. My officers will help where they can!'],
@@ -742,7 +742,7 @@ const STORY = {
     ],
     nudgeRoots: [
         ['narrator', 'A little root pokes out of the ground by your feet. It wiggles. A tiny, creaky voice comes out of it...'],
-        ['mossbeard', '*creak* ...Psst. Mossbeard here. The roots tell me a certain Granny sent you a letter. Burrowtown post office. That\'s all. Carry on. *creak*'],
+        ['mossbeard', '*creak* ...Psst. Mossbeard here. The roots tell me a certain Hazel sent you a letter. Burrowtown post office. That\'s all. Carry on. *creak*'],
         ['lizard', '...Did a ROOT just talk to us?'],
     ],
     backTunnelEmpty: [
@@ -756,7 +756,7 @@ const STORY = {
     // ---- THE SECRET TUNNELS ----
     tunnelsArrive: [
         ['narrator', 'You follow Granny\'s map down, down, DOWN... and the tunnels open up into a whole WORLD under the ground!'],
-        ['dana', 'Whoa. It\'s HUGE down here. Okay. Granny said three caves, and then we\'re out.'],
+        ['dana', 'Whoa. It\'s HUGE down here. Okay. Mrs. Tunnels said three caves, and then we\'re out.'],
         ['hero', 'Drippy, Shivering, Rumbly. How bad can it be?'],
         ['dog', 'Woof! (Smells like adventure. And mushrooms.)'],
         ['dana', 'At least Gloom\'s Shades won\'t find us down here.'],
@@ -1043,7 +1043,7 @@ const STORY = {
         ['narrator', 'You climb up through Uncle Doug\'s nap hole. Up, up, up... and then the tunnel opens WIDE.'],
         ['narrator', 'In front of you is a HUGE underground world. Paths going every direction. Lights from little towns, far away. Ladders going up to cities on the surface. Tunnels going even deeper.'],
         ['lizard', 'Whoa.'],
-        ['dana', 'Granny was right. We made it through all three caves.'],
+        ['dana', 'Mrs. Tunnels was right. We made it through all three caves.'],
         ['dana', 'Out here, anybody could be looking for us. WANTED posters. The Warden. Gloom\'s Shades. Maybe worse.'],
         ['hero', 'But we\'ve got room to roam. And a head start.'],
         ['dog', 'WOOF!'],
@@ -1076,11 +1076,11 @@ const STORY = {
     ],
     mountainEarly: [
         ['hero', 'A trail going way, WAY up...'],
-        ['dana', 'Hold on. Before we go climbing anything, let\'s check Granny\'s mail. She said she\'d leave us notes.'],
+        ['dana', 'Hold on. Before we go climbing anything, let\'s check the mail. She said she\'d write.'],
         ['narrator', 'TIP: Press T to fast travel to Granny\'s Back Tunnel.'],
     ],
     mountainGo: [
-        ['dana', 'This is it. The trail to the mountains. Granny\'s old friend is up there somewhere.'],
+        ['dana', 'This is it. The trail to the mountains. Her old friend is up there somewhere.'],
         ['lizard', 'Mountains! Is it cold up there? I LOVE cold. I\'m cold-blooded! ...Wait. Is that good or bad?'],
         ['dog', 'Woof! (Snow! I\'ve never seen snow!)'],
         ['hero', 'Up we go!'],
@@ -1407,11 +1407,11 @@ const STORY = {
     ],
     hollowArrive: [
         ['mossbeard', 'Weeeeell... heeeello... there.'],
-        ['lizard', 'MOSSBEARD?! From the mushroom village?! You\'re Granny\'s old FRIEND?'],
-        ['mossbeard', 'Granny and I... go way back. She is very fast. I... am not.'],
+        ['lizard', 'MOSSBEARD?! From the mushroom village?! You\'re Mrs. Tunnels\' old FRIEND?'],
+        ['mossbeard', 'Hazel and I... go way back. She is very fast. I... am not.'],
         ['hero', 'But you were way down in the Rumbly Caverns! How did you get up a MOUNTAIN?'],
         ['mossbeard', 'Mushrooms are everywhere... and their roots are all connected. Under the ground... under the whole world. I go where the roots go.'],
-        ['mossbeard', 'Granny sent word through the roots... that you were coming. So I came up. Took me... all morning.'],
+        ['mossbeard', 'Hazel sent word through the roots... that you were coming. So I came up. Took me... all morning.'],
         ['lizard', 'Did you always talk this slow?'],
         ['mossbeard', 'Only when... I\'m... relaxed. Down in the village, I was VERY stressed. There was a giant tail.'],
         ['dog', 'Woof! (That was his uncle.)'],
@@ -1441,7 +1441,7 @@ const STORY = {
     ],
     mossAfterSki: [
         ['mossbeard', 'You made it down... the fast way. I watched. Through the roots. Very exciting. My heart went... *thump*. Once.'],
-        ['mossbeard', 'Rest whenever you like. The moss beds are free... for friends of Granny.'],
+        ['mossbeard', 'Rest whenever you like. The moss beds are free... for friends of Hazel.'],
     ],
     carving5: [
         ['narrator', 'Another ANCIENT CARVING, deep in the Hollow. A mountain, and on top of the mountain, the fire dog.'],
@@ -1680,7 +1680,7 @@ const STORY = {
     cookFirst: [
         ['narrator', 'You stir the mushrooms into a pot over the fire. {dog} helps by breathing on it. A LOT.'],
         ['narrator', 'HOMEMADE MUSHROOM SOUP! It heals 2 hearts for everybody. (Granny\'s heals 4. Nobody beats Granny.)'],
-        ['lizard', 'Granny would be so proud. I added a bug. For flavor.'],
+        ['lizard', 'Mrs. Tunnels would be so proud. I added a bug. For flavor.'],
     ],
     rootsBurned: [
         ['narrator', '{dog} burns the thick old roots away... and there\'s a secret passage behind them!'],

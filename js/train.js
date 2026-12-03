@@ -92,6 +92,12 @@ const TRAIN_AREA = {
     onEnter(game) {
         const pr = game.progress;
         Sound.play('whistle');
+        // a quick little scene first: the platform, the train, everybody climbing aboard
+        game.cinematic = true; game.cutPic = drawTrainBoardCut;
+        Dialog.start(STORY[game.trainDest === 'clockville' ? 'trainBoardMount' : 'trainBoardClock'], () => { game.cutPic = null; game.cinematic = false; this.showBanner(game); });
+    },
+    showBanner(game) {
+        const pr = game.progress;
         if (!pr.seen.trainFirst) game.showBanner('THE CLOCKVILLE EXPRESS', 'Walk around. Visit the dining car. Then find your SEATS and rest.', 4.5);
         else game.showBanner('THE CLOCKVILLE EXPRESS', game.trainDest === 'clockville' ? 'To Clockville! (Sit down to ride.)' : 'Back to the mountain. (Sit down to ride.)', 3.5);
     },
@@ -152,6 +158,34 @@ const TRAIN_AREA = {
 };
 
 // ---- picture scenes for the train ----
+function drawTrainBoardCut(ctx, time) {
+    const i = Dialog.i, fromMount = game.trainDest === 'clockville';
+    const g = ctx.createLinearGradient(0, 0, 0, 450); g.addColorStop(0, '#ff8a3a'); g.addColorStop(1, fromMount ? '#f2f6fa' : '#c9a27a'); ctx.fillStyle = g; ctx.fillRect(0, 0, VIEW_W, 450);
+    if (fromMount) { ctx.fillStyle = '#e8eef5'; ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(180, 80); ctx.lineTo(380, 210); ctx.lineTo(560, 100); ctx.lineTo(760, 220); ctx.lineTo(960, 120); ctx.lineTo(960, 260); ctx.lineTo(0, 260); ctx.fill(); }
+    else { for (let k = 0; k < 4; k++) rrect(ctx, 600 + k * 90, 150 - (k % 2) * 30, 70, 170 + (k % 2) * 30, 6, ['#c9a27a', '#b8926a'][k % 2]); drawClockFace(ctx, 820, 110, 30, '#5a3a22'); }
+    ctx.fillStyle = fromMount ? '#dfe8f0' : '#8a6a5a'; ctx.fillRect(0, 330, VIEW_W, 120);
+    ctx.fillStyle = '#5a5a64'; ctx.fillRect(0, 322, VIEW_W, 10);
+    rrect(ctx, 60, 120, 240, 46, 8, '#2b2b33'); outlinedText(ctx, fromMount ? 'SNOWCAP STATION' : 'CLOCKVILLE STATION', 180, 143, 18, '#ffe066');
+    // the CLOCKVILLE EXPRESS, hissing steam
+    rrect(ctx, 260, 210, 700, 120, 14, '#7a2a2a'); for (let k = 0; k < 5; k++) rrect(ctx, 300 + k * 120, 230, 80, 48, 6, '#ffd27a');
+    rrect(ctx, 520, 236, 60, 94, 4, '#3a1a14');                                   // the open door
+    ctx.fillStyle = '#2b2b33'; ctx.fillRect(260, 320, 700, 14);
+    for (let k = 0; k < 8; k++) { ctx.globalAlpha = 0.45; circle(ctx, 280 - k * 10, 200 - k * 16 + Math.sin(time * 3 + k) * 4, 14 + k * 4, '#ffffff'); ctx.globalAlpha = 1; }
+    outlinedText(ctx, 'THE CLOCKVILLE EXPRESS', 640, 200, 16, '#ffe066');
+    cutPerson(ctx, 'conductor', 640, 420, 2, Math.PI);
+    // the gang walks up... and climbs aboard, one by one
+    const list = ['hero', 'dog', 'dana', 'lizard', 'jupiter', 'doc'].filter((w) => w === 'hero' || w === 'dog' || game.progress.party.includes(w));
+    const q = i === 0 ? Math.min(1, (time % 3) / 2.5) : 1;
+    list.forEach((w, k) => {
+        const boarded = i >= 1 && k < Math.floor(((time * 2) % (list.length + 2)));
+        if (boarded) return;
+        const x = 120 + q * 300 + k * 52 - (i >= 1 ? 0 : 0);
+        if (w === 'dog') cutDog(ctx, x, 400, 1.8, time, { facing: 0, moving: true });
+        else if (w === 'lizard') cutLizard(ctx, x, 400, 1.6, time, 0);
+        else cutPerson(ctx, w, x, 420, 1.8, 0, { moving: true, walkT: time });
+    });
+    if (i >= 1) outlinedText(ctx, 'ALL ABOARD!', 640, 120, 28, '#ffffff');
+}
 function drawTrainWindow(ctx, x, y, w, h, time, k) {
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     const g = ctx.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ff8a3a'); g.addColorStop(1, '#ffd9a0'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
