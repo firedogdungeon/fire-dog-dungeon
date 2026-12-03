@@ -1876,7 +1876,7 @@ const STORY = {
         ['dana', 'Whoever was blaming {dog}... I knew it was that voice. The one at the end of the tunnel.'],
         ['dana', 'So I thought: stay close to the dog everybody\'s blaming, and sooner or later, I\'ll find HIM. And maybe I can cut the thread myself.'],
         ['dana', 'I used you. I put all of you in danger, for me. I\'m sorry.'],
-        ['jupiter', 'Dana... we would have helped you anyway. If you\'d just asked.'],
+        ['hero', 'Dana... we would have helped you anyway. If you\'d just asked.'],
         ['dana', 'I know that NOW. Back then you were just some kid who bonked me on the head.'],
         ['dana', 'But somewhere along the way, it stopped being about Gloom. You stopped being my way to find him.'],
         ['dana', 'You\'re my friends. My best friends. And that\'s the real reason I\'m still here.'],
