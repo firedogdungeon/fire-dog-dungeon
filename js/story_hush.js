@@ -62,7 +62,7 @@ Object.assign(STORY, {
     secretWall: [
         ['narrator', 'You put a hand on the rock at the end of the road... and your hand goes right through it.'],
         ['dana', 'Huh.'],
-        ['lizard', 'I\'ve walked past this wall a HUNDRED times. I licked it once.'],
+        ['lizard', 'I\'ve walked past this wall a HUNDRED times. I bonked into it once.'],
     ],
 
     // ---- THE BACK WAY ----
@@ -114,7 +114,7 @@ Object.assign(STORY, {
         ['thugB', 'High five. Low five. Fist bump. Fist bump. ELBOW. You did two elbows.'],
         ['thugA', 'Two elbows is better.'],
         ['thugB', 'Two elbows is how you get thrown out the door.'],
-        ['lizard', '*whispers* That\'s basically MY handshake. Without the lick at the end.'],
+        ['lizard', '*whispers* That\'s basically MY handshake. Without the hop at the end.'],
     ],
     overhear3: [
         ['narrator', 'From inside the box, the lookout is complaining.'],

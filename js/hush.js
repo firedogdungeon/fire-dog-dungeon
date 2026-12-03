@@ -1717,6 +1717,11 @@ const HUSH_AREA = {
         if (game.docOut) { this.updateBreakout(game, dt); return; }
         if (game.cinematic) return;
         leashMonsters(game, dt);
+        // Jupiter stops at a broken clock (and thinks about her grandpa)
+        game.hushWalkT = (game.hushWalkT || 0) + dt;
+        if (!pr.seen.jupiterClock && pr.party.includes('jupiter') && game.hushWalkT > 25 && !game.alert && !game.chasing && !game.hiding && !Dialog.active) {
+            pr.seen.jupiterClock = true; game.save(); Dialog.start(STORY.jupiterClock); return;
+        }
         // every so often, somebody nearby... skips
         game.glitchT -= dt;
         if (game.glitchT <= 0) {

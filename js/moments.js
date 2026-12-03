@@ -47,6 +47,33 @@ const MOMENT_PICS = [
         ctx.beginPath(); ctx.moveTo(520, 160); ctx.quadraticCurveTo(700 + w * 0.3, 80, 900 + w, 40 - w * 0.2); ctx.stroke();
         outlinedText(ctx, 'SNAP!', 640, 110, 34, '#e8d8ff');
     }],
+    // ---- JUPITER burns the thread away. Forever. ----
+    [/Moon-silver light pours out of Jupiter/i, (ctx, t) => {
+        momentBg(ctx, '#14141e', '#24242e');
+        ctx.save(); ctx.translate(260, 430); ctx.scale(3.4, 3.4); drawPerson(ctx, 0, 0, SPEAKERS.jupiter.look, { facing: 0, noShadow: true }); ctx.restore();
+        const q = (t * 0.6) % 1;
+        ctx.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < 12; k++) circle(ctx, 330 + Math.cos(t * 3 + k) * 20, 280 + Math.sin(t * 3 + k) * 20, 14, 'rgba(220,230,255,0.25)');
+        ctx.strokeStyle = 'rgba(230,235,255,0.9)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(330, 280); ctx.lineTo(540, 230); ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+        // the thread: purple... burning away silver, all the way back to Gloom
+        const burn = 540 + q * 360;
+        ctx.strokeStyle = 'rgba(180,120,255,0.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(burn, 230 - (burn - 540) * 0.25); ctx.lineTo(900, 140); ctx.stroke();
+        for (let k = 0; k < 6; k++) circle(ctx, burn + rand(-8, 8), 230 - (burn - 540) * 0.25 + rand(-8, 8), 4, '#e8eeff');
+        ctx.globalAlpha = 0.6; ctx.save(); ctx.translate(880, 330); ctx.scale(2.4, 2.4); drawPerson(ctx, 0, 0, GLOOM_LOOK, { glowEyes: true, noShadow: true, facing: Math.PI }); ctx.restore(); ctx.globalAlpha = 1;
+        ctx.save(); ctx.translate(560, 430); ctx.scale(3, 3); drawPerson(ctx, 0, 0, SPEAKERS.dana.look, { facing: 0, noShadow: true }); ctx.restore();
+        outlinedText(ctx, 'FOREVER.', 480, 60, 30, '#e8eeff');
+    }],
+    // ---- JUPITER and the broken clock (thinking of her grandpa) ----
+    [/Stopped at 7:42, like every clock, everywhere/i, (ctx, t) => {
+        momentBg(ctx, '#1a1a2a', '#0e0e18');
+        rrect(ctx, 520, 40, 380, 360, 8, '#3a3a4a'); ctx.fillStyle = '#2a2a38'; ctx.fillRect(540, 260, 340, 140);
+        drawClockFace(ctx, 710, 150, 70, '#5a3a22'); outlinedText(ctx, '7:42', 710, 240, 18, '#cfe8ff');
+        ctx.save(); ctx.translate(330, 430); ctx.scale(3.6, 3.6); drawPerson(ctx, 0, 0, SPEAKERS.jupiter.look, { facing: 0, noShadow: true }); ctx.restore();
+        // grandpa's old pocket watch, in her hand
+        circle(ctx, 400, 330, 16, '#c9a24a'); circle(ctx, 400, 330, 12, '#f4f1ea'); ctx.strokeStyle = '#2b1d12'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(400, 330); ctx.lineTo(395, 322); ctx.moveTo(400, 330); ctx.lineTo(408, 332); ctx.stroke();
+        ctx.strokeStyle = '#c9a24a'; ctx.beginPath(); ctx.moveTo(400, 314); ctx.quadraticCurveTo(380, 290, 360, 300); ctx.stroke();
+    }],
     // ---- STEVE + UNCLE DOUG: the HUG (their tails hug too) ----
     [/They hug\. Their tails do a little hug too/i, (ctx, t) => {
         momentBg(ctx, '#5a4630', '#2a2018');

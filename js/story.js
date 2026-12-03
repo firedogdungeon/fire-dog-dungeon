@@ -987,10 +987,10 @@ const STORY = {
         ['doug', 'I called you an IMPOSTOR. And then I bonked you with my tail. Eleven times.'],
         ['lizard', 'Twelve times. But who\'s counting? ...I was. It was twelve.'],
         ['doug', 'Ha! That\'s my boy! Tough as an old boot. You know why? Family motto. Say it with me...'],
-        ['doug', '"WHEN IN DOUBT... LICK IT!"'],
-        ['lizard', '"WHEN IN DOUBT... LICK IT!"'],
-        ['dana', 'Please don\'t lick anything out there.'],
-        ['lizard', '*licks his own eyeball* No promises.'],
+        ['doug', '"WHEN IN DOUBT... STICK TO IT!"'],
+        ['lizard', '"WHEN IN DOUBT... STICK TO IT!"'],
+        ['dana', 'Please don\'t stick to anything out there.'],
+        ['lizard', '*sticks himself to the doorframe* No promises.'],
         ['doug', 'Now listen up, all of you. Before you climb out there, Uncle Doug\'s gonna tell you what\'s what.'],
         ['doug', 'About a month ago I lay down for a nice nap. Then the whole ground JUMPED. Like a frog on a hot rock.'],
         ['doug', 'Next thing I know, I\'m stuck in the ceiling, and folks coming down the tunnels say the SKY is on fire.'],
@@ -1014,14 +1014,14 @@ const STORY = {
         ['hero', 'No way. We just want people to stop blaming {dog}.'],
         ['doug', 'Good. Leave the sky to the grown-ups. ...Whoever they are.'],
         ['doug', 'Stevie, come here. *big squishy lizard hug* Eat your bugs. Call your mother. Find your cousins.'],
-        ['lizard', '*sniff* I will, Uncle Doug. *sniff* I\'m not crying. My eyeballs are just extra licky today.'],
+        ['lizard', '*sniff* I will, Uncle Doug. *sniff* I\'m not crying. My eyeballs are just leaking a little.'],
         ['doug', 'Go on, then! Up the hole! I\'ll be right here, napping by the door. Come visit your old uncle sometime!'],
     ],
     // talking to Uncle Doug again (he naps by his hole in the Wide Open)
     dougTalk: [
         ['doug', 'Zzzz... snrk... HUH? Oh, it\'s you! Don\'t worry, I\'m only HALF asleep. The tail\'s behaving.'],
         ['doug', 'Remember: posters lie, purple cracks are trouble, and when in doubt...'],
-        ['lizard', '...LICK IT!'],
+        ['lizard', '...STICK TO IT!'],
         ['dana', 'Every single time.'],
     ],
     caveFinale: [
@@ -1084,7 +1084,7 @@ const STORY = {
     ],
     postersAll: [
         ['narrator', 'That was the LAST poster in the Wide Open!'],
-        ['lizard', 'Look at that. Clean walls. Clean as a freshly licked eyeball.'],
+        ['lizard', 'Look at that. Clean walls. Clean as a whistle. A slimy whistle.'],
         ['dana', 'Maybe now people will start thinking for themselves.'],
         ['narrator', 'Go talk to Rumor Rick at the signpost...'],
     ],
@@ -1614,7 +1614,7 @@ const STORY = {
         ['dana', '*holding her head* He\'s... so close. It\'s so LOUD.'],
         ['gloom', 'My Shades have been hiding behind this clock for a month, waiting. Shades... OUT!'],
         ['narrator', 'A SWARM of Shades pours out of the hole in the tower! Purple walls of shadow close off the square. No way out!'],
-        ['lizard', 'AHHHHH! It\'s not silly! I like SILLY!'],
+        ['lizard', 'Clocks are NOT supposed to have monsters in them!'],
         ['narrator', 'BEAT THE WHOLE SWARM! Gloom won\'t fight. He just watches... and gives the orders. Listen to what he yells!'],
     ],
     clockWin: [
@@ -1638,7 +1638,7 @@ const STORY = {
         ['narrator', 'TIP: Press V for Jupiter\'s MOONBEAM. If a friend is KNOCKED OUT, V casts her WAKE-UP SPELL instead (once per place, so save it!).'],
         ['lizard', 'Welcome to the team! Do you know the secret handshake?'],
         ['jupiter', 'There\'s a SECRET HANDSHAKE?'],
-        ['narrator', 'Steve teaches Jupiter the secret handshake. It takes four minutes and ends with a lick.'],
+        ['narrator', 'Steve teaches Jupiter the secret handshake. It takes four minutes and ends with a very sticky high five.'],
         ['jupiter', '...I regret everything.'],
     ],
     clockDone: [
@@ -1849,7 +1849,7 @@ const STORY = {
         ['dana', 'When he\'s close, I feel it. The buzzing. And I think... he can feel US. Through me. That\'s how he always knows where we are.'],
         ['jupiter', 'The clock tower. He was waiting for us. That\'s how he KNEW.'],
         ['dana', 'I should have told you. I was... embarrassed. You\'re my friends. I didn\'t want to be the reason he keeps finding us.'],
-        ['lizard', '*licks a pie crumb off his eyeball* Dana. You\'re in the party. The party sticks together. That\'s the RULE. It\'s in the handshake.'],
+        ['lizard', '*picks a pie crumb off his nose* Dana. You\'re in the party. The party sticks together. That\'s the RULE. It\'s in the handshake.'],
         ['hero', 'We don\'t leave friends behind. Thread or no thread.'],
         ['dog', '*leans his whole body against Dana* ...woof.'],
         ['jupiter', 'Maybe someday I can learn a spell that blocks it. Cuts the thread, just for a little while. ...Someday. I\'m not that good yet.'],
@@ -1987,7 +1987,7 @@ const STORY = {
         ['barnacle', 'Can\'t stop a lie. Never could. Only one thing ever beat a lie, kid: the TRUTH. Told so loud that EVERYBODY hears it.'],
         ['dana', 'Then we tell it. Our side. To everybody, all at once.'],
         ['rosie', 'If you want EVERYBODY to hear it... the biggest TV talk show in the world tapes at the Resort this week. Everybody watches it.'],
-        ['lizard', 'We\'re going to be on TV?! I need to lick my eyeballs. Both of them. For the cameras.'],
+        ['lizard', 'We\'re going to be on TV?! I need to fix my hair. ...I don\'t have hair. I need to fix my SCALES.'],
         ['narrator', 'HARBOR TOWN IS DONE. You can\'t stop a lie... but maybe you can OUT-TRUTH it.'],
         ['narrator', 'NEXT STOP: the coast road... and THE RESORT. (The Warden\'s goons are closing in.)'],
     ],
@@ -2025,7 +2025,7 @@ const STORY = {
     krakenWakes: [
         ['narrator', 'The coral gate swings shut behind you. Down here it\'s dark... and something is breathing.'],
         ['narrator', 'Two big yellow eyes open in the dark. Then four. No, wait. Two. Just two. Really big ones.'],
-        ['lizard', 'AHHHHH! It\'s not silly! I like SILLY!'],
+        ['lizard', 'That\'s a lot of eyes. ...Okay, two. That\'s a normal amount of eyes. STILL NO.'],
         ['narrator', 'THE KRAKEN! Bonk its TENTACLES when they pop up. When it runs out, its HEAD comes down. BONK THE HEAD!'],
     ],
     krakenWin: [
@@ -2067,7 +2067,7 @@ const STORY = {
     ],
     goonBeaten1: [
         ['nettie', '*completely wrapped up in her own net* ...Okay. Okay. This is embarrassing.'],
-        ['lizard', 'Want me to lick you free?'],
+        ['lizard', 'Want some help? I\'m VERY sticky.'],
         ['nettie', 'NO. No thank you. I\'ll... I\'ll wait for the Warden.'],
         ['nettie', '...You know, the Warden says your dog set the sky on fire. But your dog just carried my net back to me. In his mouth. Wagging.'],
     ],
@@ -2300,7 +2300,7 @@ const STORY = {
     ],
     tunnelSoon: [
         ['narrator', 'The tunnel that way is blocked by a HUGE pile of rocks. You can\'t get through... yet.'],
-        ['lizard', 'I could lick it. Would that help? It would not help.'],
+        ['lizard', 'I could push it. Would that help? It would not help.'],
     ],
     tunnelLadder: [
         ['narrator', 'A rusty ladder goes UP, UP, UP. Far above, you hear a city. Music? Seagulls? Beeping?'],
