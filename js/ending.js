@@ -47,8 +47,13 @@ if (typeof Image !== 'undefined') for (const k of ['angry', 'calm']) { const im 
 const HOLPID_ASPECT = 550 / 633;
 // the flame tongues lick up off his spikes (spots on the drawing, as fractions of its size)
 const HOLPID_TIPS = [[0.47, 0.03], [0.73, 0.02], [0.27, 0.1], [0.06, 0.3], [0.9, 0.22], [0.97, 0.5], [0.02, 0.58], [0.6, 0.06], [0.84, 0.62]];
+// every little eye Raf drew on his legs [x, y, size] (as fractions of the drawing). THE BLINK attack fires from these!
+const HOLPID_EYES = [[0.225, 0.551, 0.016], [0.275, 0.566, 0.019], [0.539, 0.562, 0.005], [0.344, 0.569, 0.005], [0.409, 0.589, 0.017], [0.545, 0.581, 0.008], [0.252, 0.587, 0.015], [0.44, 0.589, 0.005], [0.454, 0.605, 0.011], [0.553, 0.61, 0.01], [0.2, 0.615, 0.008], [0.413, 0.628, 0.019], [0.242, 0.625, 0.011], [0.667, 0.618, 0.005], [0.563, 0.636, 0.011], [0.455, 0.629, 0.01], [0.653, 0.633, 0.006], [0.441, 0.643, 0.013], [0.664, 0.654, 0.015], [0.566, 0.662, 0.013], [0.197, 0.659, 0.015], [0.758, 0.668, 0.016], [0.589, 0.668, 0.013], [0.498, 0.673, 0.011], [0.446, 0.673, 0.012], [0.519, 0.682, 0.011], [0.851, 0.686, 0.01], [0.184, 0.676, 0.007], [0.433, 0.689, 0.016], [0.155, 0.685, 0.015], [0.567, 0.702, 0.016], [0.733, 0.693, 0.01], [0.112, 0.694, 0.007], [0.606, 0.696, 0.012], [0.713, 0.695, 0.009], [0.17, 0.705, 0.012], [0.702, 0.714, 0.01], [0.126, 0.709, 0.007], [0.581, 0.725, 0.01], [0.772, 0.732, 0.012], [0.579, 0.76, 0.016], [0.649, 0.774, 0.02], [0.509, 0.773, 0.013], [0.432, 0.782, 0.016], [0.789, 0.776, 0.007], [0.119, 0.807, 0.017], [0.343, 0.829, 0.019], [0.495, 0.806, 0.018], [0.521, 0.827, 0.017], [0.582, 0.817, 0.012], [0.388, 0.841, 0.016], [0.216, 0.853, 0.012], [0.814, 0.852, 0.01], [0.197, 0.856, 0.005], [0.264, 0.877, 0.011], [0.21, 0.87, 0.006], [0.806, 0.869, 0.005], [0.582, 0.892, 0.012], [0.474, 0.895, 0.008], [0.306, 0.912, 0.007], [0.68, 0.943, 0.018], [0.421, 0.946, 0.017], [0.477, 0.939, 0.01], [0.828, 0.933, 0.005], [0.317, 0.936, 0.01], [0.393, 0.956, 0.007], [0.321, 0.956, 0.007]];
+// where his drawing sits (so the boss knows where the eyes are)
+function holpidBox(x, y, s) { const H = 330 * s, W = H * HOLPID_ASPECT; return { left: x - W / 2, top: y - H, W, H }; }
 // (used in the fight AND the picture scenes). mood: 'angry' | 'calm'.  x, y = where his feet touch the ground
-function drawLivingFire(ctx, x, y, s, time, mood = 'angry', hurt = 0) {
+// eyes: { shut: 0..1 (all his eyes closed), blaze: 0..1 (they just snapped OPEN) }
+function drawLivingFire(ctx, x, y, s, time, mood = 'angry', hurt = 0, eyes = null) {
     const calm = mood === 'calm', im = HOLPID_IMG[calm ? 'calm' : 'angry'];
     if (im && im.complete && im.naturalWidth) {
         const H = 330 * s * (1 + Math.sin(time * (calm ? 1.6 : 3.2)) * (calm ? 0.015 : 0.03)), W = H * HOLPID_ASPECT * (1 - Math.sin(time * (calm ? 1.6 : 3.2)) * 0.015);
@@ -78,6 +83,25 @@ function drawLivingFire(ctx, x, y, s, time, mood = 'angry', hurt = 0) {
         ctx.save(); ctx.globalCompositeOperation = 'lighter';
         circle(ctx, left + 0.45 * W, top + 0.35 * H, (calm ? 18 : 26) * s + Math.sin(time * 5) * 4 * s, calm ? 'rgba(255,240,200,0.35)' : 'rgba(255,255,200,0.45)');
         ctx.restore();
+        // THE BLINK: every eye shuts... (dark ember lids, a thin glowing slit)
+        if (eyes && eyes.shut > 0) {
+            ctx.save(); ctx.globalAlpha = Math.min(1, eyes.shut);
+            for (const [fx, fy, fr] of HOLPID_EYES) {
+                const ex = left + fx * W, ey = top + fy * H, er = Math.max(4, fr * H * 1.35);
+                ellipse(ctx, ex, ey, er, er * 0.95, '#7a1a08');
+                ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(ex - er * 0.8, ey); ctx.quadraticCurveTo(ex, ey + er * 0.4, ex + er * 0.8, ey); ctx.stroke();
+            }
+            ellipse(ctx, left + 0.45 * W, top + 0.35 * H, 34 * s, 30 * s, '#7a1a08');
+            ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(left + 0.45 * W - 28 * s, top + 0.35 * H); ctx.quadraticCurveTo(left + 0.45 * W, top + 0.35 * H + 12 * s, left + 0.45 * W + 28 * s, top + 0.35 * H); ctx.stroke();
+            ctx.restore();
+        }
+        // ...and then they ALL snap open, blazing
+        if (eyes && eyes.blaze > 0) {
+            ctx.save(); ctx.globalCompositeOperation = 'lighter';
+            for (const [fx, fy, fr] of HOLPID_EYES) circle(ctx, left + fx * W, top + fy * H, Math.max(6, fr * H * 2.4) * (0.6 + eyes.blaze), `rgba(255,240,170,${0.7 * eyes.blaze})`);
+            circle(ctx, left + 0.45 * W, top + 0.35 * H, 60 * s * (0.6 + eyes.blaze), `rgba(255,250,210,${0.6 * eyes.blaze})`);
+            ctx.restore();
+        }
         if (hurt > 0) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(0.3, hurt * 2.5); ctx.drawImage(im, left, top, W, H); ctx.restore(); }
         return;
     }
@@ -138,6 +162,7 @@ class LivingFire extends Monster {
         this.r = 62; this.hp = this.maxHp = SETTINGS.livingFireHealth; this.isBoss = true; this.knockResist = 0; this.coinDrop = [40, 50];
         this.countsForGate = false; this.touchDamage = 1; this.fireImmune = true;
         this.state = 'idle'; this.cd = 2; this.timer = 0; this.rings = []; this.marks = []; this.home = { x, y }; this.likeT = 0; this.grabbed = false; this.calm = false;
+        this.blinkCD = 6; this.shut = 0; this.blaze = 0;
     }
     canBeHit() { return !this.dead && this.awake && !this.calm; }
     canTouch() { return !this.dead && this.awake && !this.calm; }
@@ -147,7 +172,7 @@ class LivingFire extends Monster {
         this.likeT -= 1 / 60;
         if (this.likeT <= 0) { this.likeT = 4; FloatText.add(this.x + rand(-40, 40), this.y - 220, pick(['*crackle?*', '...it LIKES that?', '*the fire purrs*', 'Sparky\'s fire doesn\'t hurt it!']), '#ffe066', 15); }
     }
-    die(game) { this.hp = 0; this.calm = true; this.rings = []; this.marks = []; Sound.play('thud'); game.dropLoot(this); }
+    die(game) { this.hp = 0; this.calm = true; this.rings = []; this.marks = []; this.state = 'idle'; this.shut = 0; this.blaze = 0; game.shots = game.shots.filter((sh) => sh.team !== 'bad'); Sound.play('thud'); game.dropLoot(this); }
     update(dt, game) {
         this.t += dt; this.flash -= dt; this.vx = this.vy = 0;
         const p = game.player, k = this.hp / this.maxHp, fast = this.grabbed ? 0.72 : 1;
@@ -164,13 +189,18 @@ class LivingFire extends Monster {
         for (const m of this.marks) { m.t -= dt; if (m.t <= 0 && !m.hit) { m.hit = true; Sound.play('crash'); poof(m.x, m.y, 0.9, ['#ff9f1c', '#ffe066']); hitCircle(game, m.x, m.y, 50, 1); } }
         this.marks = this.marks.filter((m) => m.t > -0.3);
         if (!this.awake || this.calm) { this.physics(dt, game); return; }
-        this.cd -= dt; this.timer -= dt;
-        // it drifts back and forth at the top of the island
-        this.x = this.home.x + Math.sin(this.t * 0.5) * 140;
+        this.cd -= dt; this.timer -= dt; this.blinkCD -= dt;
+        this.shut = this.state === 'blink' ? Math.min(1, this.shut + dt * 4) : Math.max(0, this.shut - dt * 8);
+        this.blaze = Math.max(0, this.blaze - dt * 1.6);
+        // it drifts back and forth at the top of the island (not while it's charging the BLINK)
+        if (this.state !== 'blink') this.x = this.home.x + Math.sin(this.t * 0.5) * 140;
         switch (this.state) {
             case 'idle':
                 if (this.cd <= 0) {
-                    const m = pick(['ring', 'ring', 'sweep', 'rain', k < 0.75 ? 'embers' : 'rain']);
+                    let m = pick(['ring', 'ring', 'sweep', 'rain', k < 0.75 ? 'embers' : 'rain']);
+                    if (this.blinkCD <= 0 && Math.random() < 0.55) m = 'blink';
+                    // THE BLINK: every eye closes... it goes quiet... (get ready to MOVE)
+                    if (m === 'blink') { this.state = 'blink'; this.timer = 1.25 * fast; this.blinkCD = rand(9, 12); Sound.play('charge'); FloatText.add(this.x, this.y - 250, '...all of its eyes close...', '#ffd27a', 16); }
                     if (m === 'ring') { this.state = 'ringWarn'; this.timer = 0.8 * fast; Sound.play('charge'); }
                     if (m === 'sweep') { this.state = 'sweepWarn'; this.timer = 0.9 * fast; this.sweepA = angleTo(this, p); Sound.play('creak'); }
                     if (m === 'rain') { this.state = 'idle'; this.cd = rand(1.4, 2) * fast; for (let i = 0; i < (this.grabbed ? 6 : 4); i++) this.marks.push({ x: p.x + rand(-170, 170), y: p.y + rand(-120, 120), t: 1.3, max: 1.3 }); FloatText.add(this.x, this.y - 240, 'RRRAAH!', '#ff9f1c', 18); }
@@ -183,6 +213,23 @@ class LivingFire extends Monster {
                     this.rings.push({ r: 70, speed: 250, gap, gapW: 0.75, hit: new Set() });
                     if (this.grabbed || k < 0.5) this.rings.push({ r: -60, speed: 250, gap: gap + rand(-0.8, 0.8), gapW: 0.75, hit: new Set() });
                     Sound.play('bigfire'); game.shake = 6; this.state = 'idle'; this.cd = rand(1.5, 2.1) * fast;
+                }
+                break;
+            case 'blink':
+                if (this.timer <= 0) {
+                    // ...SNAP. Every eye opens at once, and every eye FIRES.
+                    const B = holpidBox(this.x, this.y + 20, 1), cx = this.x, cy = B.top + B.H * 0.45;
+                    const every = (this.grabbed || k < 0.5) ? 2 : 3;
+                    HOLPID_EYES.forEach(([fx, fy], i) => {
+                        if (i % every) return;
+                        const ex = B.left + fx * B.W, ey = B.top + fy * B.H;
+                        game.shots.push(new Shot(ex, ey, Math.atan2(ey - cy, ex - cx) + rand(-0.12, 0.12), { speed: rand(190, 240), team: 'bad', damage: 1, kind: 'fireball', r: 9, life: 4, color: '#ff8a1c' }));
+                    });
+                    // and the BIG eye looks right at you
+                    const a = angleTo({ x: this.x, y: B.top + B.H * 0.35 }, p);
+                    for (const da of [-0.25, 0, 0.25]) game.shots.push(new Shot(this.x, B.top + B.H * 0.35, a + da, { speed: 260, team: 'bad', damage: 1, kind: 'fireball', r: 13, life: 4, color: '#ffe066' }));
+                    this.blaze = 1; Sound.play('bigfire'); game.shake = 10; FloatText.add(this.x, this.y - 260, 'BLINK!', '#fff6d0', 26);
+                    this.state = 'idle'; this.cd = rand(2, 2.6) * fast;
                 }
                 break;
             case 'sweepWarn':
@@ -208,7 +255,7 @@ class LivingFire extends Monster {
     }
     draw(ctx, time) {
         for (const m of this.marks) if (!m.hit) flame(m.x + rand(-4, 4), m.y - (m.t / m.max) * 300, Math.PI / 2, 10, 0.6);
-        drawLivingFire(ctx, this.x, this.y + 20, 1, time, this.calm ? 'calm' : 'angry', this.flash);
+        drawLivingFire(ctx, this.x, this.y + 20, 1, time, this.calm ? 'calm' : 'angry', this.flash, { shut: this.shut, blaze: this.blaze });
         if (this.state === 'ringWarn') outlinedText(ctx, '!', this.x, this.y - 250, 34, '#fff6d0');
     }
 }
