@@ -760,8 +760,6 @@ const STORY = {
         ['hero', 'Drippy, Shivering, Rumbly. How bad can it be?'],
         ['dog', 'Woof! (Smells like adventure. And mushrooms.)'],
         ['dana', 'At least Gloom\'s Shades won\'t find us down here.'],
-        ['hero', 'You okay, Dana? You got quiet.'],
-        ['dana', '...Yeah. Fine. Let\'s go.'],
         ['narrator', 'This is the TUNNEL MAP. Walk to a place and press ENTER. The Tunnel Entrance takes you back up to the surface (and Granny\'s Back Tunnel).'],
     ],
     cavesArrive: [
@@ -800,10 +798,8 @@ const STORY = {
     faceDefeated: [
         ['face', 'NOOO... my beautiful... wall...'],
         ['narrator', 'The Face cracks into a thousand pieces. Deep inside the cracks, something is glowing. Orange like fire... and PURPLE, like the Shades.'],
-        ['hero', 'Purple AND fire? Dana... does that mean Gloom and the fire are connected?'],
-        ['dana', '...'],
-        ['hero', 'Dana?'],
-        ['dana', 'It\'s nothing. Let\'s just... keep moving.'],
+        ['hero', 'Purple AND fire? Does that mean Gloom and the fire are connected?'],
+        ['dana', 'No idea. Let\'s keep moving before that thing grows a new face.'],
         ['lizard', '~ We beat the face! We beat the FAAACE! It had a big mouth, now it\'s ALL over the plaaace! ~'],
         ['dog', 'AWOOOOOOO! (singing along)'],
         ['dana', 'Please make it stop.'],
@@ -830,9 +826,6 @@ const STORY = {
         ['dana', 'Was that... a SNORE? That\'s the biggest snore I\'ve ever heard.'],
         ['lizard', 'Huh. That snore sounds... kind of familiar.'],
         ['dog', '*sniff sniff* Woof. (Smells like lizard. A BIG lizard.)'],
-        ['dana', '*rubs her head* ...'],
-        ['hero', 'Dana? You keep doing that.'],
-        ['dana', 'Headache. It started in the dark cave. It\'s nothing. Let\'s go.'],
     ],
 
     // ---- THE SHIVERING DARK ----
@@ -878,14 +871,9 @@ const STORY = {
     ],
     eaterDefeated: [
         ['eater', 'Nooo... too much LIGHT...'],
-        ['eater', 'YOU... AGAIN? No... no, that\'s not right... it\'s not time yet... not for YOU...'],
-        ['hero', 'AGAIN? I\'ve never seen you before in my life!'],
         ['narrator', 'The Light Eater shrinks. Smaller... smaller... until it\'s a tiny shadow the size of a mouse.'],
         ['eater', 'eep!'],
         ['narrator', 'It scurries away into a crack in the wall. The fire bowls light up the whole cave. It\'s not even scary in here anymore. It\'s kind of cozy.'],
-        ['dana', '*rubs her head* ...The buzzing stopped.'],
-        ['hero', 'Dana, what IS that buzzing?'],
-        ['dana', 'I don\'t know. ...I really don\'t know.'],
         ['narrator', 'Then a little green head pops out from behind a rock.'],
         ['lizard', 'Is it gone? IT\'S GONE! WOOHOO! You\'re WELCOME, everybody!'],
         ['dana', '...Excuse me?'],
@@ -1020,7 +1008,7 @@ const STORY = {
         ['doug', 'And scared people believe all kinds of things. Like that THIS little guy burned the sky.'],
         ['dog', '*sits up very straight* Woof. (I am a GOOD boy.)'],
         ['doug', 'There are WANTED posters everywhere. And prison guards out hunting for you. And if you see purple cracks in the ground... walk the other way. That\'s Shade country.'],
-        ['dana', '*goes quiet for a second* ...Yeah. Stay away from the purple.'],
+        ['dana', 'Yeah. Stay away from the purple.'],
         ['doug', 'Oh! And monsters wander around loose out there. Here\'s a trick: you don\'t have to fight \'em all. Run far enough and they give up.'],
         ['doug', 'You kids aren\'t trying to fix the whole SKY, are you?'],
         ['hero', 'No way. We just want people to stop blaming {dog}.'],
@@ -1190,10 +1178,8 @@ const STORY = {
         ['hero', '...Then why does it keep showing up?'],
     ],
     danaNest: [
-        ['dana', '*rubs her head* ...Ugh. The buzzing\'s back.'],
         ['hero', 'Look at the ground. Purple cracks. Just like inside the Evil Face.'],
-        ['lizard', 'Maybe your buzzing is HUNGRY. Mine always is.'],
-        ['dana', 'It gets worse when the Shades are close, that\'s all. Let\'s just bonk them and get out of here.'],
+        ['dana', 'Shade country. Let\'s bonk them and get out of here.'],
     ],
 
     // ---- THE STALAGMITE INN ----
@@ -1601,7 +1587,6 @@ const STORY = {
         ['narrator', 'The whole shop shakes. Every clock on every wall rattles.'],
         ['jupiter', 'That\'s the big clock tower! But that clock hasn\'t rung in a MONTH!'],
         ['clockrete', 'Something is wrong. Something is very, very wrong.'],
-        ['dana', '*rubs her head* ...Ugh. The buzzing\'s back. Worse than ever.'],
         ['hero', 'To the town square! Come on!'],
     ],
     clockreteTalk: [
