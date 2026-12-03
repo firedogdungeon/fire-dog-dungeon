@@ -236,10 +236,11 @@ const CLOCK_THEME = {
     drawClockShopDoor(ctx, px, py, time) {
         rrect(ctx, px + 10, py + 14, 28, 34, 3, '#5a3a22');
         ctx.fillStyle = `rgba(255,220,120,${0.6 + Math.sin(time * 3) * 0.15})`; ctx.fillRect(px + 15, py + 19, 18, 12);
-        rrect(ctx, px - 40, py - 30, 128, 26, 6, '#2b1d12');
-        rrect(ctx, px - 38, py - 28, 124, 22, 5, '#c9a24a');
-        outlinedText(ctx, 'CLOCKRETE\'S CLOCKS', px + 24, py - 17, 12, '#2b1d12');
-        drawClockFace(ctx, px + 24, py - 44, 13);
+        rrect(ctx, px - 70, py - 36, 188, 34, 6, '#2b1d12');
+        rrect(ctx, px - 68, py - 34, 184, 30, 5, '#c9a24a');
+        outlinedText(ctx, 'CLOCKRETE\'S', px + 24, py - 27, 10, '#2b1d12');
+        outlinedText(ctx, 'TICK TOCK TIME SHOP', px + 24, py - 14, 12, '#7a1f1f');
+        drawClockFace(ctx, px + 24, py - 50, 13);
     },
 
     drawShadowWall(ctx, px, py, time, v) {
@@ -539,7 +540,7 @@ const CLOCK_AREA = {
     onEnter(game) {
         const pr = game.progress;
         if (game.entry === 'shop' || game.entry === 'plaza' || game.entry === 'bunker') return;
-        const banner = () => game.showBanner('CLOCKVILLE', pr.done.clockville ? 'The clocks are still stopped. 7:42.' : 'Find Mr. Clockrete\'s clock shop!', 3);
+        const banner = () => game.showBanner('CLOCKVILLE', pr.done.clockville ? 'The clocks are still stopped. 7:42.' : 'Find Clockrete\'s Tick Tock Time Shop!', 3);
         if (!pr.seen.clockArrive) { pr.seen.clockArrive = true; game.save(); Dialog.start(STORY.clockArrive, banner); }
         else banner();
     },
@@ -732,7 +733,7 @@ const CLOCK_AREA = {
     goal(game) {
         const pr = game.progress;
         if (game.swarm) return `Beat the Shade swarm! Shades left: ${game.swarm.left}`;
-        if (!pr.seen.clockreteMet) return 'Find Mr. Clockrete\'s clock shop (east side of town)';
+        if (!pr.seen.clockreteMet) return 'Find Clockrete\'s Tick Tock Time Shop (east side of town)';
         if (!pr.done.clockville) return 'The clock tower! Go to the town square!';
         if (!pr.done.harbor) return 'Climb down the BUNKER hatch: the Low Road goes to Harbor Town';
         return 'Explore Clockville!';
@@ -745,7 +746,7 @@ const CLOCK_AREA = {
         outlinedText(ctx, `WANTED posters torn down: ${game.posterSpots.length - left} / ${game.posterSpots.length}`, VIEW_W - 16, VIEW_H - 40, 13, left ? '#ffd0a8' : '#b6ff9e', 'right');
         if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (game.cinematic) return;
-        if (!pr.seen.clockreteMet && s.door) drawPointer(ctx, game, s.door, 'Clock shop', '#ffe066');
+        if (!pr.seen.clockreteMet && s.door) drawPointer(ctx, game, s.door, 'Tick Tock Time Shop', '#ffe066');
         else if (!pr.done.clockville && s.trigger) drawPointer(ctx, game, s.trigger, 'Clock tower', '#d8b4ff');
         else if (pr.done.clockville && !pr.seen.lowArrive && s.bunker) drawPointer(ctx, game, s.bunker, 'Bunker hatch', '#ffe066');
     },
@@ -863,7 +864,7 @@ const CLOCKSHOP_AREA = {
         INN_AREA.drawOverlay(ctx, game);
     },
 
-    goal(game) { return game.progress.seen.clockreteMet ? 'Mr. Clockrete\'s clock shop' : 'Talk to Mr. Clockrete'; },
+    goal(game) { return game.progress.seen.clockreteMet ? 'Clockrete\'s Tick Tock Time Shop' : 'Talk to Mr. Clockrete'; },
     win() { return { title: '', lines: [] }; },
 };
 

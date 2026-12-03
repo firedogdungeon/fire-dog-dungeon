@@ -1501,7 +1501,7 @@ const STORY = {
         ['narrator', 'There are clocks EVERYWHERE. On the walls, on the lamp posts, on the fountain. And every single one says the same time: 7:42.'],
         ['lizard', 'Is it 7:42? It feels like 7:42. It\'s ALWAYS 7:42 here!'],
         ['dana', 'They stopped. All of them. Just like Ranger Rosa\'s.'],
-        ['hero', 'Dustin said Mr. Clockrete\'s shop is on the east side of town. Let\'s find him.'],
+        ['hero', 'Dustin said his shop is on the east side of town. Clockrete\'s Tick Tock Time Shop. Let\'s find him.'],
     ],
     clockBunker: [
         ['narrator', 'A big metal hatch with a sign: "CLOCKVILLE BUNKER. LINE STARTS HERE. NO PETS. (OKAY, SMALL PETS.)"'],

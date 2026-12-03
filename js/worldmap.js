@@ -20,8 +20,6 @@ const MAP_NODES = {
                desc: 'A burning city full of robbers, police... and Shades.' },
     hq:      { name: 'Police HQ', x: 860, y: 140, icon: 'hq', area: 'hq', needs: 'city',
                desc: 'Taken over by robots, Shades... and something HUGE.' },
-    town:    { name: '???', x: 330, y: 170, icon: 'soon', soon: true, needs: 'city',
-               desc: 'Hidden behind a wall of fire... for now.' },
     jail:    { name: 'Cinder City Jail', x: 880, y: 262, icon: 'jail', area: 'jail', needs: 'hq',
                desc: 'Guards, laser turrets, and a Warden with a BIG key.' },
     // secret places only show up on the map once you find out about them
@@ -36,7 +34,6 @@ const MAP_PATHS = [
     ['home', 'dungeon', [[280, 500], [300, 560]]],
     ['dungeon', 'city', [[590, 560], [590, 320], [610, 275]]],
     ['city', 'hq', [[760, 225], [780, 150]]],
-    ['city', 'town', [[520, 250], [420, 250], [380, 200]]],
     ['hq', 'jail', [[905, 200]]],
     ['home', 'backtunnel', [[110, 450]]],
     ['backtunnel', 'tunnels', [[70, 360], [300, 360]]],
@@ -104,8 +101,6 @@ const WorldMap = {
     },
 
     update(dt, game) {
-        // after the ending: the place behind the fire is YOUR STREET (up in the sunshine)
-        if (game.progress.done.ending && MAP_NODES.town.soon) Object.assign(MAP_NODES.town, { name: 'Your Street', icon: 'home', soon: false, area: 'home', desc: 'Blue sky. Your house. Old Sparky on the porch.' });
         this.walkT += dt;
         if (this.msg) { this.msg.t -= dt; if (this.msg.t <= 0) this.msg = null; }
 
@@ -226,6 +221,7 @@ const WorldMap = {
             return;
         }
         if (n.icon === 'home' && p.seen.lakeCamp && !p.done.granny) { Dialog.start(STORY.homeRaid); return; }
+        if (n.icon === 'home' && p.done.ending) { Sound.play('gate'); game.enterArea('home'); return; }      // (after the ending, home is up in the sunshine)
         if (n.icon === 'home') {
             if (p.done.jail && !p.seen.grannyShun) {
                 // in front of everybody, Granny has to pretend she doesn't like outlaws...
