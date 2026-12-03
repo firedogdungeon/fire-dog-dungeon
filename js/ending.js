@@ -556,6 +556,53 @@ class ThreadKnot extends Monster {
         this.drawFlash(ctx, 14, 14);
     }
 }
+// JUPITER, NOW! The camera swoops in on Jupiter. A ring of moonlight closes in on
+// her wand... press SPACE right when it lines up with the glowing moon.
+function drawJupiterCast(ctx, game, C) {
+    const t = game.time, P = 1.6;
+    ctx.fillStyle = 'rgba(8,6,20,0.95)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    // Dana, on one knee, holding him back. The thread runs up into the dark (to Gloom).
+    const dx = 760, dy = 430;
+    ctx.strokeStyle = `rgba(180,120,255,${0.6 + Math.sin(t * 12) * 0.3})`; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(dx, dy - 95); ctx.quadraticCurveTo(dx + 60 + Math.sin(t * 9) * 20, 120, VIEW_W + 20, -20); ctx.stroke();
+    ctx.save(); ctx.translate(dx, dy); ctx.scale(3.0, 2.6); drawPerson(ctx, 0, 0, SPEAKERS.dana.look, { facing: Math.PI, noShadow: true, glowEyes: Math.sin(t * 7) > 0.2 }); ctx.restore();
+    outlinedText(ctx, C.say || 'I\'ve got him! NOW!', dx, 200, 18, '#cfe8ff');
+    // JUPITER, wand up
+    const jx = 300, jy = 470, wx = 392, wy = 236;
+    ctx.save(); ctx.translate(jx, jy); ctx.scale(4.2, 4.2); drawPerson(ctx, 0, 0, SPEAKERS.jupiter.look, { facing: 0, noShadow: true }); ctx.restore();
+    ctx.strokeStyle = '#6a3a1a'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(350, 330); ctx.lineTo(wx, wy); ctx.stroke();
+    // the moon at the tip of her wand
+    ctx.globalCompositeOperation = 'lighter';
+    circle(ctx, wx, wy, 36 + Math.sin(t * 6) * 2, 'rgba(220,230,255,0.25)');
+    ctx.strokeStyle = 'rgba(235,240,255,0.95)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(wx, wy, 36, 0, 7); ctx.stroke();
+    circle(ctx, wx, wy, 12, '#f4f6ff');
+    if (C.hit > 0) {
+        // SUCCESS: moon-silver light pours out... and races up the thread
+        const k = 1 - C.hit / 1.3;
+        circle(ctx, wx, wy, 60 + k * 500, `rgba(230,236,255,${0.5 * (1 - k)})`);
+        ctx.strokeStyle = `rgba(240,245,255,${1 - k * 0.5})`; ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(dx, dy - 95); ctx.lineTo(dx + (VIEW_W - dx) * k, dy - 95 - (dy - 75) * k); ctx.stroke();
+        ctx.globalCompositeOperation = 'source-over';
+        outlinedText(ctx, 'FOREVER.', VIEW_W / 2, 90, 44, '#ffffff');
+        return;
+    }
+    if (C.miss <= 0) {
+        // the ring of moonlight, closing in
+        const r = 170 * (1 - C.ring / P), close = Math.abs(r - 36) <= (C.tries >= 2 ? 30 : 20);
+        ctx.strokeStyle = close ? 'rgba(255,255,255,1)' : 'rgba(170,190,255,0.85)'; ctx.lineWidth = close ? 8 : 5;
+        ctx.beginPath(); ctx.arc(wx, wy, Math.max(2, r), 0, 7); ctx.stroke();
+    } else {
+        // a miss: *pfft* (jelly beans, of course)
+        const cols = ['#ff4d6d', '#ffd23f', '#6fdc5a', '#9b6bff', '#ff9f1c'];
+        const q = 1 - C.miss / 0.9;
+        for (let k = 0; k < 18; k++) { const a = -1.6 + Math.sin(k * 5.1) * 1.1; ellipse(ctx, wx + Math.cos(a) * 140 * q, wy + Math.sin(a) * 140 * q + 260 * q * q, 6, 3.5, cols[k % cols.length]); }
+        outlinedText(ctx, C.missText || '*pfft*', wx + 40, wy - 70, 20, '#ffb3e6');
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    const pulse = 1 + Math.sin(t * 10) * 0.06;
+    outlinedText(ctx, 'JUPITER, NOW!', VIEW_W / 2, 70, 40 * pulse, '#e8eeff');
+    outlinedText(ctx, 'Press SPACE when the ring hits the moon!', VIEW_W / 2, 600, 22, '#ffe066');
+}
 class LastGloom extends Monster {
     constructor(x, y) {
         super(x, y);
@@ -694,6 +741,17 @@ const PAST_AREA = {
         });
     },
     retry(game) { game.enterArea('past'); return true; },
+    // after Jupiter's spell: Dana is FREE (and fires her flare at Gloom)
+    danaFreed(game) {
+        const B = game.boss, dana = game.allies.find((a) => a.id === 'dana');
+        game.cinematic = true;
+        Dialog.start(STORY.danaFree, () => {
+            game.cinematic = false; B.shielded = false; if (dana) dana.netted = 0;
+            B.hp = Math.max(B.maxHp * 0.6, B.hp - SETTINGS.lastGloomHealth * 0.1); B.flash = 0.3; B.state = 'float'; B.timer = 2.5;
+            poof(B.x, B.y, 1, ['#9be7ff', '#ffffff']); game.shake = 10;
+            game.showBanner('DANA IS FREE!', 'He can never track you through her again.', 3);
+        });
+    },
     update(game, dt) {
         const L = game.level, p = game.player, B = game.boss, pr = game.progress;
         // the Shade bolts in the air
@@ -716,6 +774,30 @@ const PAST_AREA = {
             if (d > 90) { M.x += Math.cos(a) * 220 * dt; M.y += Math.sin(a) * 220 * dt; }
             M.t += dt; M.cd -= dt; M.fx -= dt;
             if (M.cd <= 0 && B && B.giant && !B.beaten && !game.cinematic) { M.cd = SETTINGS.miniCopSirenEvery; M.fx = 1; B.frozen = 3.4; Sound.play('flare'); FloatText.add(M.x, M.y - 50, 'WEE-OO!', '#ff6f91', 18); }
+        }
+        // JUPITER, NOW! (you cast the spell: press SPACE when the ring hits the moon)
+        if (game.castPiece) {
+            const C = game.castPiece, P = 1.6;
+            C.t += dt;
+            if (C.hit > 0) {
+                C.hit -= dt;
+                if (C.hit <= 0) { game.castPiece = null; game.cutaway = false; this.danaFreed(game); }
+                return;
+            }
+            if (C.miss > 0) { C.miss -= dt; if (C.miss <= 0) C.ring = 0; return; }
+            C.ring += dt;
+            if (C.ring > P) C.ring = 0;                          // the ring comes around again
+            const r = 170 * (1 - C.ring / P), target = 36, win = C.tries >= 2 ? 30 : 20;
+            if (C.t > 0.5 && Input.hit(' ', 'enter', 'j')) {
+                if (Math.abs(r - target) <= win) {
+                    C.hit = 1.3; game.shake = 14; Sound.play('powerup'); Sound.play('flare');
+                } else {
+                    C.tries++; C.miss = 0.9; Sound.play('poof');
+                    C.missText = pick(['*pfft* ...jelly beans.', '*fizzle*', '*a sad little puff*']);
+                    C.say = pick(['AGAIN! You\'ve practiced this!', 'Every night, Jupiter! AGAIN!', 'I can hold him! TRY AGAIN!']);
+                }
+            }
+            return;
         }
         if (game.cinematic || !B || !game.bossFight) return;
         const k = B.hp / B.maxHp;
@@ -744,12 +826,10 @@ const PAST_AREA = {
             dana.facing = a; dana.moving = want !== 0; dana.walkT += dt; dana.shootCD -= dt;
             if (dana.shootCD <= 0) { dana.shootCD = 1.4; game.shots.push(new Shot(dana.x + Math.cos(a) * 24, dana.y - 6 + Math.sin(a) * 24, a, { speed: 330, team: 'bad', damage: 1, color: '#b48cff' })); Sound.play('badpew'); }
             if (game.knots.every((kn) => kn.dead)) {
-                game.danaTaken = false; game.cinematic = true; B.shielded = false; game.shots = [];
-                Dialog.start(STORY.danaFree, () => {
-                    game.cinematic = false; dana.netted = 0;
-                    B.hp = Math.max(B.maxHp * 0.6, B.hp - SETTINGS.lastGloomHealth * 0.1); B.flash = 0.3; B.state = 'float'; B.timer = 2.5;
-                    poof(B.x, B.y, 1, ['#9be7ff', '#ffffff']); game.shake = 10;
-                    game.showBanner('DANA IS FREE!', 'He can never track you through her again.', 3);
+                game.danaTaken = false; game.cinematic = true; game.shots = []; game.bolts = []; game.hands = [];
+                Dialog.start(STORY.danaHolds, () => {
+                    game.castPiece = { t: 0, tries: 0, miss: 0, hit: 0, ring: 0 };
+                    game.cutaway = true; Sound.play('charge');
                 });
             }
             return;
@@ -836,6 +916,7 @@ const PAST_AREA = {
             ctx.drawImage(c, 0, 0);
         }
         if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time);
+        if (game.castPiece) drawJupiterCast(ctx, game, game.castPiece);
     },
     cameraTarget(game) { const B = game.boss; return frameBoss(game, B && !B.beaten ? B : null, B && B.giant ? 160 : 40); },
     goal(game) {

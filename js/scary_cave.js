@@ -809,7 +809,7 @@ const SCARY_AREA = {
                 Sound.play('powerup');
                 game.showBanner('YOU GOT GRINCHOP\'S AXE!', 'Strong like the Mega Hammer, but FASTER. TAB to switch weapons.', 4.5);
                 G.sinkT = 1.6;          // and he waves... and sinks back into his wall
-                FloatText.add(G.x + 30, G.y - 200, 'BYE BYE! VISIT AGAIN! HYUK!', '#9fc0ff', 16);
+                FloatText.add(G.x + 30, G.y - 200, '*yaaawn* ...hyuk.', '#9fc0ff', 16);
             });
         }
     },

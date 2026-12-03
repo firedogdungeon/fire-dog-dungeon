@@ -903,7 +903,7 @@ const STORY = {
         ['grinchop', 'Hyuk... hyuk... ow. Okay. OKAY. You win.'],
         ['grinchop', 'Here. Take the axe. TAKE it! It was getting heavy anyway.'],
         ['narrator', 'You got GRINCHOP\'S AXE!'],
-        ['grinchop', 'Come visit sometime! Nobody visits. ...Bring snacks.'],
+        ['grinchop', 'Now go on. Shoo. I need a nap. Being evil is EXHAUSTING. Hyuk.'],
         ['dog', 'Woof. (He was kind of nice. For an evil guy.)'],
     ],
     scaryAfter: [
