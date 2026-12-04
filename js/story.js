@@ -398,8 +398,13 @@ const STORY = {
     // after beating King Croakus the first time
     dungeonWon: [
         ['granny', '{name}! You beat King Croakus?! Oh, I knew you could do it!'],
-        ['granny', 'And you found a ladder behind his throne? One that goes UP... all the way to the SURFACE?'],
-        ['granny', 'Cinder City is up there. People say the police are still trying to keep everyone safe...'],
+        ['hero', 'Granny, there was a LADDER behind his throne! It goes all the way up to the surface!'],
+        ['granny', 'Mm-hm. Comes up right in the middle of Cinder City.'],
+        ['hero', '...Wait. You KNEW?'],
+        ['granny', 'Sweetheart, why do you think I sent you after a giant frog? It wasn\'t for the exercise.'],
+        ['granny', 'Folks up in that city are baking in the heat. With old Croakus out of the way, we can start bringing them down here. A few at a time. Somewhere safe.'],
+        ['granny', 'Our little shelter is about to get a LOT more crowded. Good.'],
+        ['granny', 'But be careful up there. People say the police are still trying to keep everyone safe...'],
         ['granny', '...but something DARK is happening to them. Something that turns good people bad.'],
         ['dog', 'Woof?'],
         ['granny', 'You\'ll need better gear than one little sword. There\'s a shop in the city. Spend your coins!'],
