@@ -289,7 +289,7 @@ function makeIsland(w, h) {
     return rows;
 }
 const CRACK_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: false,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: false,
     get music() { return game.bossFight ? 'boss' : 'sad'; },
     get noHud() { return false; },
     setup(game) {
@@ -486,7 +486,7 @@ const TIME_THEME = {
     },
 };
 const TIME_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: true,
     get music() { return game.bossFight ? 'boss' : 'clock'; },
     setup(game) {
         const L = game.level = new Level(makeRoundRoom(28, 22), TIME_THEME);
@@ -715,7 +715,7 @@ function makePastCave() {
     return rows;
 }
 const PAST_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: true,
     get music() { return game.bossFight ? 'boss' : 'spooky'; },
     setup(game) {
         const L = game.level = new Level(makePastCave(), PAST_THEME);
@@ -998,7 +998,7 @@ const CORE_THEME = {
     },
 };
 const CORE_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: true,
     get music() { return 'farewell'; },      // the saddest song in the game, for Sparky's whole walk down
     get noHud() { return true; },
     setup(game) {
@@ -1142,7 +1142,7 @@ const HOME_FOLKS = {
     '4': ['hometown1', [['hometown1', 'Is it true? About the dog? The REAL story? I want to hear ALL of it.']]],
 };
 const HOME_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'day', noEmbers: true,
+    node: 'home', map: 'surface', look: 'day', noEmbers: true,
     get music() { return game.progress.done.ending ? 'cozy' : 'wander'; },
     setup(game) {
         const L = game.level = new Level(HOME_1, HOME_THEME);

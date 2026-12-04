@@ -71,10 +71,10 @@ const WIDE_1 = [
     '####......,,,.....w#########...,,,...################################...HHH..HHH..HHH.....,,,...HHH..HHH..HHH.........##',
     '######....,,,....##############,,,#####################################...................,,,.......................####',
     '#########W,,,##################,r,#####################################...................,,,.................f....#####',
-    '########,,,,,##################,,,######################################............l.HHH.,,,..HHH...........y....######',
+    '########,,,,,##################,,,######################################..............HHH.,,,..HHH...........y....######',
     '#######,,b,,,##################,,,##################.#####################............HHH.,,,..HHH...............#######',
     '#######,,,,,###################,,,#############...........#################...........HHH.,,,..HHH..............########',
-    '#######,,,####################,,,,###########............q..#################.............,,,.................##########',
+    '#######,,,####################,,,,###########............q..#################........l....,,,.................##########',
     '####W##,,,################W###,,,,##########.o...............####################.........,,,L...............###########',
     '####...,,,...############.....,,,...#######.......vv.....xc...####################........,,,...........################',
     '###....,,,....##########.........m..c###W##............v......########################....,,,.m........#################',
@@ -219,7 +219,7 @@ const WIDE_THEME = {
     drawTile(ctx, L, t, tx, ty, px, py, time) {
         const v = tileHash(tx, ty);
         if (t === '#' || t === '}') { drawWall(ctx, L, tx, ty, px, py, v); if (tx >= 64 && ty < 40) drawPaintedStars(ctx, px, py, v, time); if (t === '}' && game.progress.seen.hushMap && Math.sin(time * 2 + ty) > 0.6) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(px, py, TILE, TILE); } return; }
-        if (t === 'H') { if (L.tile(tx - 1, ty) !== 'H' && L.tile(tx, ty - 1) !== 'H') this.drawBurrowHouse(ctx, px, py, time, v); return; }
+        if (t === 'H') { if (L.tile(tx - 1, ty) !== 'H' && L.tile(tx, ty - 1) !== 'H') { if (tx === 86 && ty === 30) this.drawPostOffice(ctx, px, py, time); else this.drawBurrowHouse(ctx, px, py, time, v); } return; }
         if (t === 'n') { drawWall(ctx, L, tx, ty, px, py, v); return; }      // (the town sign itself is drawn in drawOver)
         if (t === '|') { this.drawWaterfall(ctx, px, py, time, tx); return; }
         if (t === '_') { this.drawChasm(ctx, L, tx, ty, px, py, time, v); return; }
@@ -278,6 +278,35 @@ const WIDE_THEME = {
         ctx.strokeStyle = 'rgba(200,200,220,0.25)'; ctx.lineWidth = 3;     // a little chimney pipe, with smoke
         ctx.fillStyle = '#4a4a52'; ctx.fillRect(px + 98, py + 4, 10, 20);
         for (let i = 0; i < 3; i++) { const s = (time * 0.4 + i / 3) % 1; circle(ctx, px + 103 + Math.sin(time + i) * 4, py - s * 40, 4 + s * 5, `rgba(210,210,220,${0.3 * (1 - s)})`); }
+    },
+    // the BURROWTOWN POST OFFICE. Granny's letters come here: P.O. Box 9 (it glows when there's mail!)
+    drawPostOffice(ctx, px, py, time) {
+        for (let i = 0; i < 9; i++) { ctx.fillStyle = ['#34303d', '#312d3a', '#37333f'][i % 3]; ctx.fillRect(px + (i % 3) * TILE, py + Math.floor(i / 3) * TILE, TILE, TILE); }
+        ellipse(ctx, px + 72, py + 136, 72, 12, 'rgba(0,0,0,0.3)');
+        rrect(ctx, px + 4, py + 26, 136, 110, 6, '#5e6a78');                  // a square little building
+        rrect(ctx, px, py + 20, 144, 12, 4, '#3a4a6a');                       // the roof ledge
+        rrect(ctx, px + 16, py, 112, 24, 5, '#2b1d12');                       // the sign
+        rrect(ctx, px + 18, py + 2, 108, 20, 4, '#2f4a8a');
+        outlinedText(ctx, 'POST OFFICE', px + 72, py + 12, 12, '#ffd23f');
+        // the wall of P.O. boxes
+        rrect(ctx, px + 10, py + 38, 56, 58, 3, '#3a2a1a');
+        const pr = game.progress, waiting = pr && (WorldMap.newLetter(pr) || (pr.seen.carePackage && pr.soup < 3));
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+            const bx = px + 13 + c * 17.5, by = py + 41 + r * 13.5, ours = r === 2 && c === 2;      // (Box 9!)
+            rrect(ctx, bx, by, 15, 11, 2, ours ? '#e8c050' : '#a8844a');
+            circle(ctx, bx + 12, by + 5.5, 1.3, '#2b1d12');
+            if (ours) { ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(bx + 5.5, by + 6.5, 4, Math.PI, 0); ctx.fill(); ctx.fillStyle = '#f2efe6'; ctx.fillRect(bx + 4.5, by + 6.5, 2, 3); }
+        }
+        if (waiting) { ctx.strokeStyle = `rgba(255,230,100,${0.55 + Math.sin(time * 5) * 0.35})`; ctx.lineWidth = 3; ctx.strokeRect(px + 13 + 35 - 2, py + 41 + 27 - 2, 19, 15); }
+        // a big blue mailbox out front
+        rrect(ctx, px + 20, py + 102, 26, 32, 5, '#2f4a8a'); ctx.fillStyle = '#1a2a4a'; ctx.fillRect(px + 25, py + 110, 16, 3);
+        outlinedText(ctx, 'MAIL', px + 33, py + 122, 8, '#ffffff');
+        // the door (with a little round window)
+        rrect(ctx, px + 80, py + 58, 46, 78, 5, '#5a3a22');
+        rrect(ctx, px + 84, py + 62, 38, 72, 4, '#2f6b8a');
+        circle(ctx, px + 103, py + 80, 9, '#2b1d12'); circle(ctx, px + 103, py + 80, 7, `rgba(255,200,110,${0.75 + Math.sin(time * 2) * 0.12})`);
+        circle(ctx, px + 115, py + 104, 2.5, '#ffd23f');
+        outlinedText(ctx, 'OPEN', px + 103, py + 118, 9, '#ffe066');
     },
     drawTownSign(ctx, px, py) {
         rrect(ctx, px - 70, py + 8, 190, 34, 6, '#2b1d12');
@@ -793,7 +822,11 @@ const WIDE_AREA = {
             const who = WIDE_PEOPLE[m.kind];
             if (who) {
                 const n = new NPC(m.x, m.y, who); game.npcs.push(n);
-                if (who === 'pell') n.mark = () => !!WorldMap.newLetter(game.progress) || (game.progress.seen.carePackage && game.progress.soup < 3);   // a letter (or soup) is waiting!
+                if (who === 'pell') {
+                    n.mark = () => !!WorldMap.newLetter(game.progress) || (game.progress.seen.carePackage && game.progress.soup < 3);   // a letter (or soup) is waiting!
+                    // after the mountain, Dustin's route ends HERE (at the post office)
+                    if (pr.seen.clockRumor) { const d = new NPC(89.5 * TILE, 33.5 * TILE, 'dustin'); d.mark = () => !game.progress.seen[this.dustinStage(game.progress)]; game.npcs.push(d); }
+                }
                 continue;
             }
             let e = null;
@@ -910,13 +943,13 @@ const WIDE_AREA = {
         if (tile === 'E') { game.save(); game.enterArea('inn'); return; }
         if (tile === 'S') { game.openShop(); return; }
 
-        // FAST TRAVEL to Granny's Back Tunnel (not in a fight, and not once the ending has started)
+        // FAST TRAVEL home, to the Underground Home (not in a fight, and not once the ending has started)
         if (Input.hit('t') && !game.bossFight && !(pr.done.capital && !pr.done.ending)) {
-            game.save();
-            pr.mapId = 'surface'; pr.mapNode = 'backtunnel';
+            game.save(); Sound.play('whoosh');
+            if (pr.seen.lakeCamp && !pr.done.granny) { WorldMap.rushToGranny(game); return; }      // SAVE GRANNY!
+            pr.mapId = 'surface'; pr.mapNode = 'home';
             game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 };
-            Sound.play('whoosh');
+            WorldMap.msg = { text: 'Fast travel: the Underground Home! (T = back to the Wide Open)', t: 3 };
             return;
         }
         this.handleTalk(game);
@@ -1089,14 +1122,21 @@ const WIDE_AREA = {
                     game.night = null; game.cinematic = false;
                     pr.seen.lakeCamp = true; game.save();
                     Sound.play('down');
-                    game.showBanner('SAVE GRANNY!', 'Press T: fast travel to the Back Tunnel. HURRY!', 6);
+                    game.showBanner('SAVE GRANNY!', 'Press T: race home to the Underground Home. HURRY!', 6);
                 }); });
             }
         }
     },
 
+    dustinStage(pr) { return !pr.done.clockville ? 'dustinB1' : !pr.done.harbor ? 'dustinB2' : !pr.done.resort ? 'dustinB3' : 'dustinB4'; },
     talkTo(game, n) {
         const pr = game.progress;
+        if (n.who === 'dustin') {
+            const k = this.dustinStage(pr);
+            if (!pr.seen[k]) Dialog.start(STORY[k], () => { pr.seen[k] = true; game.save(); });
+            else Dialog.start([['dustin', pick(['Rain or snow or a sky full of fire, the mail goes through!', 'Box 9. Mushroom sticker. Can\'t miss it.', 'Pell sorts it, I carry it. Teamwork!', 'My feet hurt. The GOOD kind of hurt.'])]]);
+            return;
+        }
         if (n.who === 'rocco' && !pr.seen.clubTip) { Dialog.start(STORY.roccoClub, () => { pr.seen.clubTip = true; game.save(); }); return; }
         if (n.who === 'pell') {
             const L = WorldMap.newLetter(pr);
@@ -1436,7 +1476,7 @@ const WIDE_AREA = {
         if (!pr.seen.hushMap) return 'Talk to Cap\'n Barnacle in Harbor Town';
         if (!pr.done.hush) return 'HUSH CITY: check the map from Barnacle (press N)';
         if (!pr.seen.lakeCamp) return 'Rest up! Make camp by ECHO LAKE when you\'re ready';
-        if (!pr.done.granny) return 'SAVE GRANNY! (T = fast travel to the Back Tunnel)';
+        if (!pr.done.granny) return 'SAVE GRANNY! (T = race home to the Underground Home)';
         if (!pr.done.capital) return 'THE CAPITAL: through Mossbeard\'s roots (Granny\'s giant mushroom)';
         if (!pr.done.ending) return 'THE CRACK IN THE SKY: the President\'s helicopter (the capital tower roof)';
         return 'Explore! (Home is up in the sunshine now)';
@@ -1445,7 +1485,7 @@ const WIDE_AREA = {
     drawHud(ctx, game) {
         const pr = game.progress, left = this.postersLeft(game);
         outlinedText(ctx, `WANTED posters torn down: ${game.posterSpots.length - left} / ${game.posterSpots.length}`, VIEW_W - 16, VIEW_H - 40, 13, left ? '#ffd0a8' : '#b6ff9e', 'right');
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel home (the Underground Home)', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (pr.seen.hushMap) outlinedText(ctx, 'N = Cap\'n Barnacle\'s map', VIEW_W - 16, VIEW_H - 62, 12, 'rgba(216,208,232,0.85)', 'right');
         if (game.glimpse) return;
         if (pr.carryZoom) { const t = game.npcs.find((n) => n.who === 'tilly'); if (t) drawPointer(ctx, game, t, 'Tilly', '#b6ff9e'); }

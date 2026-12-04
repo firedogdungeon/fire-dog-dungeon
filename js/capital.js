@@ -271,7 +271,7 @@ class SlowMossbeard extends NPC {
     draw(ctx, time) { drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing }); if (Math.sin(time * 0.8) > 0.6) outlinedText(ctx, '...hello......', this.x, this.y - 46, 11, '#b6ff9e'); }
 }
 const ROOTS_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: true,
     get music() { return 'spooky'; },
     setup(game) {
         const L = game.level = new Level(ROOTS_1, ROOTS_THEME);
@@ -394,7 +394,7 @@ class FactoryWorker {
     }
 }
 const FACTORY_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: true,
     get music() { return game.clampFight ? 'boss' : 'hush'; },
     setup(game) {
         const L = game.level = new Level(FACTORY_1, FACTORY_THEME);
@@ -715,7 +715,7 @@ const CAPITAL_THEME = {
     },
 };
 const CAPITAL_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: false,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: false,
     get music() { return game.sadMusic ? 'sad' : game.brawl || game.bossFight ? 'boss' : 'hush'; },
     get noHud() { return !!game.brawl; },
     spot(game, key) { if (key === 'tower') return { x: 32.5 * TILE, y: 11 * TILE }; return { x: 32.5 * TILE, y: 26 * TILE }; },
@@ -1120,7 +1120,7 @@ class SittingChief {
     }
 }
 const ROOF_AREA = {
-    node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: false,
+    node: 'home', map: 'surface', look: 'dark', noEmbers: false,
     get music() { return game.bossFight ? 'boss' : null; },
     setup(game) {
         const L = game.level = new Level(ROOF_1, ROOF_THEME);

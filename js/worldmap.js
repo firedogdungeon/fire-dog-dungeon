@@ -23,8 +23,6 @@ const MAP_NODES = {
     jail:    { name: 'Cinder City Jail', x: 880, y: 262, icon: 'jail', area: 'jail', needs: 'hq',
                desc: 'Guards, laser turrets, and a Warden with a BIG key.' },
     // secret places only show up on the map once you find out about them
-    backtunnel: { name: 'The Back Tunnel', x: 70, y: 410, icon: 'tunnel', secret: 'grannyShun',
-                  desc: 'Granny\'s secret meeting spot. Shhh!' },
     tunnels: { name: 'The Secret Tunnels', x: 300, y: 400, icon: 'tunnelDeep', secret: 'carePackage', toMap: 'tunnels', toNode: 'entrance',
                desc: 'Granny\'s grandpa dug these. Press ENTER to go down!' },
 };
@@ -35,8 +33,7 @@ const MAP_PATHS = [
     ['dungeon', 'city', [[590, 560], [590, 320], [610, 275]]],
     ['city', 'hq', [[760, 225], [780, 150]]],
     ['hq', 'jail', [[905, 200]]],
-    ['home', 'backtunnel', [[110, 450]]],
-    ['backtunnel', 'tunnels', [[70, 360], [300, 360]]],
+    ['home', 'tunnels', [[210, 470], [260, 420]]],
 ];
 
 // ---------- THE TUNNEL MAP: three caves between you and the way out ----------
@@ -176,16 +173,30 @@ const WorldMap = {
         });
     },
 
-    // FAST TRAVEL (once you're out of the caves): T zips you to Granny's Back Tunnel
-    // to check your mail... and T again from there zips you back to The Way Out.
+    // FAST TRAVEL (once you're out of the caves): T zips you to the Wide Open
     canFastTravel(game) { return !!game.progress.seen.caveFinale; },
     fastTravel(game) {
-        if (!this.canFastTravel(game)) return;
-        const back = this.mapId === 'surface' && this.at === 'backtunnel';
-        if (back) this.switchMap(game, 'tunnels', 'exit');
-        else this.switchMap(game, 'surface', 'backtunnel');
-        this.msg = { text: back ? 'Fast travel: back to The Way Out!' : 'Fast travel: Granny\'s Back Tunnel! (Check your mail!)', t: 2.5 };
-        Sound.play('whoosh');
+        if (!this.canFastTravel(game) || game.endingSpot()) return;
+        game.save(); Sound.play('whoosh');
+        game.enterArea('wideopen', 'camp');
+        game.showBanner('FAST TRAVEL', 'The Wide Open! (T again = home, to the Underground Home)', 3);
+    },
+
+    // that night, out behind the shelter: Granny's REAL goodbye (and the secret tunnels)
+    grannyMeetup(game) {
+        const p = game.progress;
+        Dialog.start(STORY.carePackage, () => {
+            p.seen.carePackage = true; p.seen.grannyNoteCaves = true;
+            p.soup = Math.max(p.soup, 3); game.save();
+            this.msg = { text: 'The SECRET TUNNELS are on the map now!', t: 3 };
+        });
+    },
+    // SAVE GRANNY! Straight to her house, in the Underground Home
+    rushToGranny(game) {
+        const p = game.progress;
+        const go = () => { p.mapId = 'surface'; p.mapNode = 'home'; this.at = 'home'; game.save(); Sound.play('gate'); game.enterArea('granny'); };
+        if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; go(); });
+        else go();
     },
 
     // go down into the tunnels (or back up to the surface)
@@ -220,59 +231,17 @@ const WorldMap = {
             } else { Sound.play('gate'); game.enterArea('wideopen'); }
             return;
         }
-        if (n.icon === 'home' && p.seen.lakeCamp && !p.done.granny) { Dialog.start(STORY.homeRaid); return; }
         if (n.icon === 'home' && p.done.ending) { Sound.play('gate'); game.enterArea('home'); return; }      // (after the ending, home is up in the sunshine)
         if (n.icon === 'home') {
             if (p.done.jail && !p.seen.grannyShun) {
-                // in front of everybody, Granny has to pretend she doesn't like outlaws...
-                Dialog.start(STORY.grannyShun, () => {
-                    p.seen.grannyShun = true;
-                    game.save();
-                    this.msg = { text: 'The BACK TUNNEL is on the map now!', t: 3 };
-                });
-            } else if (p.done.granny && !p.done.capital) {
-                Sound.play('gate'); game.enterArea('granny', 'home');          // Granny's house is HERE, in the Underground Home
-            } else if (p.seen.lakeCamp && !p.done.granny) {
-                // SAVE GRANNY! (her house, in the Underground Home)
-                if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; game.save(); Sound.play('gate'); game.enterArea('granny'); });
-                else { Sound.play('gate'); game.enterArea('granny'); }
-            } else if (p.done.jail) Dialog.start(STORY.grannyCold);
+                // in front of everybody, Granny has to pretend she doesn't like outlaws... (then, that night: out back)
+                Dialog.start(STORY.grannyShun, () => { p.seen.grannyShun = true; game.save(); this.grannyMeetup(game); });
+            } else if (p.seen.grannyShun && !p.seen.carePackage) this.grannyMeetup(game);      // (older saves)
+            else if (p.done.granny && !p.done.capital) { Sound.play('gate'); game.enterArea('granny', 'home'); }    // Granny's house is HERE
+            else if (p.seen.lakeCamp && !p.done.granny) this.rushToGranny(game);
+            else if (p.done.jail) Dialog.start(STORY.grannyCold);
             else if (p.sparkyJailed) Dialog.start(STORY.grannyJail);
             else Dialog.start(p.done.hq ? STORY.grannyAfterHq : p.done.city ? STORY.grannyAfterCity : p.done.dungeon ? STORY.grannyAfterDungeon : STORY.granny);
-        } else if (n.icon === 'tunnel' && p.done.granny && !p.done.capital) {
-            this.msg = { text: "Granny's house is in the UNDERGROUND HOME. Her giant mushroom is there!", t: 4 };
-        } else if (n.icon === 'tunnel' && p.seen.lakeCamp && !p.done.granny) {
-            // the basket's knocked over... she's in trouble. (Her house is in the Underground Home.)
-            // ...so you RUN: straight to the Underground Home, and to her house
-            const go = () => { p.mapNode = 'home'; this.at = 'home'; game.save(); Sound.play('gate'); game.enterArea('granny'); };
-            if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; go(); });
-            else go();
-        } else if (n.icon === 'tunnel') {
-            // ...but in secret, she helps you!
-            if (!p.seen.carePackage) {
-                Dialog.start(STORY.carePackage, () => {
-                    p.seen.carePackage = true;
-                    p.seen.grannyNoteCaves = true;   // she told you in person, so no letter needed
-                    p.soup = Math.max(p.soup, 3);
-                    game.save();
-                    this.msg = { text: 'The SECRET TUNNELS are on the map now!', t: 3 };
-                });
-            } else if (!p.seen.grannyNoteCaves) {
-                // Granny's first letter: the three caves
-                Dialog.start(STORY.grannyNoteCaves, () => { p.seen.grannyNoteCaves = true; p.soup = Math.max(p.soup, 3); game.save(); Sound.play('heart'); });
-            } else if (p.seen.caveFinale && !p.seen.grannyNoteMountain) {
-                // Granny's next letter: an old friend in the mountains...
-                Dialog.start(STORY.grannyNoteMountain, () => {
-                    p.seen.grannyNoteMountain = true; p.soup = Math.max(p.soup, 3); game.save(); Sound.play('heart');
-                    this.msg = { text: 'Press T to zip back to the Wide Open. Then head NORTH!', t: 4 };
-                });
-            } else if (this.newLetter(p)) {
-                // Granny's next letter
-                const L = this.newLetter(p);
-                Dialog.start(STORY[L.story], () => { p.seen[L.story] = true; if (L.soup) { p.soup = Math.max(p.soup, 3); Sound.play('heart'); } game.save(); });
-            } else if (p.soup < 3) {
-                Dialog.start(STORY.backTunnelSoup, () => { p.soup = 3; game.save(); Sound.play('heart'); });
-            } else Dialog.start(STORY.backTunnelEmpty);
         } else if (n.soon) {
             Dialog.start(STORY[n.story || 'comingSoon']);
         } else if (n.area) {
@@ -288,10 +257,9 @@ const WorldMap = {
         { story: 'grannyNoteHarbor', when: (p) => p.done.clockville, nudge: 'nudgeFriend' },
         { story: 'grannyNoteResort', when: (p) => p.done.harbor },                             // (no nudge)
         { story: 'grannyNoteTV', when: (p) => p.done.resort, nudge: 'nudgeRoots', soup: true },
-        // (story-essential, like the first letter: after the walkie-talkie hears a squad is coming for Granny,
-        //  the back tunnel just says "HELP!" ...and that starts SAVE GRANNY. See enterPlace.)
+        // (they all come to your P.O. Box at the Burrowtown post office. Postmaster Pell hands them over.)
     ],
-    // is there a letter from Granny waiting in the back tunnel?
+    // is there a letter from Granny waiting in your P.O. Box?
     newLetter(p) {
         if (!p || !p.seen || !p.seen.carePackage) return null;
         return this.LETTERS.find((L) => !p.seen[L.story] && L.when(p)) || null;

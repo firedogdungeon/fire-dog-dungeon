@@ -205,7 +205,7 @@ const SPEAKERS = {
     },
     pell: {
         name: 'Postmaster Pell',
-        look: { skin: '#d9a066', hair: '#5a5a5a', hairStyle: 'short', outfit: 'jacket', shirt: '#2f4a8a', accent: '#ffd23f', pants: '#2f4a8a', shoes: '#111', hat: 'cap', mustache: '#5a5a5a' },
+        look: { skin: '#d9a066', hair: '#a8a8a8', hairStyle: 'bald', outfit: 'apron', shirt: '#7a3a4a', accent: '#f2efe6', pants: '#3a3a4a', shoes: '#111', hat: 'none', glasses: true, mustache: '#a8a8a8' },
     },
     sol: {
         name: 'Sol the Star Painter',
@@ -646,9 +646,8 @@ const STORY = {
         ['granny', 'Go on. SHOO. I don\'t talk to outlaws.'],
         ['dana', '...Wow. Okay.'],
         ['narrator', 'Granny turns her back on you. But as she does, a tiny piece of paper falls out of her pocket...'],
-        ['narrator', 'It says: "BACK TUNNEL. TONIGHT. BRING THE DOG. -G"'],
+        ['narrator', 'It says: "OUT BACK. TONIGHT. BRING THE DOG. -G"'],
         ['hero', '...Granny, you sneaky genius.'],
-        ['narrator', 'The BACK TUNNEL is open on the World Map!'],
     ],
     grannyCold: [
         ['granny', 'Hmph. YOU again? I don\'t talk to outlaws.'],
@@ -661,7 +660,7 @@ const STORY = {
 
     // ---- ...but in secret, she sends you off ----
     carePackage: [
-        ['narrator', 'Deep in the back tunnel, one little lantern is glowing...'],
+        ['narrator', 'That night. Out behind the shelter, down a little side tunnel, one lantern is glowing...'],
         ['granny', '{name}! Oh, come here, come here!'],
         ['narrator', 'Granny gives you the biggest hug in the history of hugs.'],
         ['granny', 'I\'m sorry about out there. If people see me helping an outlaw, they\'ll throw me out of the shelter. And then who keeps it running?'],
@@ -682,8 +681,8 @@ const STORY = {
         ['granny', 'And when you come out the other side, into the big open caverns... head NORTH. Up to the mountains.'],
         ['granny', 'An old friend of mine lives up there. He can hide you. Tell him Granny sent you.'],
         ['granny', 'But when you get there? Take a breath first. Look around a little. You\'ve been running a long time.'],
-        ['granny', 'And I\'ll write to you. There\'s a little post office down there, in Burrowtown. Postmaster Pell will hold your letters. With fresh soup. Check your mail, you hear me?'],
-        ['narrator', '(Granny\'s Back Tunnel is always just a press of T away.)'],
+        ['granny', 'And I\'ll write to you. I set you up a P.O. Box at the post office out there, in Burrowtown. Box 9. Postmaster Pell will hold your letters. With fresh soup.'],
+        ['granny', 'Check your mail, you hear me?'],
         ['narrator', 'The SECRET TUNNELS are on your World Map now!'],
         ['granny', 'One more thing. That Commander Gloom...'],
         ['granny', 'I knew him. Before the fire. Back then, he wasn\'t called "Gloom."'],
@@ -693,23 +692,9 @@ const STORY = {
         ['granny', 'Now GO. And {name}... I\'m so proud of you. All three of you.'],
         ['narrator', 'Granny blows out her lantern. When your eyes get used to the dark... she\'s gone.'],
     ],
-    backTunnelSoup: [
-        ['narrator', 'The back tunnel is empty. But there\'s a basket on the ground...'],
-        ['narrator', 'More HEALING SOUP! And a note: "Eat your soup. And stay out of the papers. -G"'],
-    ],
-    // (for players who got the care package BEFORE Granny explained the three caves)
-    grannyNoteCaves: [
-        ['narrator', 'There\'s a basket in the back tunnel. Soup... and a LETTER, in Granny\'s curly handwriting.'],
-        ['granny', '"Dear {name}. I forgot to tell you the most important part! To get out of these tunnels, you have to cross THREE caves."'],
-        ['granny', '"The Drippy Caves. Then the Shivering Dark, which is so dark that even I won\'t go in. Then the Rumbly Caverns. Nobody knows what\'s rumbling."'],
-        ['granny', '"Get through all three, and the tunnels open up. Then you can climb back up into the world, anywhere you like."'],
-        ['granny', '"It won\'t be safe. There\'s still the fire, and there will be people chasing you, more of them every day. But out there you\'ll have room to roam... and a head start."'],
-        ['granny', '"I\'ll keep leaving notes right here. Check your mail! Love, G.   P.S. Eat your soup."'],
-        ['narrator', 'Your HEALING SOUP is filled back up!'],
-    ],
     // ---- Granny keeps writing (one after every big adventure) ----
     grannyNoteClock: [
-        ['narrator', 'A new letter in the back tunnel, tied to a jar of soup with string.'],
+        ['narrator', 'A new letter in your P.O. Box, tied to a jar of soup with string.'],
         ['granny', '"Dear {name}. Mossbeard tells me you made it over the mountain. I KNEW he\'d look after you. He owes me forty years of birthday cards."'],
         ['granny', '"I hear you\'re headed for an old clock town where every clock is stuck. Be polite to the old folks there. Old folks notice things."'],
         ['granny', '"P.S. Eat your soup. Love, G."'],
@@ -730,7 +715,7 @@ const STORY = {
         ['granny', '"P.S. No soup this time, the shelter ran out of mushrooms. I\'m working on it. Love, G."'],
     ],
     grannyNoteTV: [
-        ['narrator', 'A letter in the back tunnel. The paper is a little crumpled, like somebody held it too tight.'],
+        ['narrator', 'A letter in your P.O. Box. The paper is a little crumpled, like somebody held it too tight.'],
         ['granny', '"Dear {name}. I saw the television. Everybody in the shelter did. They say you three attacked a poor, beloved baboon."'],
         ['granny', '"I don\'t believe it for one second. I know you. And I know a set-up when I see one."'],
         ['granny', '"Keep your heads down. Stay off the roads. And when this is all over, I am making EVERY one of you pancakes."'],
@@ -740,15 +725,12 @@ const STORY = {
     ],
     nudgeFriend: [
         ['dana', 'Hey. Has anybody heard from your Granny lately? It\'s been a while.'],
-        ['lizard', 'Maybe she sent soup. Soup is a kind of letter. A DELICIOUS letter.'],
+        ['lizard', 'Maybe she mailed soup. To the post office. Soup is a kind of letter. A DELICIOUS letter.'],
     ],
     nudgeRoots: [
         ['narrator', 'A little root pokes out of the ground by your feet. It wiggles. A tiny, creaky voice comes out of it...'],
         ['mossbeard', '*creak* ...Psst. Mossbeard here. The roots tell me a certain Hazel sent you a letter. Burrowtown post office. That\'s all. Carry on. *creak*'],
         ['lizard', '...Did a ROOT just talk to us?'],
-    ],
-    backTunnelEmpty: [
-        ['narrator', 'The back tunnel is quiet. No new letter yet. Somewhere far away, you can smell mushroom soup.'],
     ],
     secretTunnels: [
         ['narrator', 'The secret tunnels go down... and down... and DOWN.'],
@@ -762,7 +744,7 @@ const STORY = {
         ['hero', 'Drippy, Shivering, Rumbly. How bad can it be?'],
         ['dog', 'Woof! (Smells like adventure. And mushrooms.)'],
         ['dana', 'At least Gloom\'s Shades won\'t find us down here.'],
-        ['narrator', 'This is the TUNNEL MAP. Walk to a place and press ENTER. The Tunnel Entrance takes you back up to the surface (and Granny\'s Back Tunnel).'],
+        ['narrator', 'This is the TUNNEL MAP. Walk to a place and press ENTER. The Tunnel Entrance takes you back up to the surface (and the Underground Home).'],
     ],
     cavesArrive: [
         ['narrator', 'The Drippy Caves. Everything down here is green, gooey, and dripping.'],
@@ -1068,7 +1050,7 @@ const STORY = {
         ['lizard', 'WHEREVER we want? Is there a snack bar? Can we go to the snack bar?'],
         ['hero', 'Granny said: once we\'re out, head NORTH. To the mountains.'],
         ['dana', 'She also said take a breath first.'],
-        ['narrator', 'TIP: Granny\'s letters (and soup!) come to the POST OFFICE in Burrowtown now. Postmaster Pell holds them for you.'],
+        ['narrator', 'TIP: Granny\'s letters (and soup!) come to your P.O. BOX at the post office in BURROWTOWN (east). Postmaster Pell holds them for you.'],
         ['narrator', 'TIP: Out here, monsters WANDER around. You don\'t have to fight them! Run far enough away and they\'ll give up and go home. (Bosses never give up.)'],
     ],
     wideSign: [
@@ -1085,7 +1067,7 @@ const STORY = {
     mountainEarly: [
         ['hero', 'A trail going way, WAY up...'],
         ['dana', 'Hold on. Before we go climbing anything, let\'s check the mail. She said she\'d write.'],
-        ['narrator', 'TIP: Press T to fast travel to Granny\'s Back Tunnel.'],
+        ['narrator', 'TIP: Granny\'s letters come to your P.O. Box, at the post office in Burrowtown.'],
     ],
     mountainGo: [
         ['dana', 'This is it. The trail to the mountains. Her old friend is up there somewhere.'],
@@ -1398,6 +1380,37 @@ const STORY = {
         ['lizard', '*stares at the syrup*'],
         ['hero', 'Steve. It says "DON\'T."'],
         ['lizard', 'It says DON\'T... yet.'],
+    ],
+    // ---- DUSTIN, back on his route (after the mountain): the end of the line is the Burrowtown post office ----
+    dustinB1: [
+        ['dustin', 'Well, look who it is! Trail\'s clear, thanks to you three. I got my whole route back.'],
+        ['dustin', 'Mt. Mushroom, Clockville, all the little stops... and it ends right here. Burrowtown P.O.'],
+        ['dustin', 'Box 9\'s yours, by the way. Mushroom sticker. Somebody writes to you more than anybody writes ANYBODY.'],
+        ['hero', 'That\'s Granny.'],
+        ['dustin', 'Figured. Every letter smells like soup.'],
+        ['dustin', 'Go find that clockmaker. If he gives you a hard time, tell him the mailman says hi.'],
+    ],
+    dustinB2: [
+        ['dustin', 'So? The clockmaker. Was he cracked?'],
+        ['hero', 'Nope. He saw the whole thing.'],
+        ['dustin', 'Ha! I KNEW it.'],
+        ['dustin', 'He mailed me a thank-you card. Took me a minute to figure out what it was. Nobody ever SENDS the mailman anything.'],
+        ['dog', '*wag wag wag*'],
+    ],
+    dustinB3: [
+        ['dustin', 'Heard what you found in Harbor Town. A whole mill, typing letters nobody really wrote.'],
+        ['dustin', '...I carried those. Sacks of them. Up the mountain, down the mountain.'],
+        ['dana', 'You didn\'t know.'],
+        ['dustin', 'No. But I should have noticed. Hundreds of letters, all in the same handwriting.'],
+        ['dustin', 'From now on, I read the return address.'],
+    ],
+    dustinB4: [
+        ['dustin', 'Saw the TV thing. With the baboon. Whole town did.'],
+        ['dustin', 'Funny. Folks talked about it all day. Not one of them wrote it down and mailed it.'],
+        ['dustin', 'Your Granny, though? Still writing. Every single week.'],
+        ['lizard', 'Does she ever mention me?'],
+        ['dustin', '...She asks if you\'re eating.'],
+        ['lizard', '*sniff* She CARES.'],
     ],
     dustinEarly: [
         ['dustin', 'Dustin, mail carrier. Rain or snow or a sky full of fire, the mail goes through!'],
@@ -1801,7 +1814,7 @@ const STORY = {
         ['rhonda', 'Rhonda. I build houses. Out of rock, crates, an old door... a whole house out of a bathtub, once.'],
         ['rhonda', 'Three new families moved down today. Three! I need more crates. And more coffee.'],
     ],
-    pellLetter: [['pell', 'Ah! You\'re the ones with the soup lady. Letter for you. Smells like mushrooms.']],
+    pellLetter: [['pell', 'Box 9! The soup lady\'s box. There\'s a letter in it. Smells like mushrooms.']],
     pellSoup: [['pell', 'No letters today. But she sent a jar of soup. She ALWAYS sends soup.'], ['narrator', 'Your HEALING SOUP is filled back up!']],
     pellTalk: [
         ['pell', 'Postmaster Pell. Mail goes UP, mail comes DOWN. Lately, it\'s mostly coming down.'],
@@ -2403,7 +2416,7 @@ const STORY = {
         ['dog', '*sniffs the staff* ...woof. (It smells like... old clocks?)'],
     ],
 
-    // ---- Granny's next letter (Back Tunnel) ----
+    // ---- Granny's next letter (P.O. Box 9, Burrowtown) ----
     grannyNoteMountain: [
         ['narrator', 'A letter from Granny. Soup, too.'],
         ['granny', '"Dear {name}. You made it through all three caves! I heard it through the mushrooms. (Don\'t ask.)"'],

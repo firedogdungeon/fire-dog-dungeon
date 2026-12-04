@@ -682,7 +682,7 @@ const MOUNT_AREA = {
         }
         if (L.tileAt(p.x, p.y + 8) === 'Q') { game.save(); game.enterArea('wideopen', 'trail'); return; }
 
-        // FAST TRAVEL to Granny's Back Tunnel
+        // FAST TRAVEL to the Wide Open
         if (Input.hit('t')) {
             game.fastTravel();
             return;
@@ -1047,6 +1047,7 @@ const SNOWINN_AREA = {
         for (const m of L.monsterSpawns) {
             const who = this.people[m.kind];
             if (!who) continue;
+            if (who === 'dustin' && game.progress.seen.clockRumor) continue;      // (he's back on his route: find him at the Burrowtown post office)
             const n = who === 'gus' ? new SuperFan(m.x, m.y) : new NPC(m.x, m.y, who);
             if (who === 'hattie') n.talkRange = 110;       // you talk to her across the desk
             game.npcs.push(n);

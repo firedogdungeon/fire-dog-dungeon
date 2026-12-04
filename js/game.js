@@ -282,7 +282,7 @@ const game = {
         if (this.bossFight || this.cinematic || Dialog.active) { if (p) FloatText.add(p.x, p.y - 50, 'No fast travel in the middle of a fight!', '#ffd0a8', 14); return; }
         this.save(); Sound.play('whoosh');
         this.enterArea('wideopen', 'camp');
-        this.showBanner('FAST TRAVEL', 'The Wide Open! (T again = Granny\'s Back Tunnel)', 3);
+        this.showBanner('FAST TRAVEL', 'The Wide Open! (T again = home, to the Underground Home)', 3);
     },
     // after the capital, the story is a straight line. This says where on it you are.
     endingSpot() {

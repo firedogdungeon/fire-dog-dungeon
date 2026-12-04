@@ -15,17 +15,13 @@ Object.assign(SPEAKERS, {
 });
 
 Object.assign(STORY, {
-    // ---- the Back Tunnel: Granny's mail basket... ----
+    // ---- home, in a hurry: Granny's in trouble ----
     helpLetter: [
-        ['narrator', 'The basket in the back tunnel is knocked over. Soup spilled everywhere.'],
+        ['narrator', 'The Underground Home. The shelter door is hanging open. A pot of soup, tipped over on the step.'],
         ['narrator', 'And on the wall, scratched in a hurry with a soup spoon: HELP!'],
-        ['narrator', 'Boot prints. Lots of them. All heading the same way: toward the Underground Home.'],
-        ['dana', 'Her house. They\'re already there.'],
+        ['narrator', 'Boot prints. Lots of them. All heading down the street, toward Granny\'s house.'],
+        ['dana', 'They\'re already there.'],
         ['hero', 'Granny.'],
-    ],
-    homeRaid: [
-        ['narrator', 'The shelter door is locked. Inside: boots, and a lot of shouting.'],
-        ['dana', 'Not the front. The back tunnel. Go!'],
     ],
     grannyRaidArrive: [
         ['narrator', 'The Underground Home. The tunnel to Granny\'s house. Lanterns knocked over. Boot prints everywhere. Every door on the street is shut tight.'],
