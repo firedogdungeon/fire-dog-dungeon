@@ -238,13 +238,19 @@ class NPC {
     update(dt, game) {
         this.t += dt;
         const p = game.player;
+        // walking somewhere? (for little scenes: "walk over to the group")
+        if (this.walkTo) {
+            const d = dist(this, this.walkTo);
+            if (d > 6) { const a = angleTo(this, this.walkTo), sp = Math.min(d, 140 * dt); this.x += Math.cos(a) * sp; this.y += Math.sin(a) * sp; this.facing = a; this.moving = true; this.walkT = (this.walkT || 0) + dt; return; }
+            this.walkTo = null; this.moving = false;
+        }
         if (dist(this, p) < 150) this.facing = angleTo(this, p);
         // you can't walk through people
         const d = dist(this, p), overlap = this.r + p.r - d;
         if (overlap > 0 && d > 0) moveAndCollide(p, (p.x - this.x) / d * overlap, (p.y - this.y) / d * overlap, game.level);
     }
     draw(ctx, time) {
-        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing });
+        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, moving: this.moving, walkT: this.walkT });
         if (this.who === 'bunnygirl') drawClover(ctx, this.x + 14, this.y + 2, time, Math.cos(this.facing) < 0 ? -1 : 1, 1.5);   // Nora ALWAYS has Clover
         if (this.mark && this.mark()) outlinedText(ctx, '!', this.x, this.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
         if (this.who === 'hotdog') {           // Hank's hot dog cart

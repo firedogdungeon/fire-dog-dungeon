@@ -12,7 +12,7 @@
 //                    through Dana. Talk to Mossbeard through Granny's giant mushroom!
 //
 //  Granny's tunnel letters:
-//    #  rock   .  floor   ,  dirt path   X  back to the Back Tunnel
+//    #  rock   .  floor   ,  dirt path   X  back out to the Underground Home
 //    O  Granny's front door   u  the rug   b  bookshelf   f  fireplace   p  the soup pot
 //    t  table   g  Granny's rocking chair   e  bed   M  her GIANT glowing mushroom
 //    c  crates   L  lanterns   1 guard   2 riot guard   F  Warden Knuckles
@@ -93,7 +93,7 @@ const GRANNY_THEME = {
         }
         if (L.tile(tx, ty - 1) === '#') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px, py, TILE, 10); }
         if (t === 'u') { ctx.fillStyle = (tx + ty) % 2 ? '#8a3a4a' : '#7a3242'; ctx.fillRect(px, py, TILE, TILE); if (v % 3 === 0) circle(ctx, px + 24, py + 24, 6, '#c9a24a'); }
-        if (t === 'X' && L.tile(tx, ty - 1) !== 'X') outlinedText(ctx, '<- the Back Tunnel', px + 6, py + 14, 11, '#9be7ff', 'left');
+        if (t === 'X' && L.tile(tx, ty - 1) !== 'X') outlinedText(ctx, '<- the Underground Home', px + 6, py + 14, 11, '#9be7ff', 'left');
         if (t === 'O' || t === 'Z') {          // Granny's round front door
             ctx.fillStyle = '#2a1a10'; ctx.fillRect(px, py, TILE, TILE);
             if (t === 'Z') { rrect(ctx, px + 4, py, 40, TILE, 4, '#7a4a2a'); circle(ctx, px + 34, py + 24, 3, '#ffd23f'); }
@@ -122,7 +122,7 @@ class GrannyNPC extends NPC {
     constructor(x, y) { super(x, y, 'granny'); this.tied = true; }        // (tied = "on guard", until you beat the Warden)
     update(dt, game) { this.t += dt; if (!this.tied) super.update(dt, game); else if (game.boss && !game.boss.dead) this.facing = angleTo(this, game.boss); }
     draw(ctx, time) {
-        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing });
+        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, moving: this.moving, walkT: this.walkT });
         if (this.tied) {
             // her rolling pin, held up high
             ctx.save(); ctx.translate(this.x + 12, this.y - 18 + Math.sin(time * 4) * 2); ctx.rotate(-0.6);
@@ -155,7 +155,7 @@ const BUNNY_GIRL_LOOK = { skin: '#ffdbb5', hair: '#ff7b2e', hairStyle: 'curly', 
 class BunnyGirl extends NPC {
     constructor(x, y) { super(x, y, 'bunnygirl'); }
     draw(ctx, time) {
-        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing });
+        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, moving: this.moving, walkT: this.walkT });
         // CLOVER, held up in her arms (big enough to see!)
         drawClover(ctx, this.x + 14, this.y + 2, time, Math.cos(this.facing) < 0 ? -1 : 1, 1.5);
         if (game.granny && game.granny.tied && Math.sin(time * 1.7 + 1) > 0.8) outlinedText(ctx, '*hugs Clover tight*', this.x, this.y - 42, 11, '#ffd0a8');
@@ -421,6 +421,11 @@ const GRANNY_AREA = {
     update(game, dt) {
         const L = game.level, p = game.player, pr = game.progress, B = game.boss, S = game.swarmDef;
         if (game.night) { this.updateNight(game, dt); return; }
+        if (game.waitWalk) {          // waiting for Granny and Nora to walk over (then the talk starts)
+            const W = game.waitWalk; W.t += dt;
+            if (W.t > 4 || W.who.every((n) => !n.walkTo)) { game.waitWalk = null; W.then(); }
+            return;
+        }
         if (game.bubble) { this.updateBubble(game, dt); }
         if (game.cinematic) return;
         leashMonsters(game, dt);
@@ -456,7 +461,7 @@ const GRANNY_AREA = {
         if (game.bossFight) return;
         // ---- HOLD THE TUNNEL ----
         if (S) { this.updateSwarm(game, dt); return; }
-        if (L.tileAt(p.x, p.y) === 'X') { game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap(); return; }
+        if (L.tileAt(p.x, p.y) === 'X') { game.save(); pr.mapId = 'surface'; pr.mapNode = 'home'; game.goToMap(); return; }
         if (Input.hit('t')) { game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap(); return; }
         // ---- the planning (Jupiter's spell + the Mossbeard call) ----
         if (game.bubble) return;
@@ -583,7 +588,10 @@ const GRANNY_AREA = {
             }
             Dialog.start(STORY[c[0]], () => { c[1](); game.save(); next(); });
         };
-        next();
+        // Granny and Nora (with Clover) come out and walk over to everybody first
+        const p = game.player, who = game.npcs.filter((n) => n === game.granny || n instanceof BunnyGirl);
+        who.forEach((n, i) => { n.walkTo = { x: p.x + 60 + i * 44, y: p.y + (i ? 30 : -20) }; });
+        if (who.length) game.waitWalk = { t: 0, who, then: next }; else next();
     },
     updateBubble(game, dt) {
         const B = game.bubble, p = game.player, pr = game.progress;

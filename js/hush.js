@@ -117,49 +117,49 @@ const QUIET_1 = [
     '#........................#',
     '###########XXXX###########'
 ];
-const STAIRS_1 = [
+const STAIRS_1 = [      // (each floor is a little maze of crates now)
     '################',
     '##RRR###########',
     '##RRR###########',
     '##RRR###########',
     '##===###########',
     '##===###########',
-    '#..............#',
-    '#..............#',
-    '#...c..........#',
-    '#........c.....#',
-    '#..............#',
-    '#..............#',
-    '#..............#',
-    '###########===##',
-    '###########===##',
-    '###########===##',
-    '#..............#',
-    '#..............#',
-    '#...........c..#',
-    '#....c.........#',
-    '#..............#',
-    '#..............#',
-    '#..............#',
-    '##===###########',
-    '##===###########',
-    '##===###########',
-    '#..............#',
-    '#..............#',
-    '#..c...........#',
-    '#........c.....#',
-    '#..............#',
-    '#..............#',
-    '#..............#',
-    '###########===##',
-    '###########===##',
-    '###########===##',
-    '#..............#',
-    '#..............#',
+    '#....c....c....#',
+    '#.cc.c.cc.c.cc.#',
+    '#..c...c....c..#',
+    '#c.cccc.cccc.c.#',
+    '#.....c....c...#',
+    '#.ccc.c.cc.c.cc#',
     '#.....c........#',
-    '#...........c..#',
-    '#......P.......#',
-    '#..............#',
+    '###########===##',
+    '###########===##',
+    '###########===##',
+    '#.c.......c....#',
+    '#.c.ccc.c.c.cc.#',
+    '#.c...c.c...c..#',
+    '#.ccc.c.cccc.c.#',
+    '#.....c......c.#',
+    '#.ccccc...cc.c.#',
+    '#.........c....#',
+    '##===###########',
+    '##===###########',
+    '##===###########',
+    '#.....c........#',
+    '#.cc..c.ccccc..#',
+    '#..c..c.....c..#',
+    '#c.c.cccc.c.c.c#',
+    '#..c......c....#',
+    '#.ccccc.c.cccc.#',
+    '#.......c......#',
+    '###########===##',
+    '###########===##',
+    '###########===##',
+    '#..cc.....c....#',
+    '#.....cc..c.cc.#',
+    '#.ccc..c..c..c.#',
+    '#...c..c.ccc.c.#',
+    '#.c.c..P.....c.#',
+    '#.c..c....cc...#',
     '#######ee#######',
     '#######..#######'
 ];
@@ -387,7 +387,7 @@ const Panel = {
 
     // ---- STEVE'S TONGUE: grab the walkie off the rocking shelf ----
     //   LEFT/RIGHT = aim   SPACE = SHLURP!   (aim where it's GOING to be)
-    openTongue(o) { this.kind = 'tongue'; this.o = o; this.t = 0; this.aim = -Math.PI / 2; this.shot = null; this.tries = 0; this.got = null; this.say = 'Steve: "Okay. Okay okay okay. I can do this."'; this.doneT = 0; },
+    openTongue(o) { this.kind = 'tongue'; this.o = o; this.t = 0; this.aim = -Math.PI / 2; this.shot = null; this.tries = 0; this.got = null; this.gone = []; this.say = 'Steve: "Okay. Okay okay okay. I can do this."'; this.doneT = 0; },
     shelfX() { return VIEW_W / 2 + Math.sin(this.t * 1.15) * 170 + Math.sin(this.t * 2.7) * 30; },
     updateTongue(dt) {
         const o = this.o;
@@ -409,14 +409,14 @@ const Panel = {
             const wx = this.shelfX(), wy = 150;
             if (Math.hypot(tip.x - wx, tip.y - wy) < 26) { S.out = false; S.grab = 'walkie'; Sound.play('freed'); return; }
             // ...or something else on the shelves
-            for (const it of TONGUE_JUNK) { const ix = this.shelfX() + it.dx, iy = it.y; if (Math.hypot(tip.x - ix, tip.y - iy) < 22) { S.out = false; S.grab = it; Sound.play('squeak'); return; } }
+            for (const it of TONGUE_JUNK) { if (this.gone.includes(it)) continue; const ix = this.shelfX() + it.dx, iy = it.y; if (Math.hypot(tip.x - ix, tip.y - iy) < 22) { S.out = false; S.grab = it; Sound.play('squeak'); return; } }
             if (S.len > 520 || tip.y < 40) { S.out = false; S.grab = null; Sound.play('bonk'); }
             return;
         }
         S.len -= 1100 * dt;
         if (S.len > 0) return;
         if (S.grab === 'walkie') { this.say = 'Steve: "*SHLURP* ...GOT IT! I got it! Nobody said it was SLIMY! ...Oh. That\'s me."'; this.doneT = 2.2; Sound.play('win'); this.got = 'walkie'; }
-        else if (S.grab) this.say = 'Steve: "' + S.grab.say + '"';
+        else if (S.grab) { this.say = 'Steve: "' + S.grab.say + '"'; this.gone.push(S.grab); }      // (it's off the shelf now, for good)
         else this.say = 'Steve: "' + pick(['*SHLURP* ...missed.', 'My tongue is TIRED.', 'Hold STILL, shelf!']) + '"' + (this.tries >= 3 ? '   Doc: "Aim where it WILL be. Not where it IS."' : '');
         this.shot = null;
     },
@@ -431,7 +431,7 @@ const Panel = {
         rrect(ctx, -150, 0, 300, 14, 3, '#7a5236'); ctx.fillStyle = '#5a3a22'; ctx.fillRect(-4, 14, 8, 30);
         ctx.restore();
         // stuff on the shelf
-        for (const it of TONGUE_JUNK) { if (this.shot && this.shot.grab === it && !this.shot.out) continue; it.draw(ctx, sx + it.dx, it.y, time); }
+        for (const it of TONGUE_JUNK) { if (this.gone.includes(it) || (this.shot && this.shot.grab === it && !this.shot.out)) continue; it.draw(ctx, sx + it.dx, it.y, time); }
         if (!(this.got || (this.shot && this.shot.grab === 'walkie' && !this.shot.out))) {
             rrect(ctx, sx - 12, 130, 24, 36, 4, '#2b2b33'); ctx.fillStyle = '#8a8a94'; ctx.fillRect(sx + 6, 110, 3, 22); circle(ctx, sx + 7.5, 108, 3, '#ff4d3a');
             outlinedText(ctx, 'PRES. ONLY', sx, 176, 8, '#ffffff');
@@ -503,6 +503,7 @@ function drawTinyCoat(ctx, x, y, time) {
 //   DASH    - watch the dotted line, then get out of the way!
 //   EYE BEAM - a red beam that SWEEPS around. Duck behind rubble or run past it.
 // At half health the cape rips off... and there's METAL under there.
+const ROBO_GLITCH = ['ERROR. ERROR.', 'IS THAT THE— IS THAT THE— IS THAT THE—', '*BZZZRT*', 'DESTROY. DESTROY. *click* DESTROY.', 'SURRENDER, OUT— OUT— OUTLAWS.', 'HA. HA. HA. HA. HA. HA.'];
 const ROBO_TAUNTS = ['Is that the best you can do?', '*click* Is that the best you can do?', 'Surrender, outlaws.', '*bzzt* ...outlaws.', 'Is that the best— *click*', 'HA. HA. HA.'];
 class RobotGloom extends Monster {
     constructor(x, y) {
@@ -537,8 +538,13 @@ class RobotGloom extends Monster {
             this.ripped = true; Sound.play('clank'); game.shake = 8;
             for (let i = 0; i < 16; i++) Particles.add({ x: this.x + rand(-20, 20), y: this.y - 20, vx: rand(-200, 200), vy: rand(-220, 0), life: 0.9, size: 5, color: '#5a1f8a', drag: 2 });
             FloatText.add(this.x, this.y - 80, '*RRRIP* ...CLANK.', '#ffffff', 18);
+            this.state = 'rip'; this.vx = this.vy = 0; game.shots = game.shots.filter((sh) => sh.team !== 'bad');
+            return;
         }
-        if (this.sayT <= 0) { this.sayT = rand(5, 8); FloatText.add(this.x, this.y - 74, pick(ROBO_TAUNTS), '#d38bff', 15); }
+        if (this.state === 'rip') return;          // (waiting for everybody to realize what it is)
+        // BERSERK: it's malfunctioning. Sparks everywhere, and it hurts to touch.
+        if (this.berserk && Math.random() < dt * 10) Particles.add({ x: this.x + rand(-20, 20), y: this.y - 40 + rand(-16, 16), vx: rand(-160, 160), vy: rand(-200, -40), life: 0.4, size: 3, color: pick(['#ffe066', '#ff4d3a', '#ffffff']), glow: true });
+        if (this.sayT <= 0) { this.sayT = rand(this.berserk ? 2.5 : 5, this.berserk ? 4 : 8); FloatText.add(this.x, this.y - 74, pick(this.berserk ? ROBO_GLITCH : ROBO_TAUNTS), this.berserk ? '#ff6a5a' : '#d38bff', 15); }
         this.vx = this.vy = 0;
         switch (this.state) {
             case 'float': {
@@ -546,7 +552,16 @@ class RobotGloom extends Monster {
                 const d = dist(this, p);
                 const s = d < 170 ? -90 : d > 290 ? 80 : 0, side = Math.sin(this.t * 1.1) * 80;
                 this.vx = Math.cos(a) * s + Math.cos(a + Math.PI / 2) * side; this.vy = Math.sin(a) * s + Math.sin(a + Math.PI / 2) * side;
-                if (this.timer <= 0) {
+                if (this.timer <= 0 && this.berserk) {
+                    // malfunctioning: random moves, faster, and some brand new ones
+                    let m; do { m = pick(['volley', 'dash', 'beam', 'sparks', 'glitch']); } while (m === this.lastMove);
+                    this.lastMove = m;
+                    if (m === 'volley') { this.state = 'volleyWarn'; this.timer = 0.55; }
+                    else if (m === 'dash') { this.state = 'dashWarn'; this.timer = 0.65; this.dashes = 3; this.dashA = a; }
+                    else if (m === 'beam') { this.state = 'beamWarn'; this.timer = 0.8; this.beamDir = Math.random() < 0.5 ? 1 : -1; this.beamA = a - this.beamDir * 1.3; Sound.play('charge'); }
+                    else if (m === 'sparks') { this.state = 'sparks'; this.timer = 1.8; this.sparkT = 0; Sound.play('charge'); }
+                    else { this.state = 'glitch'; this.timer = 0.7; }
+                } else if (this.timer <= 0) {
                     this.moves++;
                     const m = this.moves % 3;
                     if (m === 1) { this.state = 'volleyWarn'; this.timer = 0.8; }
@@ -557,6 +572,11 @@ class RobotGloom extends Monster {
             }
             case 'volleyWarn':
                 if (this.timer <= 0) {
+                    if (this.berserk) {          // a whole RING of orbs, plus a few aimed right at you
+                        for (let i = 0; i < 14; i++) game.shots.push(new Shot(this.x, this.y - 20, a + (i / 14) * Math.PI * 2 + 0.1, { speed: 190, team: 'bad', damage: 1, kind: 'orb', r: 8, life: 3.2, color: '#ff8a6a' }));
+                        for (let i = -1; i <= 1; i++) game.shots.push(new Shot(this.x, this.y - 20, a + i * 0.18, { speed: 260, team: 'bad', damage: 1, kind: 'orb', r: 8, life: 3, color: '#b48cff' }));
+                        Sound.play('orb'); this.state = 'float'; this.timer = rand(0.8, 1.2); break;
+                    }
                     const n = this.ripped ? 7 : 5;
                     for (let i = 0; i < n; i++) game.shots.push(new Shot(this.x, this.y - 20, a + (i - (n - 1) / 2) * 0.24, { speed: 200, team: 'bad', damage: 1, kind: 'orb', r: 8, life: 3, color: '#b48cff' }));
                     Sound.play('orb'); this.state = 'float'; this.timer = rand(1.1, 1.6);
@@ -569,23 +589,39 @@ class RobotGloom extends Monster {
             case 'dash':
                 this.vx = Math.cos(this.dashA) * 560; this.vy = Math.sin(this.dashA) * 560;
                 if (Math.random() < 0.6) Particles.add({ x: this.x, y: this.y - 10, life: 0.3, size: 4, color: '#ffe066', glow: true });
-                if (this.timer <= 0) { this.state = 'tired'; this.timer = 1.5; FloatText.add(this.x, this.y - 60, '*whirrrr...* REBOOTING', '#9be7ff', 14); }
+                if (this.timer <= 0 && this.berserk && --this.dashes > 0) { this.state = 'dashWarn'; this.timer = 0.45; this.dashA = a; break; }
+                if (this.timer <= 0) { this.state = 'tired'; this.timer = this.berserk ? 1.8 : 1.5; FloatText.add(this.x, this.y - 60, this.berserk ? '*BZZT* ...OVERHEATING...' : '*whirrrr...* REBOOTING', '#9be7ff', 14); }
                 break;
             case 'tired':
                 if (this.timer <= 0) { this.state = 'float'; this.timer = 1; }
                 break;
             case 'beamWarn':
-                if (this.timer <= 0) { this.state = 'beam'; this.timer = this.ripped ? 2.0 : 1.6; Sound.play('laser'); }
+                if (this.timer <= 0) { this.state = 'beam'; this.timer = this.berserk ? 2.6 : this.ripped ? 2.0 : 1.6; Sound.play('laser'); }
                 break;
             case 'beam': {
-                this.beamA += this.beamDir * dt * (this.ripped ? 1.7 : 1.5);
-                const len = rayLength(game.level, this.x, this.y - 30, this.beamA, 520);
-                const end = { x: this.x + Math.cos(this.beamA) * len, y: this.y - 30 + Math.sin(this.beamA) * len };
-                if (distToSegment(p, { x: this.x, y: this.y - 30 }, end) < p.r + 6) p.hurt(1, this.x, this.y, game);
-                for (const f of partyFriends(game)) if (distToSegment(f, { x: this.x, y: this.y - 30 }, end) < f.r + 6) hurtFriend(f, 1, this.x, this.y, game);
-                if (this.timer <= 0) { this.state = 'float'; this.timer = rand(1.2, 1.8); }
+                this.beamA += this.beamDir * dt * (this.berserk ? 1.9 : this.ripped ? 1.7 : 1.5);
+                for (const ba of this.berserk ? [this.beamA, this.beamA + Math.PI] : [this.beamA]) {
+                    const len = rayLength(game.level, this.x, this.y - 30, ba, 520);
+                    const end = { x: this.x + Math.cos(ba) * len, y: this.y - 30 + Math.sin(ba) * len };
+                    if (distToSegment(p, { x: this.x, y: this.y - 30 }, end) < p.r + 6) p.hurt(1, this.x, this.y, game);
+                    for (const f of partyFriends(game)) if (distToSegment(f, { x: this.x, y: this.y - 30 }, end) < f.r + 6) hurtFriend(f, 1, this.x, this.y, game);
+                }
+                if (this.timer <= 0) { this.state = 'float'; this.timer = this.berserk ? rand(0.8, 1.2) : rand(1.2, 1.8); }
                 break;
             }
+            case 'sparks':          // sparks spray out every which way
+                this.sparkT -= dt;
+                if (this.sparkT <= 0) { this.sparkT = 0.11; game.shots.push(new Shot(this.x, this.y - 30, rand(0, Math.PI * 2), { speed: rand(170, 250), team: 'bad', damage: 1, kind: 'orb', r: 6, life: 2.4, color: '#ffe066' })); Sound.play('zap'); }
+                if (this.timer <= 0) { this.state = 'float'; this.timer = 0.9; }
+                break;
+            case 'glitch':          // it flickers... and pops up somewhere else
+                if (this.timer <= 0) {
+                    const L = game.level; let tries = 0, nx, ny;
+                    do { nx = p.x + rand(-260, 260); ny = p.y + rand(-200, 200); tries++; } while ((L.isSolid(Math.floor(nx / TILE), Math.floor(ny / TILE)) || !L.inArena(nx, ny, 20) || dist({ x: nx, y: ny }, p) < 150) && tries < 30);
+                    if (tries < 30) { poof(this.x, this.y, 0.7, ['#ff4d3a', '#c9c9d9']); this.x = nx; this.y = ny; poof(this.x, this.y, 0.7, ['#ff4d3a', '#c9c9d9']); Sound.play('whoosh'); }
+                    this.state = 'volleyWarn'; this.timer = 0.4;
+                }
+                break;
         }
         this.physics(dt, game);
     }
@@ -602,11 +638,15 @@ class RobotGloom extends Monster {
             ctx.globalCompositeOperation = 'lighter';
             ctx.strokeStyle = this.state === 'beam' ? 'rgba(255,60,40,0.9)' : `rgba(255,60,40,${0.15 + Math.sin(time * 25) * 0.1})`;
             ctx.lineWidth = this.state === 'beam' ? 10 : 3; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(this.x, y - 30); ctx.lineTo(this.x + Math.cos(this.beamA) * len, y - 30 + Math.sin(this.beamA) * len); ctx.stroke();
+            for (const ba of this.berserk ? [this.beamA, this.beamA + Math.PI] : [this.beamA]) {
+                const ln = this.state === 'beam' ? rayLength(game.level, this.x, this.y - 30, ba, 520) : len;
+                ctx.beginPath(); ctx.moveTo(this.x, y - 30); ctx.lineTo(this.x + Math.cos(ba) * ln, y - 30 + Math.sin(ba) * ln); ctx.stroke();
+            }
             ctx.restore();
         }
         ctx.save();
-        const glitch = !this.broken && Math.sin(time * 7.3) > 0.97;
+        const glitch = !this.broken && (this.berserk ? Math.random() < 0.25 || this.state === 'glitch' : Math.sin(time * 7.3) > 0.97);
+        if (this.berserk && !this.broken) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; circle(ctx, this.x, y - 20, 44 + Math.sin(time * 20) * 6, 'rgba(255,60,40,0.18)'); ctx.restore(); }
         ctx.translate(this.x + (glitch ? rand(-4, 4) : 0), y + (this.broken ? 6 : Math.sin(this.t * 3) * 2));
         if (this.broken) ctx.rotate(0.12);
         ctx.scale(1.4, 1.4);
@@ -1225,6 +1265,12 @@ const BACK_AREA = {
             }
             return;
         }
+        if (B && B.state === 'rip' && !Dialog.active && !game.cinematic) {
+            const goBerserk = () => { game.cinematic = false; B.state = 'float'; B.timer = 0.6; B.berserk = true; game.shake = 14; Sound.play('clank'); game.showBanner('MALFUNCTION!', 'It\u2019s going HAYWIRE! Rings, double beams, sparks... stay moving!', 3.5); };
+            if (pr.seen.roboRip) goBerserk();
+            else { pr.seen.roboRip = true; game.save(); game.cinematic = true; game.focus = B; Dialog.start(STORY.robotGloomRip, goBerserk); }
+            return;
+        }
         if (game.cinematic) return;
         if (B && !B.dead && B.state === 'wait' && p.x > 15.5 * TILE) { this.startRobot(game); return; }
         if (game.bossFight && B && B.broken) {
@@ -1747,7 +1793,8 @@ const HUSH_AREA = {
         }
         if (L.tileAt(p.x, p.y) === 'X') { game.save(); game.enterArea('backway', 'door'); return; }
         // walking past the Lockup... somebody in the window spots the DOG
-        if (!pr.seen.docJoined && s.window && dist(p, s.window) < 300 && !game.blown) { this.docBreakout(game); return; }
+        if (!pr.seen.docJoined && s.window && dist(p, s.window) < 110 && !game.blown) { this.docBreakout(game); return; }
+        if (!pr.seen.docJoined && s.window && dist(p, s.window) < 280 && (game.psstT = (game.psstT || 0) - dt) <= 0) { game.psstT = 4; FloatText.add(s.window.x, s.window.y - 30, pick(['Psst...', 'Psst! Over here...', '*tap tap tap* on the window']), '#cfe8ff', 13); }
         if (Input.hit('t')) {
             if (game.chasing) FloatText.add(p.x, p.y - 50, 'Not while they\'re chasing you!', '#ffd0a8', 15);
             else { game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap(); WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh'); return; }
@@ -2093,16 +2140,32 @@ const STAIRS_AREA = {
     // which floor is this? (counting the stairs above each floor as part of it)
     floorOf(y) { const ty = y / TILE; return ty >= 33 ? 0 : ty >= 23 ? 1 : ty >= 13 ? 2 : 3; },
     stairsUp: [[12.5, 33.2], [3.5, 23.2], [12.5, 13.2]],
-    // the patrol can't walk through floors: they head for the stairs first
+    // the patrol finds its way through the crate mazes (a "flow map" toward you, redone as you move)
     chaseGoal(game, e) {
-        const pf = this.floorOf(game.player.y), ef = this.floorOf(e.y);
-        if (ef >= pf) return null;
-        const [x, y] = this.stairsUp[ef];
-        return { x: x * TILE, y: y * TILE - TILE };
+        const L = game.level, p = game.player, ptx = Math.floor(p.x / TILE), pty = Math.floor(p.y / TILE);
+        const key = ptx + ',' + pty;
+        if (game.flowKey !== key) {
+            game.flowKey = key;
+            const D = game.flow = L.tiles.map((r) => r.map(() => 1e9)), q = [[ptx, pty]]; D[pty][ptx] = 0;
+            while (q.length) {
+                const [x, y] = q.shift();
+                for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    const nx = x + dx, ny = y + dy;
+                    if (ny < 0 || ny >= L.h || nx < 0 || nx >= L.w || '#c'.includes(L.tiles[ny][nx]) || D[ny][nx] <= D[y][x] + 1) continue;
+                    D[ny][nx] = D[y][x] + 1; q.push([nx, ny]);
+                }
+            }
+        }
+        const D = game.flow, etx = Math.floor(e.x / TILE), ety = Math.floor(e.y / TILE);
+        if (!D[ety] || D[ety][etx] === undefined || D[ety][etx] <= 1) return null;          // close enough: just go for you
+        let best = null, bd = D[ety][etx];
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = etx + dx, ny = ety + dy; if (D[ny] && D[ny][nx] < bd) { bd = D[ny][nx]; best = { x: (nx + 0.5) * TILE, y: (ny + 0.5) * TILE }; } }
+        return best;
     },
 
     setup(game) {
         const L = game.level = new Level(STAIRS_1, STAIRS_THEME);
+        game.flowKey = null;
         game.alert = true;
         game.stairFloor = game.stairFloor || 0;
         if (game.entry !== 'again') game.stairFloor = 0;

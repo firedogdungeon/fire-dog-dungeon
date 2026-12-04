@@ -127,7 +127,7 @@ const TRAIN_AREA = {
                     game.cutPic = drawTrainArriveCut;
                     Dialog.start(STORY[game.trainDest === 'clockville' ? 'trainArriveClock' : 'trainArriveMount'], () => {
                         game.cutPic = null; game.save();
-                        if (game.trainDest === 'clockville') game.enterArea('clockville', 'road'); else { game.enterArea('mountain', 'road'); if (pr.seen.hushMap && !pr.done.hush) game.showBanner('SNOWCAP STATION', 'Hush City: down the trail SOUTH to the Wide Open, then EAST along the Burrowtown road', 5); }
+                        if (game.trainDest === 'clockville') game.enterArea('clockville', 'road'); else { game.enterArea('mountain', 'road'); if (pr.seen.hushMap && !pr.done.hush) game.showBanner('SNOWCAP STATION', 'Hush City? Check the map from Barnacle (press N)', 4); }
                     });
                 };
                 if (!pr.seen.trainFirst) {

@@ -45,7 +45,7 @@ const LOW_1 = [
     '######.....L.........#######################c............###############',
     '########............#########################.m..........###############',
     '#########........##############################........#################',
-    '########################################################################',
+    '############O###########################################################',
     '########################################################################',
     '########################################################################',
     '########################################################################',
@@ -159,12 +159,19 @@ const RUMOR_WORDS = ['HORNS!', 'LAVA!', '10 FEET TALL!', 'EATS CLOCKS!', 'BIG AS
 // ============================================================
 // THE LOW ROAD
 const LOW_THEME = {
-    tileChars: '#.,wcoTqfHkLzZXU',
+    tileChars: '#.,wcoTqfHkLzZXUO',
     solid: '#wcoTqfHkLZX',
     floor: '.',
     groundChars: '.,',
     drawTile(ctx, L, t, tx, ty, px, py, time) {
         if (t === 'Z') { CLOCK_THEME.drawShadowWall(ctx, px, py, time, tileHash(tx, ty)); return; }
+        if (t === 'O') {           // the mouth of GRINCHOP'S GROTTO (a goofy laugh comes out of it)
+            ctx.fillStyle = '#2a2a36'; ctx.fillRect(px, py, TILE, TILE);
+            ctx.fillStyle = '#05060c'; ctx.beginPath(); ctx.ellipse(px + 24, py + 30, 22, 26, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(px + 2, py + 30, 44, 18);
+            ctx.globalAlpha = 0.5 + Math.sin(time * 3) * 0.2; circle(ctx, px + 18, py + 30, 2.5, '#9fc0ff'); circle(ctx, px + 30, py + 30, 2.5, '#9fc0ff'); ctx.globalAlpha = 1;
+            outlinedText(ctx, '???', px + 24, py - 6 + Math.sin(time * 4) * 3, 12, '#9fc0ff');
+            return;
+        }
         if (t === 'X' || t === 'U') {
             WIDE_THEME.drawTile(ctx, L, '.', tx, ty, px, py, time);
             if (L.tile(tx, ty - 1) !== t) {
@@ -292,6 +299,7 @@ const LOW_AREA = {
         if (key === 'bunker' && s.up) return { x: s.up.x + TILE * 1.5, y: s.up.y };
         if (key === 'harbor' && s.down) return { x: s.down.x - TILE * 1.5, y: s.down.y };
         if (key === 'fight' && s.arenaIn) return { ...s.arenaIn };
+        if (key === 'grin' && s.grin) return { x: s.grin.x, y: s.grin.y - TILE * 1.5 };
         return null;
     },
 
@@ -300,7 +308,7 @@ const LOW_AREA = {
         const s = game.lowSpots = {};
         game.danaBoss = null; game.snackScene = null; game.gloomWatch = null;
         const ups = findTiles(L, 'X'), downs = findTiles(L, 'U'), gaps = findTiles(L, 'z');
-        s.up = tilesCenter(ups); s.down = tilesCenter(downs);
+        s.up = tilesCenter(ups); s.down = tilesCenter(downs); s.grin = tilesCenter(findTiles(L, 'O'));
         const westGap = gaps.filter((g) => g.tx < 45);
         s.arenaIn = { x: (westGap[0].tx + 2.5) * TILE, y: tilesCenter(westGap).y };
         for (const m of L.monsterSpawns) {
@@ -366,6 +374,8 @@ const LOW_AREA = {
         if (!pr.seen.danaSaved && !game.danaBoss && pr.party.includes('dana') && dist(p, s.trigger) < 260) { this.startCrossing(game); return; }
         if (L.tileAt(p.x - 16, p.y) === 'X') { game.save(); game.enterArea('clockville', 'bunker'); return; }
         if (L.tileAt(p.x + 16, p.y) === 'U') { game.save(); game.enterArea('harbor', 'ladder'); return; }
+        if (L.tileAt(p.x, p.y + 16) === 'O' && !game.danaBoss) { game.save(); Sound.play('gate'); game.enterArea('grincave'); return; }
+        if (s.grin && dist(p, s.grin) < 200 && !game.danaBoss) { game.grinGiggleT = (game.grinGiggleT || 0) - dt; if (game.grinGiggleT <= 0) { game.grinGiggleT = 6; FloatText.add(s.grin.x, s.grin.y - 50, pr.weapons.includes('axe') ? '*zzz... hyuk...*' : pick(['*hyuk hyuk hyuk...*', '*a goofy giggle echoes out*', '*CHOPPITY... chop?*']), '#9fc0ff', 13); } }
         if (Input.hit('t') && !game.danaBoss) {
             game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
             WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
@@ -493,7 +503,7 @@ const LOW_AREA = {
         if (game.danaBoss && game.danaBoss.freed) return 'Dana is back!';
         if (game.danaBoss) return 'Wear Dana down... she\'s still in there!';
         if (!pr.seen.danaSaved) return 'Head EAST toward Harbor Town';
-        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: WEST to Clockville, then the train back to the mountain';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: check the map from Barnacle (press N)';
         return 'Climb the ladder EAST up to Harbor Town!';
     },
     drawHud(ctx, game) {
@@ -959,7 +969,7 @@ const HARBOR_AREA = {
                 if (i < 2) { Dialog.start(STORY.barnacleKnockNext, () => round(i + 1)); return; }
                 Dialog.start(STORY.barnacleMap2, () => {
                     pr.seen.hushMap = true; game.save(); Sound.play('powerup');
-                    game.showBanner('BARNACLE\'S MAP!', 'Burrowtown\'s main road, EAST end: walk into the wall. Knock 2, 1, 3.', 5);
+                    game.showBanner('BARNACLE\'S MAP!', 'Press N any time to look at it. The knock: 2, 1, 3.', 5);
                 });
             },
             onFail: () => Dialog.start(STORY.barnacleKnockAgain, () => round(i)),
@@ -1007,7 +1017,7 @@ const HARBOR_AREA = {
         if (!pr.done.harbor) return 'Talk to Cap\'n Barnacle';
         if (!pr.done.resort) return 'Take the COAST ROAD east to the Resort!';
         if (pr.done.resort && !pr.seen.hushMap) return 'Talk to Cap\'n Barnacle about her MAP';
-        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: the Low Road WEST to Clockville, then the train';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: check the map from Barnacle (press N)';
         return 'Harbor Town';
     },
     drawHud(ctx, game) {

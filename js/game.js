@@ -71,6 +71,17 @@ const HEAT_WHISPERS = {
     warm: ['Did you see the posters? That dog...', 'They say the dog started it all.', 'Keep an eye out for a fire dog.', 'The posters say the dog did it. So...'],
     cool: ['...was it really the dog?', 'I never actually SAW the dog do anything.', 'Funny. All the posters are gone.', 'Maybe the posters were wrong.', 'Who even put those posters up?'],
 };
+// overheard in the Wide Open: hints that there are GAMES to find out there
+const GAME_WHISPERS = [
+    '...a secret bocce club? In Burrowtown? Where?',
+    '...Dot and Dash have never lost at bocce. Not ONCE.',
+    '...you need to know which door. That\'s the whole secret.',
+    '...Clockville has a soccer stadium. The Cogs never lose.',
+    '...the Cogs can\'t find anybody brave enough to play them.',
+    '...snorkeling at Harbor Town! Fish EVERYWHERE.',
+    '...the diver at the Harbor docks lends out masks. For FREE.',
+    '...Tilly made a map of all the fun stuff. Of COURSE she did.',
+];
 const HEAT_PATROL_AREAS = ['wideopen', 'mountain', 'clockville', 'harbor', 'coast'];
 const game = {
     state: 'title',     // 'title', 'intro', 'picker', 'map', 'play', 'paused', 'shop', 'over', 'areaWin'
@@ -132,7 +143,7 @@ const game = {
         WorldMap.enter(this);
         // After Police HQ... the city blames Sparky for the fire!
         const p = this.progress;
-        if (p.done.granny && !p.done.capital) WorldMap.msg = { text: 'TO THE CAPITAL: go to the BACK TUNNEL (Granny\'s), then her giant mushroom!', t: 6 };
+        if (p.done.granny && !p.done.capital) WorldMap.msg = { text: 'TO THE CAPITAL: Granny\'s house in the UNDERGROUND HOME, then her giant mushroom!', t: 6 };
         if (p.done.hq && !p.seen.arrest) {
             p.seen.arrest = true;
             this.save();
@@ -390,8 +401,13 @@ const game = {
         if (this.autoSaveT > 4) { this.autoSaveT = 0; this.save(); }      // quietly saves every few seconds
         this.letterNudge(dt);
         // N = Cap'n Barnacle's map (anywhere, once she's given it to you). The world waits while you read.
-        if (this.mapView) { if (Input.hit('n', 'escape', 'enter')) { this.mapView = false; Sound.play('select'); } return; }
-        if (Input.hit('n') && this.progress.seen.hushMap && !this.cinematic && !this.bossFight) { this.mapView = true; Sound.play('swing'); return; }
+        // N = your maps (Cap'n Barnacle's map, Tilly's SPORTS MAP). N again = the next one. The world waits while you read.
+        if (this.mapView) {
+            if (Input.hit('n')) { this.mapView = this.mapView === 'hush' && this.progress.sportsMap ? 'sports' : false; Sound.play(this.mapView ? 'swing' : 'select'); }
+            else if (Input.hit('escape', 'enter')) { this.mapView = false; Sound.play('select'); }
+            return;
+        }
+        if (Input.hit('n') && (this.progress.seen.hushMap || this.progress.sportsMap) && !this.cinematic && !this.bossFight) { this.mapView = this.progress.seen.hushMap ? 'hush' : 'sports'; Sound.play('swing'); return; }
         if (this.cinematic) {
             // a little movie is playing: only the story stuff moves
             for (const n of this.npcs) n.update(dt, this);
@@ -578,7 +594,9 @@ const game = {
             if (near.length) {
                 const n = pick(near);
                 const pool = heat > 0.7 ? HEAT_WHISPERS.hot : heat > 0.45 ? HEAT_WHISPERS.warm : HEAT_WHISPERS.cool;
-                FloatText.add(n.x, n.y - 46, pick(pool), heat > 0.7 ? '#ff8fa3' : heat > 0.45 ? '#ffd0a8' : '#cfe8ff', 12);
+                // (now and then, in the Wide Open, folks gossip about the fun stuff instead)
+                if (this.areaId === 'wideopen' && Math.random() < 0.25) FloatText.add(n.x, n.y - 46, pick(GAME_WHISPERS), '#d8f0c0', 12);
+                else FloatText.add(n.x, n.y - 46, pick(pool), heat > 0.7 ? '#ff8fa3' : heat > 0.45 ? '#ffd0a8' : '#cfe8ff', 12);
             }
         }
         // EXTRA PATROLS when it's hot (the Warden's guys come looking)
@@ -731,7 +749,8 @@ const game = {
             }
         }
         if (this.night) this.drawNight();
-        if (this.mapView) drawBarnacleMap(ctx, this);
+        if (this.mapView === 'sports') drawSportsMap(ctx, this);
+        else if (this.mapView) drawBarnacleMap(ctx, this);
         else if (!inCut) this.drawBanner();
         if (this.state === 'paused') this.drawOverlay('PAUSED', ['Press P to keep playing', 'Press X to go back to the World Map']);
         if (this.state === 'over' && this.overTimer > 0.6) {

@@ -203,7 +203,7 @@ const WIDE_THEME = {
         const v = tileHash(tx, ty);
         if (t === '#' || t === '}') { drawWall(ctx, L, tx, ty, px, py, v); if (tx >= 64 && ty < 40) drawPaintedStars(ctx, px, py, v, time); if (t === '}' && game.progress.seen.hushMap && Math.sin(time * 2 + ty) > 0.6) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(px, py, TILE, TILE); } return; }
         if (t === 'H') { if (L.tile(tx - 1, ty) !== 'H' && L.tile(tx, ty - 1) !== 'H') this.drawBurrowHouse(ctx, px, py, time, v); return; }
-        if (t === 'n') { drawWall(ctx, L, tx, ty, px, py, v); this.drawTownSign(ctx, px, py); return; }
+        if (t === 'n') { drawWall(ctx, L, tx, ty, px, py, v); return; }      // (the town sign itself is drawn in drawOver)
         if (t === '|') { this.drawWaterfall(ctx, px, py, time, tx); return; }
         if (t === '_') { this.drawChasm(ctx, L, tx, ty, px, py, time, v); return; }
         if (t === 'W' || t === 'R') { drawWall(ctx, L, tx, ty, px, py, v); this.drawPoster(ctx, px, py, t === 'R', v); return; }
@@ -279,6 +279,7 @@ const WIDE_THEME = {
     },
     // the soft light around lanterns and campfires (drawn after all the tiles: see Level.draw)
     drawOver(ctx, L, t, tx, ty, px, py, time) {
+        if (t === 'n') { this.drawTownSign(ctx, px, py); return; }
         if (t !== 'L' && t !== 'f') return;
         ctx.globalCompositeOperation = 'lighter';
         if (t === 'L') circle(ctx, px + 24, py + 2, 34, `rgba(255,200,110,${0.16 + Math.sin(time * 4 + tileHash(tx, ty)) * 0.04})`);
@@ -1095,9 +1096,13 @@ const WIDE_AREA = {
                         pr.coins += SETTINGS.zoomReward;
                         game.npcs.push(new TurtleThing(n.x + 30, n.y, { x: n.x + 30, y: n.y }));
                         Sound.play('buy');
-                        game.showBanner('LOST PET FOUND!', `Lost pets found: ${pr.pets.length}`, 3);
+                        pr.sportsMap = true;
+                        game.showBanner('YOU GOT TILLY\'S SPORTS MAP!', 'Press N to look at it. Every place to PLAY!', 4);
                         game.save();
                     });
+                } else if (pr.pets.includes('zoom') && !pr.sportsMap) {
+                    // (found Zoom before she'd finished drawing it)
+                    Dialog.start(STORY.tillySportsMap, () => { pr.sportsMap = true; game.save(); Sound.play('powerup'); game.showBanner('YOU GOT TILLY\'S SPORTS MAP!', 'Press N to look at it. Every place to PLAY!', 4); });
                 } else Dialog.start(pr.pets.includes('zoom') ? STORY.tillyAfter : STORY.tillyAsk);
                 break;
             case 'doug':
@@ -1313,7 +1318,7 @@ const WIDE_AREA = {
         if (!pr.done.harbor) return 'Explore! (Clockville\'s bunker leads to HARBOR TOWN)';
         if (!pr.done.resort) return 'The RESORT is east of Harbor Town (the Coast Road)';
         if (!pr.seen.hushMap) return 'Talk to Cap\'n Barnacle in Harbor Town';
-        if (!pr.done.hush) return 'HUSH CITY: walk into the wall at the EAST end of Burrowtown\'s main road';
+        if (!pr.done.hush) return 'HUSH CITY: check the map from Barnacle (press N)';
         if (!pr.seen.lakeCamp) return 'Rest up! Make camp by ECHO LAKE when you\'re ready';
         if (!pr.done.granny) return 'SAVE GRANNY! (T = fast travel to the Back Tunnel)';
         if (!pr.done.capital) return 'THE CAPITAL: through Mossbeard\'s roots (Granny\'s giant mushroom)';
@@ -1330,7 +1335,7 @@ const WIDE_AREA = {
         if (pr.carryZoom) { const t = game.npcs.find((n) => n.who === 'tilly'); if (t) drawPointer(ctx, game, t, 'Tilly', '#b6ff9e'); }
         else if (!pr.done.mountain && game.trailSpot) drawPointer(ctx, game, game.trailSpot, 'Mountains', '#ffe066');
         else if (pr.done.hush && !pr.seen.lakeCamp && !game.night) drawPointer(ctx, game, game.lakeCamp, 'Camp', '#ffe066');
-        else if (pr.seen.hushMap && !pr.done.hush) drawPointer(ctx, game, { x: 118.5 * TILE, y: 22.5 * TILE }, 'Hush City?', '#d38bff');
+        // (no arrow to Hush City: finding it with Barnacle's map is the point)
     },
 
     win() { return { title: '', lines: [] }; },
@@ -1352,7 +1357,7 @@ function drawBarnacleMap(ctx, game) {
     rrect(ctx, ox - 24, oy - 56, W + 48, H + 92, 10, '#d8c49a');
     if (WIDE_AREA.mapPic && WIDE_AREA.mapPic.width) ctx.drawImage(WIDE_AREA.mapPic, ox, oy);
     outlinedText(ctx, 'CAP\'N BARNACLE\'S MAP', VIEW_W / 2, oy - 34, 22, '#5a3a22');
-    outlinedText(ctx, '"Not a map of places. A map of DOORS."', VIEW_W / 2, oy - 12, 12, '#7a5236');
+    outlinedText(ctx, '"One door. Knock two, one, three."', VIEW_W / 2, oy - 12, 12, '#7a5236');
     const mx = (x) => ox + (x / TILE) * k, my = (y) => oy + (y / TILE) * k;
     // the wall that isn't a wall
     const hx = ox + (HUSH_WALL[1][0] + 0.5) * k, hy = oy + (HUSH_WALL[1][1] + 0.5) * k;
@@ -1367,7 +1372,46 @@ function drawBarnacleMap(ctx, game) {
         const px = mx(game.player.x), py = my(game.player.y);
         circle(ctx, px, py, 6 + Math.sin(game.time * 6) * 1.5, '#ff4d3a'); outlinedText(ctx, 'you', px, py - 14, 11, '#ff4d3a');
     } else outlinedText(ctx, '(you\'re not in the Wide Open right now)', VIEW_W / 2, oy + H - 10, 12, '#7a5236');
-    outlinedText(ctx, 'N or ENTER = put the map away', VIEW_W / 2, oy + H + 24, 13, '#5a3a22');
+    outlinedText(ctx, game.progress.sportsMap ? 'N = next map (SPORTS!)   ENTER = put it away' : 'N or ENTER = put the map away', VIEW_W / 2, oy + H + 24, 13, '#5a3a22');
+}
+
+// TILLY'S SPORTS MAP: every place to PLAY something. (Crayon, mostly.)
+// More spots get added here as new games show up. Next up someday: Aussie footy!
+const SPORTS_SPOTS = [
+    { name: 'BOCCE', where: 'The Pallino Club', note: 'secret door in Burrowtown (the Wide Open)', x: 210, y: 250, icon: 'bocce' },
+    { name: 'SOCCER', where: 'Cogs Stadium', note: 'Clockville, the far corner (NE)', x: 470, y: 180, icon: 'soccer' },
+    { name: 'THE CLAW', where: 'Harbor Town arcade', note: 'win prizes! (bring coins)', x: 720, y: 250, icon: 'claw' },
+    { name: 'SNORKELING', where: 'The dive spot', note: 'Harbor Town docks. Ask Coral!', x: 760, y: 410, icon: 'snorkel' },
+    { name: '???', where: 'coming soon', note: 'Tilly heard a rumor about a BIG oval ball...', x: 420, y: 420, icon: 'soon' },
+];
+function drawSportsIcon(ctx, kind, x, y, time) {
+    if (kind === 'bocce') { circle(ctx, x - 9, y + 2, 8, '#d83a3a'); circle(ctx, x + 9, y + 2, 8, '#2f9a46'); circle(ctx, x, y - 8, 4, '#f8f8f0'); return; }
+    if (kind === 'soccer') { circle(ctx, x, y, 13, '#ffffff'); ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 1.2566; ctx.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); } ctx.fill(); return; }
+    if (kind === 'claw') { rrect(ctx, x - 12, y - 14, 24, 28, 4, '#ff6fd8'); ctx.fillStyle = '#9fe0ff'; ctx.fillRect(x - 8, y - 10, 16, 12); ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x, y - 4); ctx.moveTo(x - 3, y - 1); ctx.lineTo(x, y - 4); ctx.lineTo(x + 3, y - 1); ctx.stroke(); return; }
+    if (kind === 'snorkel') { ellipse(ctx, x, y + 4, 16, 6, '#3a8ad0'); rrect(ctx, x - 9, y - 10, 18, 10, 4, '#ffd23f'); ctx.fillStyle = '#9fe0ff'; ctx.fillRect(x - 6, y - 8, 12, 6); ctx.fillStyle = '#ff7b2e'; ctx.fillRect(x + 8, y - 20, 3, 14); return; }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.4 + Math.sin(time * 2) * 0.1); ellipse(ctx, 0, 0, 15, 9, '#b0603a'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.restore();
+    outlinedText(ctx, '?', x + 16, y - 10, 16, '#7a5236');
+}
+function drawSportsMap(ctx, game) {
+    const t = game.time;
+    ctx.fillStyle = 'rgba(5,3,10,0.75)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    rrect(ctx, 90, 60, VIEW_W - 180, VIEW_H - 110, 12, '#f3e6c4');
+    ctx.strokeStyle = '#d8c49a'; ctx.lineWidth = 6; ctx.strokeRect(100, 70, VIEW_W - 200, VIEW_H - 130);
+    outlinedText(ctx, 'TILLY\'S SPORTS MAP', VIEW_W / 2, 104, 26, '#c0392b');
+    outlinedText(ctx, 'every place to PLAY something!!  (drawn by Tilly, age 8)', VIEW_W / 2, 128, 12, '#7a5236');
+    // a wobbly crayon road between all the spots
+    ctx.strokeStyle = '#c9a27a'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]); ctx.beginPath();
+    SPORTS_SPOTS.forEach((s, i) => { const wob = Math.sin(i * 2.3) * 14; if (i === 0) ctx.moveTo(s.x, s.y); else ctx.quadraticCurveTo((s.x + SPORTS_SPOTS[i - 1].x) / 2, (s.y + SPORTS_SPOTS[i - 1].y) / 2 + wob, s.x, s.y); });
+    ctx.stroke(); ctx.setLineDash([]);
+    for (const s of SPORTS_SPOTS) {
+        const soon = s.icon === 'soon';
+        circle(ctx, s.x, s.y, 26, soon ? '#e8dcc0' : '#fffaf0'); ctx.strokeStyle = soon ? '#b0a080' : '#c0392b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s.x, s.y, 26, 0, 7); ctx.stroke();
+        drawSportsIcon(ctx, s.icon, s.x, s.y, t);
+        outlinedText(ctx, s.name, s.x, s.y + 46, 16, soon ? '#9a8a6a' : '#3a2a1a');
+        outlinedText(ctx, s.where, s.x, s.y + 64, 12, '#5a3a22');
+        outlinedText(ctx, s.note, s.x, s.y + 80, 10, '#7a5236');
+    }
+    outlinedText(ctx, 'N or ENTER = put the map away', VIEW_W / 2, VIEW_H - 64, 13, '#5a3a22');
 }
 // the Wide Open, as Barnacle drew it (built once)
 function barnacleMapLevel() {

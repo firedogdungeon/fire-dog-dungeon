@@ -19,7 +19,8 @@ Object.assign(STORY, {
     helpLetter: [
         ['narrator', 'The basket in the back tunnel is knocked over. Soup spilled everywhere.'],
         ['narrator', 'And on the wall, scratched in a hurry with a soup spoon: HELP!'],
-        ['dana', 'They\'re already here.'],
+        ['narrator', 'Boot prints. Lots of them. All heading the same way: toward the Underground Home.'],
+        ['dana', 'Her house. They\'re already there.'],
         ['hero', 'Granny.'],
     ],
     homeRaid: [
@@ -27,7 +28,7 @@ Object.assign(STORY, {
         ['dana', 'Not the front. The back tunnel. Go!'],
     ],
     grannyRaidArrive: [
-        ['narrator', 'Granny\'s tunnel. Lanterns knocked over. Boot prints everywhere.'],
+        ['narrator', 'The Underground Home. The tunnel to Granny\'s house. Lanterns knocked over. Boot prints everywhere. Every door on the street is shut tight.'],
         ['narrator', 'A voice echoes down the tunnel through a megaphone.'],
         ['warden', '"FIRE DOG GANG! We know you\'re coming! We\'ve got the old lady!"'],
         ['warden', '"Come quietly, and nobody has to have a bad day!"'],

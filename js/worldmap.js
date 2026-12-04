@@ -230,15 +230,21 @@ const WorldMap = {
                     game.save();
                     this.msg = { text: 'The BACK TUNNEL is on the map now!', t: 3 };
                 });
+            } else if (p.done.granny && !p.done.capital) {
+                Sound.play('gate'); game.enterArea('granny', 'home');          // Granny's house is HERE, in the Underground Home
+            } else if (p.seen.lakeCamp && !p.done.granny) {
+                // SAVE GRANNY! (her house, in the Underground Home)
+                if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; game.save(); Sound.play('gate'); game.enterArea('granny'); });
+                else { Sound.play('gate'); game.enterArea('granny'); }
             } else if (p.done.jail) Dialog.start(STORY.grannyCold);
             else if (p.sparkyJailed) Dialog.start(STORY.grannyJail);
             else Dialog.start(p.done.hq ? STORY.grannyAfterHq : p.done.city ? STORY.grannyAfterCity : p.done.dungeon ? STORY.grannyAfterDungeon : STORY.granny);
         } else if (n.icon === 'tunnel' && p.done.granny && !p.done.capital) {
-            Sound.play('gate'); game.enterArea('granny', 'home');
+            this.msg = { text: "Granny's house is in the UNDERGROUND HOME. Her giant mushroom is there!", t: 4 };
         } else if (n.icon === 'tunnel' && p.seen.lakeCamp && !p.done.granny) {
-            // SAVE GRANNY!
-            if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; game.save(); Sound.play('gate'); game.enterArea('granny'); });
-            else { Sound.play('gate'); game.enterArea('granny'); }
+            // the basket's knocked over... she's in trouble. (Her house is in the Underground Home.)
+            if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; game.save(); this.msg = { text: "HURRY! Granny's house, in the UNDERGROUND HOME!", t: 5 }; });
+            else this.msg = { text: "HURRY! Granny's house, in the UNDERGROUND HOME!", t: 4 };
         } else if (n.icon === 'tunnel') {
             // ...but in secret, she helps you!
             if (!p.seen.carePackage) {

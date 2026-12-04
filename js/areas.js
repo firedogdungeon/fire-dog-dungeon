@@ -983,6 +983,7 @@ const AREAS = {
     clockville: CLOCK_AREA,
     clockshop: CLOCKSHOP_AREA,
     lowroad: LOW_AREA,
+    grincave: GRIN_AREA,
     harbor: HARBOR_AREA,
     warehouse: WARE_AREA,
     reef: REEF_AREA,

@@ -18,7 +18,7 @@ Object.assign(SPEAKERS, {
     elder: { name: 'An Ancient Carver', look: ANCIENT_LOOK },
     ancientKid: { name: 'An Ancient Kid', look: ANCIENT_KID_LOOK },
     hometown1: { name: 'Neighbor', look: { skin: '#f2c18d', hair: '#c0392b', hairStyle: 'curly', outfit: 'hoodie', shirt: '#6fdc5a', accent: '#ffffff', pants: '#2b2b40', shoes: '#111', hat: 'none' } },
-    dot: { name: 'Dot (GREEN team)', look: { skin: '#f2c18d', hair: '#e6e6e6', hairStyle: 'bun', outfit: 'jacket', shirt: '#2f9a46', accent: '#ffffff', pants: '#2b3a2b', shoes: '#111', hat: 'none', glasses: true } },
+    dot: { name: 'Dot (GREEN team)', look: { skin: '#b5774a', hair: '#c9c0b0', hairStyle: 'curly', outfit: 'jacket', shirt: '#2f9a46', accent: '#ffffff', pants: '#2b3a2b', shoes: '#111', hat: 'beanie', hatColor: '#2f9a46', glasses: true } },
     dash: { name: 'Dash (GREEN team)', look: { skin: '#f2c18d', hair: '#e6e6e6', hairStyle: 'short', outfit: 'jacket', shirt: '#2f9a46', accent: '#ffffff', pants: '#2b3a2b', shoes: '#111', hat: 'none', mustache: '#e6e6e6' } },
     ruth: { name: 'Root Beer Ruth', look: { skin: '#8d5524', hair: '#c0392b', hairStyle: 'curly', outfit: 'apron', shirt: '#ffe066', accent: '#ffffff', pants: '#3a2a1a', shoes: '#111', hat: 'none' } },
     clubslot: { name: 'A Voice Behind the Door', look: { skin: '#2a1a10', hair: '#1b1b1b', hairStyle: 'short', outfit: 'jacket', shirt: '#1b1b1b', accent: '#1b1b1b', pants: '#1b1b1b', shoes: '#111', hat: 'none' } },
@@ -32,6 +32,7 @@ Object.assign(SPEAKERS, {
     souper: { name: 'Somebody Eating Soup', look: { skin: '#e0ac7e', hair: '#8a8a94', hairStyle: 'short', outfit: 'hoodie', shirt: '#6fdc5a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'none' } },
     oldtrav: { name: 'An Old Traveler', look: { skin: '#f2c18d', hair: '#e6e6e6', hairStyle: 'long', outfit: 'cape', shirt: '#6a4a2a', accent: '#c9a24a', pants: '#3a3a4a', shoes: '#2b1d12', hat: 'none', glasses: true } },
     sleepguard: { name: 'A Sleeping Guard', look: { skin: '#e0ac7e', hair: '#1b1b1b', hairStyle: 'short', outfit: 'jacket', shirt: '#16233d', accent: '#c9a24a', pants: '#16233d', shoes: '#111', hat: 'cap' } },
+    gus: { name: 'Gus (biggest Cogs fan ever)', look: { skin: '#f2c18d', hair: '#8a5a2a', hairStyle: 'short', outfit: 'hoodie', shirt: '#c9a24a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'beanie', hatColor: '#ffffff' } },
     cogcap: { name: 'Cog Captain (Clockville Cogs)', look: { skin: '#b5774a', hair: '#1b1b1b', hairStyle: 'spiky', outfit: 'hoodie', shirt: '#c9a24a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'cap' } },
     hometown2: { name: 'Mail Carrier', look: { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'short', outfit: 'jacket', shirt: '#2f80ed', accent: '#ffe066', pants: '#2b2b40', shoes: '#111', hat: 'cap' } },
 });
@@ -39,7 +40,7 @@ Object.assign(SPEAKERS, {
 Object.assign(STORY, {
     // ---- on the roof: the President joins ----
     presJoins: [
-        ['president', 'I spent a month chasing the wrong... dog.'],
+        ['president', 'I\'ve been chasing the wrong... dog.'],
         ['president', 'Let me help you catch the right guy.'],
         ['vp', 'Go, sir. I\'ll keep the city together.'],
         ['president', 'You always do, Vale.'],

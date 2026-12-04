@@ -54,7 +54,7 @@ const SETTINGS = {
     lizardName: 'Steve',    // the slimy lizard guy's name! Change it to anything you want.
     faceHealth: 40,         // THE EVIL FACE in the Drippy Caves
     lightEaterHealth: 36,
-    grinchopHealth: 26,     // GRINCHOP, the Goofy Evil (optional mini-boss in the Shivering Dark)   // THE LIGHT EATER in the Shivering Dark
+    grinchopHealth: 36,     // GRINCHOP, the Goofy Evil (optional mini-boss in his grotto off the Low Road)   // THE LIGHT EATER in the Shivering Dark
     dougHealth: 50,         // UNCLE DOUG'S TAIL in the Rumbly Caverns
     braveryBribe: 5,        // coins it costs to make Steve brave (press R in the spooky cave)
     braveryTime: 25,        // how many seconds his bravery lasts
@@ -81,7 +81,7 @@ const SETTINGS = {
     bongoHealth: 50,
     reaperHealth: 30,       // THE GRIM REAPER (side quest in the Wide Open)
     reaperSolidTime: 5,     // seconds he stays SOLID after you flip an hourglass        // KING BONGO at the Resort       // THE KRAKEN at the bottom of the reef (snorkeling side quest)
-    robotGloomHealth: 34,   // ROBOT GLOOM on the Back Way (it's a fake!)
+    robotGloomHealth: 40,   // ROBOT GLOOM on the Back Way (it's a fake!)
     mufflerHealth: 70,      // BOSS MUFFLER in the Quiet Room (Hush City)
     mufflerWindedTime: 7,   // seconds he stays WINDED (glue him down with Doc's goo before he gets up!)
     vpHealth: 30,           // the Vice President (you only have to HOLD OUT...)

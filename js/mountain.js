@@ -842,7 +842,7 @@ const MOUNT_AREA = {
         if (!pr.done.mountain) return 'Get to the red START gate and SKI!';
         if (!pr.seen.clockRumor) return 'Go to the Snowcap Inn and listen for rumors!';
         if (!pr.done.clockville) return 'Take the road EAST to Clockville!';
-        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: down the trail SOUTH to the Wide Open (Burrowtown, east end)';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: check the map from Barnacle (press N)';
         return 'Explore the mountain! (Or ski the Fire Run again at the summit)';
     },
 
@@ -1007,6 +1007,24 @@ const HOLLOW_AREA = {
 //   sleep (for coins), and hear the gossip (free!)
 //   H Hattie (the innkeeper)   w Dustin the mail carrier
 //   g Sully (one of the Warden's guards, OFF DUTY)
+// GUS: the Clockville Cogs' biggest fan. Jersey, scarf, foam finger. Lives for soccer.
+class SuperFan extends NPC {
+    constructor(x, y) { super(x, y, 'gus'); }
+    draw(ctx, time) {
+        super.draw(ctx, time);
+        const x = this.x, y = this.y;
+        // the striped scarf (gold and white), ends flapping
+        ctx.fillStyle = '#c9a24a'; ctx.fillRect(x - 11, y - 31, 22, 6);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 5, y - 31, 4, 6); ctx.fillRect(x + 3, y - 31, 4, 6);
+        ctx.fillStyle = '#c9a24a'; ctx.fillRect(x + 5, y - 27, 6, 14 + Math.sin(time * 3) * 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 5, y - 20, 6, 3);
+        // jersey number
+        outlinedText(ctx, '9', x, y - 12, 10, '#ffffff');
+        // the big foam finger
+        const bob = Math.sin(time * 4 + 1) * 3;
+        rrect(ctx, x + 14, y - 40 + bob, 10, 16, 3, '#c9a24a'); rrect(ctx, x + 16, y - 54 + bob, 6, 16, 3, '#c9a24a');
+        if (Math.sin(time * 1.1) > 0.85) outlinedText(ctx, 'GO COGS!', x, y - 62, 11, '#ffe066');
+    }
+}
 const SNOWINN_1 = [
     '####################',
     '#p.....ffff......pq#',
@@ -1014,7 +1032,7 @@ const SNOWINN_1 = [
     '#...H..............#',
     '#.dddddd......z.z..#',
     '#.........rrrrrr...#',
-    '#.g.......rrrrrr...#',
+    '#.g.......rrrrrr.u.#',
     '#.zzz.....rrrrrr...#',
     '#..................#',
     '#p.......P.......p.#',
@@ -1025,7 +1043,7 @@ const SNOWINN_AREA = {
     map: 'tunnels',
     look: 'inn',
     music: 'cozy',
-    people: { H: 'hattie', w: 'dustin', g: 'sully' },
+    people: { H: 'hattie', w: 'dustin', g: 'sully', u: 'gus' },
 
     setup(game) {
         const L = game.level = new Level(SNOWINN_1, INN_THEME);
@@ -1033,7 +1051,7 @@ const SNOWINN_AREA = {
         for (const m of L.monsterSpawns) {
             const who = this.people[m.kind];
             if (!who) continue;
-            const n = new NPC(m.x, m.y, who);
+            const n = who === 'gus' ? new SuperFan(m.x, m.y) : new NPC(m.x, m.y, who);
             if (who === 'hattie') n.talkRange = 110;       // you talk to her across the desk
             game.npcs.push(n);
         }
@@ -1076,6 +1094,7 @@ const SNOWINN_AREA = {
             return;
         }
         if (n.who === 'sully') { Dialog.start(pr.done.mountain ? STORY.sullyAfter : STORY.sullyTalk); return; }
+        if (n.who === 'gus') { Dialog.start(pr.seen.soccerWon ? STORY.gusAfter : pr.done.clockville ? STORY.gusOn : STORY.gusTalk); return; }
     },
 
     offerRoom(game) {

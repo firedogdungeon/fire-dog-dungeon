@@ -368,6 +368,28 @@ const FACTORY_THEME = {
         }
     },
 };
+// the factory WORKERS: the Shades got into their heads. They build Project 9 Trillion
+// all day and night without knowing what it is. (When it wakes up, they snap out of it and RUN.)
+class FactoryWorker {
+    constructor(x, y, k) {
+        this.x = x; this.y = y; this.r = 14; this.k = k; this.t = rand(0, 5); this.noWhisper = true; this.facing = -Math.PI / 2;
+        this.look = { skin: pick(['#f2c18d', '#8d5524', '#ffdbb5', '#b5774a']), hair: pick(['#1b1b1b', '#6b3e1f', '#e8c15a']), hairStyle: pick(['short', 'curly', 'bun']), outfit: 'jacket', shirt: '#c98a2a', accent: '#5a5a64', pants: '#3a3a4a', shoes: '#111', hat: 'cap', hatColor: '#e8c84a' };
+    }
+    update(dt, game) {
+        this.t += dt;
+        if (game.nineAwake && !this.free) { this.free = true; this.freeT = 0; FloatText.add(this.x, this.y - 50, pick(['...huh? Where am I?', 'Why am I holding a wrench?', 'Is that thing MOVING?!']), '#ffffff', 13); }
+        if (this.free) { this.freeT += dt; if (this.freeT > 1.2) { this.x -= 260 * dt; this.facing = Math.PI; } if (this.x < 26 * TILE) this.gone = true; }
+    }
+    draw(ctx, time) {
+        if (this.gone) return;
+        drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, glowEyes: !this.free, moving: this.free && this.freeT > 1.2, walkT: this.t });
+        if (!this.free) {
+            const swing = Math.sin(this.t * 7 + this.k) > 0;            // tap... tap... tap...
+            ctx.strokeStyle = '#9a9aa8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(this.x + 10, this.y - 20); ctx.lineTo(this.x + 16, this.y - (swing ? 38 : 30)); ctx.stroke();
+            if (!swing && Math.random() < 0.3) Particles.add({ x: this.x + 16, y: this.y - 34, vx: rand(-60, 60), vy: rand(-90, -20), life: 0.3, size: 2, color: '#ffe066', glow: true });
+        }
+    }
+}
 const FACTORY_AREA = {
     node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: true,
     get music() { return game.clampFight ? 'boss' : 'hush'; },
@@ -387,6 +409,7 @@ const FACTORY_AREA = {
         game.pickups = L.pickupSpawns.map((p) => makePickup(p.type, p.x, p.y, true));
         game.campCheckpoint = L.playerStart;
         game.hallSpot = { x: 30 * TILE, y: 17 * TILE };
+        [[36, 9.4], [39, 9.4], [42, 9.4], [44.4, 9.4], [35.2, 5.5], [45, 6.5]].forEach(([x, y], k) => game.npcs.push(new FactoryWorker(x * TILE, y * TILE, k)));
     },
     onEnter(game) {
         const pr = game.progress;
@@ -1076,6 +1099,23 @@ class PresidentBoss extends Monster {
         this.drawFlash(ctx, 16, 26);
     }
 }
+// Chief Brickley, done fighting: he walks to the corner and sits on a crate to watch
+class SittingChief {
+    constructor(x, y) { this.x = x; this.y = y; this.r = 14; this.look = SPEAKERS.chief.look; this.noWhisper = true; this.seat = { x: 1.9 * TILE, y: 2.2 * TILE }; this.facing = Math.PI; this.walkT = 0; }
+    update(dt) {
+        const d = dist(this, this.seat);
+        if (d > 4) { const a = angleTo(this, this.seat), sp = Math.min(d, 110 * dt); this.x += Math.cos(a) * sp; this.y += Math.sin(a) * sp; this.facing = a; this.walkT += dt; }
+        else this.facing = Math.PI / 2;
+    }
+    draw(ctx, time) {
+        const sitting = dist(this, this.seat) <= 4;
+        if (!sitting) { drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, moving: true, walkT: this.walkT }); return; }
+        rrect(ctx, this.seat.x - 18, this.seat.y - 4, 36, 22, 3, '#7a5a3a');                       // the crate
+        drawPerson(ctx, this.seat.x, this.seat.y - 6, this.look, { facing: Math.PI / 2, noShadow: true });
+        rrect(ctx, this.seat.x - 18, this.seat.y + 4, 36, 16, 3, '#6a4a2a');                        // (the crate hides his legs: he's sitting)
+        ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 2; ctx.strokeRect(this.seat.x - 16, this.seat.y + 6, 32, 12);
+    }
+}
 const ROOF_AREA = {
     node: 'backtunnel', map: 'surface', look: 'dark', noEmbers: false,
     get music() { return game.bossFight ? 'boss' : null; },
@@ -1120,7 +1160,7 @@ const ROOF_AREA = {
         if (C && C.dizzy && B && B.away) {
             game.cinematic = true;
             Dialog.start(STORY.chiefDown, () => {
-                C.dead = true; poof(C.x, C.y, 1, ['#ffffff']); game.chief = null; game.presCheck = true;
+                C.dead = true; game.npcs.push(new SittingChief(C.x, C.y)); game.chief = null; game.presCheck = true;
                 B.away = false; B.state = 'walk'; B.cd = 1; B.x = game.helipad.x; B.y = game.helipad.y + TILE * 2;
                 game.cinematic = false; game.showBanner('CHECKPOINT!', 'Back to the President!', 2.5); Sound.play('heart');
             });

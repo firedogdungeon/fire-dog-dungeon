@@ -1,8 +1,8 @@
 // ============================================================
 //  GRINCHOP.JS - GRINCHOP, THE GOOFY EVIL (drawn by RAF!)
 //
-//  An OPTIONAL mini-boss in a little side cave in the Shivering
-//  Dark. He's a big blue pointy-headed grinner who lives IN the
+//  An OPTIONAL mini-boss in GRINCHOP'S GROTTO, a little cave off
+//  the bottom of the Low Road. (Later in the game = a bit tougher.) He's a big blue pointy-headed grinner who lives IN the
 //  wall. He swings a giant AXE... and his purple GRABBY HANDS
 //  (each with an eye in the palm) burst up out of the floor.
 //
@@ -144,7 +144,7 @@ class Grinchop extends Monster {
         const inRoom = (w) => this.room && w.x > this.room.x1 && w.x < this.room.x2 && w.y > this.room.y1 && w.y < this.room.y2;
         if (!inRoom(p)) { this.state = 'idle'; this.leanTo = 0; return; }       // you left: he waits (and grins)
         // he slides up and down along his wall, following you a little
-        this.y += clamp(p.y - 20 - this.y, -40 * dt, 40 * dt);
+        this.y += clamp(p.y - 20 - this.y, -70 * dt, 70 * dt);
         this.y = clamp(this.y, this.room.y1 + 40, this.room.y2 - 40);
         if (this.sayT <= 0) { this.sayT = rand(4, 7); FloatText.add(this.x + 30, this.y - 200, pick(GRIN_SAYS), '#9fc0ff', 15); }
         switch (this.state) {
@@ -154,12 +154,12 @@ class Grinchop extends Monster {
                     const near = dist({ x: this.axeX, y: this.axeY }, p) < 330;
                     if (near && Math.random() < 0.6) {
                         // the big AXE CHOP (it lifts... then MOVE!)
-                        this.state = 'lift'; this.timer = 0.85; this.leanTo = -0.16;
+                        this.state = 'lift'; this.timer = 0.7; this.leanTo = -0.16;
                         this.chopA = clamp(angleTo({ x: this.axeX, y: this.axeY }, p), -1.0, 1.0);
                         Sound.play('creak');
                     } else {
                         // GRABBY HANDS up out of the floor
-                        const n = k < 0.5 ? 4 : 3;
+                        const n = k < 0.5 ? 5 : 4;
                         const targets = [p, ...partyFriends(game).filter((f) => inRoom(f))];
                         for (let i = 0; i < n; i++) {
                             const tg = targets[i % targets.length];
@@ -169,7 +169,7 @@ class Grinchop extends Monster {
                         }
                         FloatText.add(this.x + 30, this.y - 210, pick(['HANDS! GET \'EM!', 'High fives for EVERYBODY!', 'HYUK! Watch your feet!']), '#c9a8ff', 17);
                         Sound.play('grumble');
-                        this.cd = rand(2.0, 2.6) * (k < 0.5 ? 0.8 : 1);
+                        this.cd = rand(1.6, 2.1) * (k < 0.5 ? 0.75 : 1);
                     }
                 }
                 break;
@@ -184,7 +184,11 @@ class Grinchop extends Monster {
                 }
                 break;
             case 'chop':
-                if (this.timer <= 0) { this.state = 'idle'; this.leanTo = 0; this.cd = rand(1.3, 1.9) * (k < 0.5 ? 0.8 : 1); }
+                if (this.timer <= 0) {
+                    // under half health he chops TWICE in a row
+                    if (k < 0.5 && !this.again) { this.again = true; this.state = 'lift'; this.timer = 0.6; this.leanTo = -0.16; Sound.play('creak'); FloatText.add(this.x + 30, this.y - 210, 'AND AGAIN! HYUK!', '#9fc0ff', 17); }
+                    else { this.again = false; this.state = 'idle'; this.leanTo = 0; this.cd = rand(1.0, 1.5) * (k < 0.5 ? 0.8 : 1); }
+                }
                 break;
         }
     }
@@ -238,3 +242,92 @@ function drawGrinchopPortrait(ctx, px, py, time) {
     for (const ex of [0.175, 0.245]) { const x = px - 75 + (ex * 525 - sx) * k, y = py - 70 + (0.352 * 647 - sy) * k + Math.sin(time * 3) * 2; ellipse(ctx, x, y, 6, 7, '#ffe066'); circle(ctx, x + 1, y + 1, 2.6, '#10142a'); }
     ctx.restore();
 }
+
+
+// ============================================================
+// GRINCHOP'S GROTTO - a little cave off the bottom of the Low Road.
+// He leans out of the WEST wall. You come in from the south.
+// ============================================================
+const GRIN_1 = [
+    '######################',
+    '######################',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '#....................#',
+    '##########P.##########',
+    '##########EE##########',
+];
+const GRIN_THEME = {
+    tileChars: '#.E',
+    solid: '#',
+    floor: '.',
+    groundChars: '.',
+    drawTile(ctx, L, t, tx, ty, px, py, time) {
+        const v = tileHash(tx, ty);
+        if (t === '#') {
+            ctx.fillStyle = ['#1c2236', '#1a1f33', '#1e2439'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+            if (L.tile(tx, ty + 1) !== '#' && ty < L.h - 1) { ctx.fillStyle = '#2c3654'; ctx.fillRect(px, py + TILE - 12, TILE, 12); }
+            if (v % 7 === 0) { ctx.fillStyle = 'rgba(160,190,255,0.25)'; ctx.fillRect(px + 10, py + 14, 4, 4); }       // little sparkly rocks
+            return;
+        }
+        ctx.fillStyle = ['#3a3f55', '#373c52', '#3d4258'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(px, py, TILE, 2); ctx.fillRect(px, py, 2, TILE);
+        if (L.tile(tx, ty - 1) === '#') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px, py, TILE, 10); }
+        if (t === 'E' && L.tile(tx - 1, ty) !== 'E') outlinedText(ctx, 'BACK TO THE LOW ROAD', px + TILE, py + 30 + Math.sin(time * 4) * 3, 12, '#ffe066');
+    },
+};
+const GRIN_AREA = {
+    node: 'exit', map: 'tunnels', look: 'cave', noEmbers: true,
+    get music() { return game.grin && game.grin.awake && !game.grin.beaten ? 'boss' : 'wander'; },
+    setup(game) {
+        const L = game.level = new Level(GRIN_1, GRIN_THEME);
+        game.grin = null; game.grinGiggleT = 0;
+        if (!game.progress.weapons.includes('axe')) {
+            const g = new Grinchop(TILE + 44, 6 * TILE);
+            g.room = { x1: TILE, y1: 2 * TILE, x2: 21 * TILE, y2: 10 * TILE }; g.home = { x: g.x, y: g.y };
+            game.grin = g; game.enemies.push(g);
+        }
+        game.campCheckpoint = L.playerStart;
+    },
+    onEnter(game) {
+        if (game.grin) game.showBanner('GRINCHOP\'S GROTTO', '*hyuk hyuk hyuk...*', 2.5);
+        else game.showBanner('GRINCHOP\'S GROTTO', 'Shhh. Somebody\'s napping in the wall.', 2.5);
+    },
+    retry(game) { game.enterArea('grincave'); return true; },
+    update(game, dt) {
+        const L = game.level, p = game.player, pr = game.progress, G = game.grin;
+        if (L.tileAt(p.x, p.y) === 'E') { game.save(); game.enterArea('lowroad', 'grin'); return; }
+        if (game.cinematic || Dialog.active) return;
+        if (!G) { game.grinGiggleT -= dt; if (game.grinGiggleT <= 0) { game.grinGiggleT = 5; FloatText.add(2 * TILE, 5 * TILE, '*zzz... hyuk... zzz*', '#9fc0ff', 14); } return; }
+        if (G.dead) return;
+        if (!G.awake && !G.beaten && p.y < 8 * TILE) {
+            for (const a of game.allies) a.teleportTo(p);
+            game.shake = 6;
+            const go = () => { G.awake = true; G.cd = 1.0; game.showBanner('GRINCHOP, THE GOOFY EVIL', 'Purple cracks = GRABBY HANDS. Axe goes up = MOVE!', 3.5); };
+            if (!pr.seen.grinchopMeet) { pr.seen.grinchopMeet = true; Dialog.start(STORY.grinchopMeet, go); } else Dialog.start(STORY.grinchopAgain, go);
+            return;
+        }
+        if (G.beaten && !G.thanked) {
+            G.thanked = true;
+            game.dropLoot(G);
+            Dialog.start(STORY.grinchopWin, () => {
+                if (!pr.weapons.includes('axe')) pr.weapons.push('axe');
+                game.equipWeapon('axe'); game.save();
+                Sound.play('powerup');
+                game.showBanner('YOU GOT GRINCHOP\'S AXE!', 'Strong like the Mega Hammer, but FASTER. TAB to switch weapons.', 4.5);
+                G.sinkT = 1.6;
+                FloatText.add(G.x + 30, G.y - 200, '*yaaawn* ...hyuk.', '#9fc0ff', 16);
+            });
+        }
+    },
+    drawGround(ctx, game) { for (const e of game.enemies) if (!e.dead && e.drawGround) e.drawGround(ctx, game.time); },
+    drawOverlay(ctx, game) { ctx.fillStyle = 'rgba(10,20,60,0.22)'; ctx.fillRect(0, 0, VIEW_W, VIEW_H); game.drawVignette(); },
+    goal(game) { const G = game.grin; return G && !G.beaten ? 'GRINCHOP! (purple cracks = hands. Axe up = MOVE!)' : 'Back out to the Low Road'; },
+    drawHud(ctx, game) { const G = game.grin; if (G && G.awake && !G.beaten && !G.dead) drawBossBar(ctx, 'GRINCHOP, THE GOOFY EVIL', G.hp, G.maxHp, '#6a8aff'); },
+    win() { return { title: '', lines: [] }; },
+};

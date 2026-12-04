@@ -868,7 +868,7 @@ const CLOCK_AREA = {
         if (!pr.seen.clockreteMet) return 'Find Clockrete\'s Tick Tock Time Shop (east side of town)';
         if (!pr.done.clockville) return 'The clock tower! Go to the town square!';
         if (!pr.done.harbor) return 'Climb down the BUNKER hatch: the Low Road goes to Harbor Town';
-        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: take the TRAIN back to the mountain (the station, west side)';
+        if (pr.seen.hushMap && !pr.done.hush) return 'HUSH CITY: check the map from Barnacle (press N)';
         return pr.seen.soccerWon ? 'Explore Clockville!' : 'Explore Clockville! (The COGS STADIUM is in the northeast corner)';
     },
 

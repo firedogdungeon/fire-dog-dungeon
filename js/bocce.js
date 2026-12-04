@@ -63,7 +63,7 @@ const Bocce = {
         this.turn = t; this.prepTurn();
         if (S.lead >= 0) this.pop(`${S.lead === 0 ? 'RED' : 'GREEN'} is closest! ${t === 0 ? 'RED' : 'GREEN'} to throw.`, S.lead === 0 ? '#ff8f8f' : '#8fe89a', 1.3);
     },
-    prepTurn() { this.phase = 'aim'; this.aim = this.turn === 0 ? 0 : this.aim; this.power = 0; this.charging = false; this.aiT = 1.0 + Math.random() * 0.5; },
+    prepTurn() { this.phase = 'aim'; this.aim = this.turn === 0 ? 0 : this.aim; this.power = 0; this.charging = false; this.aiT = 1.8 + Math.random() * 0.6; this.greenUp = this.greenUp ? 0 : 1; },
     scoreFrame() {
         const S = this.standing();
         if (S.lead >= 0) {
@@ -116,7 +116,7 @@ const Bocce = {
             const nx = dx / d, ny = dy / d, over = min - d;
             a.x -= nx * over * b.m / (a.m + b.m); a.y -= ny * over * b.m / (a.m + b.m); b.x += nx * over * a.m / (a.m + b.m); b.y += ny * over * a.m / (a.m + b.m);
             const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
-            if (rv < 0) { const imp = -(1.9 * rv) / (1 / a.m + 1 / b.m); a.vx -= imp * nx / a.m; a.vy -= imp * ny / a.m; b.vx += imp * nx / b.m; b.vy += imp * ny / b.m; if (-rv > 120) { Sound.play('bonk'); if (-rv > 300) this.pop('*CLACK!*', '#ffe066', 0.8); } }
+            if (rv < 0) { const imp = -(1.35 * rv) / (1 / a.m + 1 / b.m); a.vx -= imp * nx / a.m; a.vy -= imp * ny / a.m; b.vx += imp * nx / b.m; b.vy += imp * ny / b.m; if (-rv > 120) { Sound.play('bonk'); if (-rv > 300) this.pop('*CLACK!*', '#ffe066', 0.8); } }
         }
         switch (this.phase) {
             case 'flip':
@@ -132,7 +132,7 @@ const Bocce = {
                         this.charging = true; this.power += this.powerDir * dt * 0.9;
                         if (this.power >= 1) { this.power = 1; this.powerDir = -1; } if (this.power <= 0) { this.power = 0; this.powerDir = 1; }
                     } else if (this.charging) { this.charging = false; this.throwBall(0, this.aim, this.power); this.powerDir = 1; }
-                } else { this.aiT -= dt; if (this.aiT <= 0) this.aiThrow(); }
+                } else { this.aiT -= dt; this.aiAim = Math.sin(this.t * 1.7) * 0.12; if (this.aiT <= 0) this.aiThrow(); }
                 break;
             case 'rolling':
                 if (!this.moving()) {
@@ -169,6 +169,9 @@ const Bocce = {
         // the speakeasy: dark wood, warm hanging lights
         ctx.fillStyle = '#1e140e'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
         for (let i = 0; i < 6; i++) { const x = 120 + i * 145; ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 70); ctx.stroke(); ctx.globalCompositeOperation = 'lighter'; circle(ctx, x, 78, 46, 'rgba(255,190,100,0.18)'); ctx.globalCompositeOperation = 'source-over'; circle(ctx, x, 76, 9, '#ffd27a'); }
+        // every other frame, everybody walks down to the OTHER end and throws back the other way
+        const flip = this.frame % 2 === 0 && this.frame > 0;
+        if (flip) { ctx.save(); ctx.translate(BOC.x1 + BOC.x2, 0); ctx.scale(-1, 1); }
         // the court (boards all around, crushed-shell ground)
         rrect(ctx, BOC.x1 - 16, BOC.y1 - 16, BOC.x2 - BOC.x1 + 32, BOC.y2 - BOC.y1 + 32, 10, '#6a4024');
         ctx.fillStyle = '#d8c8a0'; ctx.fillRect(BOC.x1, BOC.y1, BOC.x2 - BOC.x1, BOC.y2 - BOC.y1);
@@ -184,8 +187,17 @@ const Bocce = {
         if (this.pallino && this.balls.length && this.phase !== 'rolling') { const S = this.standing(); const lead = this.balls.filter((b) => b.team === S.lead).sort((a, b) => Math.hypot(a.x - this.pallino.x, a.y - this.pallino.y) - Math.hypot(b.x - this.pallino.x, b.y - this.pallino.y))[0]; if (lead) { ctx.strokeStyle = `rgba(255,224,102,${0.6 + Math.sin(t * 6) * 0.3})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(lead.x, lead.y, lead.r + 6, 0, 7); ctx.stroke(); } }
         // the throwers, at the near end
         const me = this.turn === 0 || this.phase === 'flip';
-        cutPerson(ctx, 'hero', 60, cy + 40, 1.6, 0);
-        cutPerson(ctx, 'dot', 40, BOC.y2 + 70, 1.3, 0); cutPerson(ctx, 'dash', 80, BOC.y2 + 74, 1.3, 0);
+        const greenThrows = this.turn === 1 && (this.phase === 'aim' || this.phase === 'rolling') && this.frame > 0;
+        const greenUp = this.throwing === 'pallino' ? 'dot' : this.greenUp ? 'dash' : 'dot';
+        const lean = this.phase === 'rolling' ? 6 : 0;
+        if (greenThrows) {
+            cutPerson(ctx, greenUp, 60 + lean, cy + 40, 1.6, 0);
+            cutPerson(ctx, greenUp === 'dot' ? 'dash' : 'dot', 40, BOC.y2 + 70, 1.3, 0); cutPerson(ctx, 'hero', 84, BOC.y2 + 74, 1.3, 0);
+            if (this.phase === 'aim') { ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(90,220,120,0.6)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(BOC.fromX, cy); ctx.lineTo(BOC.fromX + Math.cos(this.aiAim || 0) * 200, cy + Math.sin(this.aiAim || 0) * 200); ctx.stroke(); ctx.setLineDash([]); circle(ctx, BOC.fromX, cy, this.throwing === 'pallino' ? 7 : 14, this.throwing === 'pallino' ? '#f8f8f0' : '#2f9a46'); }
+        } else {
+            cutPerson(ctx, 'hero', 60 + (this.turn === 0 ? lean : 0), cy + 40, 1.6, 0);
+            cutPerson(ctx, 'dot', 40, BOC.y2 + 70, 1.3, 0); cutPerson(ctx, 'dash', 80, BOC.y2 + 74, 1.3, 0);
+        }
         // your friends cheering along the side
         ['dana', 'lizard', 'jupiter', 'doc'].filter((w) => w === 'lizard' || game.progress.party.includes(w)).forEach((w, k) => {
             const hop = Math.abs(Math.sin(t * 5 + k)) * (this.phase === 'frameEnd' && this.standing().lead === 0 ? 10 : 2);
@@ -195,11 +207,13 @@ const Bocce = {
         let dx = BOC.x2 + 40, dy = cy;
         if (this.fetch && this.pallino) { const q = this.fetch.t; if (q < 0.8) { dx = BOC.x2 + 40 + (this.pallino.x - BOC.x2 - 40) * (q / 0.8); dy = cy + (this.pallino.y - cy) * (q / 0.8); } else { dx = this.pallino.x + 10; dy = this.pallino.y; if (q > 1) { this.pallino.x += (BOC.x2 + 40 - this.pallino.x) * 0.08; this.pallino.y += (cy - this.pallino.y) * 0.08; dx = this.pallino.x + 6; } } }
         cutDog(ctx, dx, dy, 1.6, t, { facing: Math.PI, moving: this.fetch && this.fetch.t < 1.6 });
+        if (flip && !(this.phase === 'aim' && this.turn === 0)) ctx.restore();
         // aiming: a dotted line + the POWER meter
         if (this.phase === 'aim' && this.turn === 0) {
             ctx.setLineDash([6, 8]); ctx.strokeStyle = 'rgba(255,90,90,0.8)'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(BOC.fromX, cy); ctx.lineTo(BOC.fromX + Math.cos(this.aim) * 260, cy + Math.sin(this.aim) * 260); ctx.stroke(); ctx.setLineDash([]);
             circle(ctx, BOC.fromX, cy, this.throwing === 'pallino' ? 7 : 14, this.throwing === 'pallino' ? '#f8f8f0' : '#d83a3a');
+            if (flip) ctx.restore();
             rrect(ctx, 30, VIEW_H - 70, 300, 26, 8, 'rgba(0,0,0,0.6)');
             const pg = ctx.createLinearGradient(32, 0, 328, 0); pg.addColorStop(0, '#6fdc5a'); pg.addColorStop(0.6, '#ffe066'); pg.addColorStop(1, '#ff4d3a');
             ctx.fillStyle = pg; ctx.fillRect(32, VIEW_H - 68, 296 * this.power, 22);
