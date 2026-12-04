@@ -497,6 +497,7 @@ const TIME_AREA = {
         game.campCheckpoint = L.playerStart;
     },
     onEnter(game) {
+        game.progress.seen.timeIn = true;
         game.cinematic = true; game.cutPic = drawTimeArriveCut;
         Dialog.start(STORY.timeArrive, () => {
             game.cutPic = null; game.cinematic = false; game.bossFight = true; game.boss.awake = true;

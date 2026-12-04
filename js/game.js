@@ -138,7 +138,19 @@ const game = {
     goToMap() {
         // (in the middle of the ending? There IS no map right now. Straight back in.)
         const end = this.endingSpot();
-        if (end && AREAS[end]) { this.enterArea(end); return; }
+        if (end && AREAS[end]) {
+            // (an older save that got bumped out mid-ending can't tell which fight it was in: just ask)
+            const pr = this.progress;
+            if (end === 'timecrack' && !pr.seen.timeIn) {
+                this.enterArea('timecrack');
+                Choice.open('Back into the story! Which fight were you in?', [
+                    { label: 'The DICE OF ALL TIME', fn: () => { pr.seen.timeIn = true; this.save(); } },
+                    { label: 'The LAST GLOOM (back in the past)', fn: () => { pr.seen.timeIn = true; pr.done.timecrack = true; this.save(); this.enterArea('past'); } },
+                ]);
+                return;
+            }
+            this.enterArea(end); return;
+        }
         this.state = 'map';
         this.progress.resume = null;      // you're on the map now
         Particles.list = [];
