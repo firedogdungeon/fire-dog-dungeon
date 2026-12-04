@@ -413,7 +413,8 @@ Object.assign(STORY, {
         ['narrator', 'Steve\'s enormous purple coat is smoking. He wriggles out of it. Everyone takes their thug gear off. It isn\'t fooling anybody now.'],
         ['doc', 'You want the walkie-talkie? It\'s in the Quiet Room. There\'s a back door. I\'ll show you.'],
         ['jupiter', 'How do you know all this?'],
-        ['doc', 'I had a window. And a LOT of free time.'],
+        ['doc', 'My cell window looks right at it. I\'ve watched Muffler\'s guys sneak in and out of it every single night.'],
+        ['doc', 'I had a LOT of free time.'],
         ['narrator', 'TIP: Press B for Doc\'s BREW: a STICKY GOO BOMB. If a friend is knocked out, B is a WAKE-UP TONIC instead (once per place).'],
     ],
     hushAlert: [

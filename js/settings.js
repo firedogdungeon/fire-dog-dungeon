@@ -109,9 +109,9 @@ const SETTINGS = {
     brickleyRoofHealth: 36, // Chief Brickley (on the President's roof)
     presidentHealth: 100,
     presidentHearts: 7,     // President Grandly (once he's on YOUR team)
-    livingFireHealth: 110,  // THE LIVING FIRE
+    livingFireHealth: 90,  // THE LIVING FIRE
     diceHealth: 80,         // THE DICE OF ALL TIME (Raf's boss)
-    lastGloomHealth: 120,   // THE LAST GLOOM
+    lastGloomHealth: 100,   // THE LAST GLOOM
     miniCopSirenEvery: 8,   // seconds between MINICOP's sirens (the shadow freezes)   // PRESIDENT GRANDLY: the hardest fight yet       // Jupiter's blocking spell (Gloom can't hear through Dana)    // Sparky's disguise at Suds & Thuds (a sweater + a tiny beanie)
     swarmSize: 36,          // how many Shades are in the Clockville swarm (the boss!)
     swarmAtOnce: 8,         // how many of them can be out at the same time

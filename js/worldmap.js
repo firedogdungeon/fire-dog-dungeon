@@ -243,8 +243,10 @@ const WorldMap = {
             this.msg = { text: "Granny's house is in the UNDERGROUND HOME. Her giant mushroom is there!", t: 4 };
         } else if (n.icon === 'tunnel' && p.seen.lakeCamp && !p.done.granny) {
             // the basket's knocked over... she's in trouble. (Her house is in the Underground Home.)
-            if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; game.save(); this.msg = { text: "HURRY! Granny's house, in the UNDERGROUND HOME!", t: 5 }; });
-            else this.msg = { text: "HURRY! Granny's house, in the UNDERGROUND HOME!", t: 4 };
+            // ...so you RUN: straight to the Underground Home, and to her house
+            const go = () => { p.mapNode = 'home'; this.at = 'home'; game.save(); Sound.play('gate'); game.enterArea('granny'); };
+            if (!p.seen.helpLetter) Dialog.start(STORY.helpLetter, () => { p.seen.helpLetter = true; go(); });
+            else go();
         } else if (n.icon === 'tunnel') {
             // ...but in secret, she helps you!
             if (!p.seen.carePackage) {

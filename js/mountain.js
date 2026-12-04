@@ -684,11 +684,7 @@ const MOUNT_AREA = {
 
         // FAST TRAVEL to Granny's Back Tunnel
         if (Input.hit('t')) {
-            game.save();
-            pr.mapId = 'surface'; pr.mapNode = 'backtunnel';
-            game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 };
-            Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         this.handleTalk(game);
@@ -849,7 +845,7 @@ const MOUNT_AREA = {
     drawHud(ctx, game) {
         const pr = game.progress, left = this.postersLeft(game), s = game.mountSpots;
         outlinedText(ctx, `WANTED posters torn down: ${game.posterSpots.length - left} / ${game.posterSpots.length}`, VIEW_W - 16, VIEW_H - 40, 13, left ? '#ffd0a8' : '#b6ff9e', 'right');
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to the Wide Open', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (pr.carryBunny) { const b = game.npcs.find((n) => n.who === 'benny'); if (b) drawPointer(ctx, game, b, 'Benny', '#b6ff9e'); }
         else if (!pr.seen.hollowArrive && s.door) drawPointer(ctx, game, s.door, 'Granny\'s friend?', '#ffe066');
         else if (!pr.done.mountain && s.gate && game.player.y < 10 * TILE) drawPointer(ctx, game, s.gate, 'START', '#ff8fa3');

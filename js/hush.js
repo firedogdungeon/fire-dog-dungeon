@@ -1293,8 +1293,7 @@ const BACK_AREA = {
         // back to the Wide Open
         if (L.tileAt(p.x, p.y) === 'X') { game.save(); game.enterArea('wideopen', 'hush'); return; }
         if (Input.hit('t') && !game.bossFight) {
-            game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         if (game.bossFight) return;
@@ -1493,7 +1492,7 @@ const BACK_AREA = {
             const heard = ['overhear1', 'overhear2', 'overhear3'].filter((k) => pr.seen[k]).length;
             outlinedText(ctx, `Overheard: ${heard} / 3`, VIEW_W - 16, VIEW_H - 40, 13, heard === 3 ? '#b6ff9e' : '#ffd0a8', 'right');
         }
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to the Wide Open', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (pr.seen.overhear3 && !pr.seen.tickets && game.garage) drawPointer(ctx, game, game.ticketBoard, 'Ticket board', '#ffe066');
         else if (pr.seen.tickets && !pr.disguise) { const n = game.npcs.find((x) => x.who === 'lint'); if (n) drawPointer(ctx, game, n, 'Suds & Thuds', '#7fd3ff'); }
         else if (pr.disguise && !pr.seen.hushIn) drawPointer(ctx, game, { x: 77.5 * TILE, y: 10.5 * TILE }, 'The door', '#ffe066');
@@ -1797,7 +1796,7 @@ const HUSH_AREA = {
         if (!pr.seen.docJoined && s.window && dist(p, s.window) < 280 && (game.psstT = (game.psstT || 0) - dt) <= 0) { game.psstT = 4; FloatText.add(s.window.x, s.window.y - 30, pick(['Psst...', 'Psst! Over here...', '*tap tap tap* on the window']), '#cfe8ff', 13); }
         if (Input.hit('t')) {
             if (game.chasing) FloatText.add(p.x, p.y - 50, 'Not while they\'re chasing you!', '#ffd0a8', 15);
-            else { game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap(); WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh'); return; }
+            else { game.fastTravel(); return; }
         }
         this.handleTalk(game);
     },
@@ -1950,7 +1949,7 @@ const HUSH_AREA = {
     drawHud(ctx, game) {
         const pr = game.progress, s = game.hushSpots;
         if (game.alert) outlinedText(ctx, game.chasing ? 'THEY SEE YOU! Run, or hide in a box!' : 'ALERT: stay out of the flashlights', VIEW_W / 2, VIEW_H - 40, 15, game.chasing ? '#ff8fa3' : '#ffd0a8');
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to the Wide Open', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (game.cinematic) return;
         if (pr.seen.docJoined && !pr.done.muffler && s.back) drawPointer(ctx, game, s.back, 'Back door', '#d38bff');
     },

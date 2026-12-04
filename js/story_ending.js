@@ -40,7 +40,7 @@ Object.assign(SPEAKERS, {
 Object.assign(STORY, {
     // ---- on the roof: the President joins ----
     presJoins: [
-        ['president', 'I\'ve been chasing the wrong... dog.'],
+        ['president', 'I was wrong. About the dog. About all of it.'],
         ['president', 'Let me help you catch the right guy.'],
         ['vp', 'Go, sir. I\'ll keep the city together.'],
         ['president', 'You always do, Vale.'],

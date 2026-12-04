@@ -284,10 +284,13 @@ const ROOTS_AREA = {
         }
         game.drain = tilesCenter(findTiles(L, 'D'));
         game.cutPic = null;
+        // came down the ROOT CHUTE? It drops you right by Mossbeard, at the old drain
+        if (game.entry === 'end' && game.moss) L.playerStart = { x: game.moss.x - TILE * 3, y: game.moss.y + TILE };
         game.campCheckpoint = L.playerStart;
     },
     onEnter(game) {
         const pr = game.progress;
+        if (game.entry === 'end' && !pr.seen.rootRunArrive) { pr.seen.rootRunArrive = true; pr.seen.rootsArrive = true; game.save(); Dialog.start(STORY.rootRunArrive, () => game.showBanner('UNDER THE CAPITAL WALLS', 'Talk to Mossbeard.', 3)); return; }
         if (!pr.seen.rootsArrive) { pr.seen.rootsArrive = true; game.save(); Dialog.start(STORY.rootsArrive, () => game.showBanner('MOSSBEARD\'S ROOT TUNNEL', 'Under the world... to the capital.', 3)); }
         else game.showBanner('MOSSBEARD\'S ROOT TUNNEL', '', 2);
     },
@@ -837,7 +840,7 @@ const CAPITAL_AREA = {
         leashMonsters(game, dt);
         for (const e of game.enemies) if (e instanceof HushThug && !e.aggro && dist(e, p) < 280) e.aggro = true;
         game.prompt = null;
-        if (Input.hit('t')) { game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap(); WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh'); return; }
+        if (Input.hit('t')) { game.fastTravel(); return; }
         for (const n of game.npcs) {
             if (!n.who || dist(n, p) > 64) continue;
             game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' };
@@ -935,7 +938,7 @@ const CAPITAL_AREA = {
             return;
         }
         if (!game.cinematic && !game.progress.done.capital && game.towerDoor) drawPointer(ctx, game, game.towerDoor, 'The Tower', '#ffe066');
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to the Wide Open', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
     },
     win() { return { title: '', lines: [] }; },
 };

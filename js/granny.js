@@ -21,7 +21,7 @@ const GRANNY_1 = [
     '################################################################',
     '################################################################',
     '################################################################',
-    '##########################################.bbbb....ff..........#',
+    '####D#######D#######D#####################.bbbb....ff..........#',
     '#..............L.........#################............p........#',
     '#....c.............c.....#################.....................#',
     '#..L......1..............#################.................g...#',
@@ -36,7 +36,7 @@ const GRANNY_1 = [
     '#..L..................c..#################................eeee.#',
     '#...........c............#################..M.............eeee.#',
     '#..............L.........#################.....................#',
-    '##########################################.....................#',
+    '#######D########D#########################.....................#',
     '################################################################',
     '################################################################',
     '################################################################'
@@ -77,13 +77,23 @@ const FLASH_1 = [
 // ============================================================
 // how Granny's tunnel + home look
 const GRANNY_THEME = {
-    tileChars: '#.,XOZubfptgeMcL',
-    solid: '#ZbfptgeMcL',
+    tileChars: '#.,XOZubfptgeMcLD',
+    solid: '#ZbfptgeMcLD',
     floor: '.',
     groundChars: '.,u',
     drawTile(ctx, L, t, tx, ty, px, py, time) {
         const v = tileHash(tx, ty), home = tx >= 41;
         if (t === '#') { drawWall(ctx, L, tx, ty, px, py, v); return; }
+        if (t === 'D') {           // a neighbor's front door in the Underground Home (shut tight: everybody's hiding)
+            drawWall(ctx, L, tx, ty, px, py, v);
+            const top = L.tile(tx, ty + 1) !== '#', dy = top ? 6 : -2;
+            ctx.fillStyle = '#1a1210'; ctx.beginPath(); ctx.ellipse(px + 24, py + 30 + dy, 18, 22, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(px + 6, py + 30 + dy, 36, 14);
+            ctx.fillStyle = ['#7a4a2a', '#4a6a8a', '#6a7a3a'][v % 3]; ctx.beginPath(); ctx.ellipse(px + 24, py + 31 + dy, 15, 19, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(px + 9, py + 31 + dy, 30, 12);
+            circle(ctx, px + 33, py + 34 + dy, 2.5, '#ffd23f');
+            ctx.fillStyle = '#3a2418'; ctx.fillRect(px + 13, py + 18 + dy, 22, 3);                                  // a board across it
+            if (v % 2 === 0 && Math.sin(time * 0.7 + tx) > 0.93) outlinedText(ctx, '*peek*', px + 24, py + 6, 10, '#d8d0e8');
+            return;
+        }
         if (home) {         // warm wooden floor
             ctx.fillStyle = (ty % 2) ? '#6a4a30' : '#64462d'; ctx.fillRect(px, py, TILE, TILE);
             ctx.fillStyle = 'rgba(0,0,0,0.15)'; ctx.fillRect(px, py + TILE - 2, TILE, 2); if ((tx + ty * 3) % 4 === 0) ctx.fillRect(px + 20, py, 2, TILE);
@@ -93,7 +103,7 @@ const GRANNY_THEME = {
         }
         if (L.tile(tx, ty - 1) === '#') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px, py, TILE, 10); }
         if (t === 'u') { ctx.fillStyle = (tx + ty) % 2 ? '#8a3a4a' : '#7a3242'; ctx.fillRect(px, py, TILE, TILE); if (v % 3 === 0) circle(ctx, px + 24, py + 24, 6, '#c9a24a'); }
-        if (t === 'X' && L.tile(tx, ty - 1) !== 'X') outlinedText(ctx, '<- the Underground Home', px + 6, py + 14, 11, '#9be7ff', 'left');
+        if (t === 'X' && L.tile(tx, ty - 1) !== 'X') outlinedText(ctx, '<- to the World Map', px + 6, py + 14, 11, '#9be7ff', 'left');
         if (t === 'O' || t === 'Z') {          // Granny's round front door
             ctx.fillStyle = '#2a1a10'; ctx.fillRect(px, py, TILE, TILE);
             if (t === 'Z') { rrect(ctx, px + 4, py, 40, TILE, 4, '#7a4a2a'); circle(ctx, px + 34, py + 24, 3, '#ffd23f'); }
@@ -347,7 +357,7 @@ class TunnelShade extends Monster {
 // ============================================================
 // GRANNY'S TUNNEL + HOME - the rules
 const GRANNY_AREA = {
-    node: 'backtunnel',
+    node: 'home',
     map: 'surface',
     look: 'dark',
     noEmbers: true,
@@ -462,7 +472,7 @@ const GRANNY_AREA = {
         // ---- HOLD THE TUNNEL ----
         if (S) { this.updateSwarm(game, dt); return; }
         if (L.tileAt(p.x, p.y) === 'X') { game.save(); pr.mapId = 'surface'; pr.mapNode = 'home'; game.goToMap(); return; }
-        if (Input.hit('t')) { game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap(); return; }
+        if (Input.hit('t')) { game.fastTravel(); return; }
         // ---- the planning (Jupiter's spell + the Mossbeard call) ----
         if (game.bubble) return;
         game.prompt = null;
@@ -484,8 +494,12 @@ const GRANNY_AREA = {
                 return;
             }
             if (pr.seen.grannySlept && dist(game.mushroomPhone, p) < 90) {
-                game.prompt = { x: game.mushroomPhone.x, y: game.mushroomPhone.y - 60, text: 'ENTER = into MOSSBEARD\'S ROOT TUNNEL' };
-                if (Input.hit('enter')) { game.save(); Sound.play('gate'); game.enterArea('roots'); }
+                game.prompt = { x: game.mushroomPhone.x, y: game.mushroomPhone.y - 60, text: pr.seen.rootRun ? 'ENTER = ride MOSSBEARD\'S ROOT CHUTE (to the capital)' : 'ENTER = the roots are MOVING...' };
+                if (Input.hit('enter')) {
+                    game.save();
+                    if (!pr.seen.rootChute) Dialog.start(STORY.rootChuteStart, () => { pr.seen.rootChute = true; game.save(); RootRun.start(game); });
+                    else RootRun.start(game);
+                }
                 return;
             }
             if (dist(game.soupPot, p) < 80) {
@@ -740,7 +754,7 @@ class Gideon extends NPC {
     }
 }
 const FLASH_AREA = {
-    node: 'backtunnel',
+    node: 'home',
     map: 'surface',
     look: 'flash',
     noEmbers: true,

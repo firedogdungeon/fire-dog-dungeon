@@ -16,7 +16,6 @@ const CLAW_PRIZES = [
     { id: 'shrooms', name: 'half a dozen glowing mushrooms', r: 20, weight: 1, n: 2 },
     { id: 'plush', name: 'a SPARKY PLUSHIE', r: 24, weight: 1.4, n: 1, collect: true },
     { id: 'bobble', name: 'a STEVE BOBBLEHEAD', r: 22, weight: 1.3, n: 1, collect: true },
-    { id: 'megafig', name: 'a tiny MEGA-COP figure', r: 22, weight: 1.5, n: 1, collect: true },
     { id: 'gerald', name: 'GERALD THE ROCK (souvenir edition)', r: 22, weight: 2, n: 1, collect: true },
     { id: 'kibble', name: 'a bag of SPICY KIBBLE', r: 22, weight: 1.8, n: 1, rare: true },
 ];

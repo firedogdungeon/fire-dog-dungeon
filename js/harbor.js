@@ -377,8 +377,7 @@ const LOW_AREA = {
         if (L.tileAt(p.x, p.y + 16) === 'O' && !game.danaBoss) { game.save(); Sound.play('gate'); game.enterArea('grincave'); return; }
         if (s.grin && dist(p, s.grin) < 200 && !game.danaBoss) { game.grinGiggleT = (game.grinGiggleT || 0) - dt; if (game.grinGiggleT <= 0) { game.grinGiggleT = 6; FloatText.add(s.grin.x, s.grin.y - 50, pr.weapons.includes('axe') ? '*zzz... hyuk...*' : pick(['*hyuk hyuk hyuk...*', '*a goofy giggle echoes out*', '*CHOPPITY... chop?*']), '#9fc0ff', 13); } }
         if (Input.hit('t') && !game.danaBoss) {
-            game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         game.prompt = null;
@@ -876,8 +875,7 @@ const HARBOR_AREA = {
             if (!game.roadMsgT || game.time > game.roadMsgT) { game.roadMsgT = game.time + 3; FloatText.add(p.x, p.y - 50, 'Not yet... first, find where the lies come from!', '#ffd0a8', 15); }
         }
         if (Input.hit('t')) {
-            game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         this.handleTalk(game);
@@ -1024,7 +1022,7 @@ const HARBOR_AREA = {
         const pr = game.progress, s = game.harborSpots;
         const left = game.posterSpots.filter((sp) => !pr.posters.includes(sp.id)).length;
         outlinedText(ctx, `WANTED posters torn down: ${game.posterSpots.length - left} / ${game.posterSpots.length}`, VIEW_W - 16, VIEW_H - 40, 13, left ? '#ffd0a8' : '#b6ff9e', 'right');
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to the Wide Open', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (game.cinematic) return;
         const b = game.npcs.find((n) => n.who === 'barnacle');
         if ((!pr.seen.barnacleMet || (pr.done.resort && !pr.seen.hushMap)) && b) drawPointer(ctx, game, b, 'Cap\'n Barnacle', '#ffe066');

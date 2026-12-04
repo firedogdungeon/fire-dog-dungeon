@@ -691,11 +691,7 @@ const CLOCK_AREA = {
         if (L.tileAt(p.x, p.y - 12) === 'S') { game.openShop(); return; }
 
         if (Input.hit('t')) {
-            game.save();
-            pr.mapId = 'surface'; pr.mapNode = 'backtunnel';
-            game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 };
-            Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         this.handleTalk(game);
@@ -877,7 +873,7 @@ const CLOCK_AREA = {
         if (game.swarm) { drawBossBar(ctx, 'THE SHADE SWARM', game.swarm.left, game.swarm.total, '#8e44ff'); return; }
         const left = game.posterSpots.filter((sp) => !pr.posters.includes(sp.id)).length;
         outlinedText(ctx, `WANTED posters torn down: ${game.posterSpots.length - left} / ${game.posterSpots.length}`, VIEW_W - 16, VIEW_H - 40, 13, left ? '#ffd0a8' : '#b6ff9e', 'right');
-        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to Granny\'s Back Tunnel', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
+        if (game.playTime > 15) outlinedText(ctx, 'T = fast travel to the Wide Open', VIEW_W - 16, VIEW_H - 18, 12, 'rgba(216,208,232,0.75)', 'right');
         if (game.cinematic) return;
         if (!pr.seen.clockreteMet && s.door) drawPointer(ctx, game, s.door, 'Tick Tock Time Shop', '#ffe066');
         else if (!pr.done.clockville && s.trigger) drawPointer(ctx, game, s.trigger, 'Clock tower', '#d8b4ff');

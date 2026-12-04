@@ -587,8 +587,7 @@ const RESORT_AREA = {
         }
         if (Input.hit('t') && blocked) { FloatText.add(p.x, p.y - 50, 'No time for that! Get to the KAYAKS (the beach, south)', '#ffe066', 14); }
         else if (Input.hit('t') && !game.staffChase) {
-            game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         game.prompt = null;

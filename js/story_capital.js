@@ -45,6 +45,24 @@ Object.assign(STORY, {
     ],
 
     // ---- MOSSBEARD'S ROOTS ----
+    rootChuteStart: [
+        ['narrator', 'Behind Granny\'s giant mushroom, the roots are MOVING. Twisting. Weaving together into a tunnel that drops away into the dark.'],
+        ['narrator', 'And at the top of it, one by one, the roots curl into... bikes.'],
+        ['jupiter', 'He GREW us BIKES.'],
+        ['doc', 'Trees are connected under the ground, you know. Roots touching roots, for hundreds of miles. Mossbeard\'s roots go everywhere.'],
+        ['granny', 'Even under the capital, dear. It\'s a long way. But roots don\'t need roads.'],
+        ['lizard', 'Do they have BRAKES?'],
+        ['narrator', 'They do not have brakes.'],
+        ['granny', 'Hold on tight. And bring me back my roots in one piece.'],
+        ['narrator', 'TIP: LEFT/RIGHT = ride around the tube, even up the walls! SPACE = HOP over low root knots. Find the GAP in the root curtains. Grab the glowing mushrooms!'],
+    ],
+    rootRunArrive: [
+        ['narrator', 'The chute slows down, then tips everyone out into a big soft pile of moss.'],
+        ['narrator', 'The bikes unravel back into roots and crawl away into the walls.'],
+        ['lizard', '*from the bottom of the pile* AGAIN! AGAIN!'],
+        ['dana', 'Later, Steve. Look.'],
+        ['narrator', 'A rusty old grate in the wall. And next to it, waving very... very... slowly: Mossbeard.'],
+    ],
     rootsArrive: [
         ['narrator', 'A tunnel made of roots. Warm, soft, and glowing a little. It goes on and on.'],
         ['dana', 'Mossbeard said he\'d meet us at the old drain. Under the capital walls.'],
@@ -155,7 +173,6 @@ Object.assign(STORY, {
         ['dana', 'Broadcast room\'s on the roof. Plug in the badge, and the whole world sees.'],
         ['jupiter', 'The stars said today would be a good day. *checks her hand* ...Mostly good.'],
         ['doc', 'And the math says our odds are... *counts on his fingers* ...surprisingly decent!'],
-        ['hero', 'For MEGA-COP. Almost there...'],
         ['narrator', '*DING.*'],
         ['narrator', 'The doors slide open.'],
         ['narrator', 'And standing right there, waiting, with the whole burning sky behind him...'],

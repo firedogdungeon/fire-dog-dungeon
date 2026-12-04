@@ -84,7 +84,7 @@ function drawFireCalmCut(ctx, time) {
     cutCrack(ctx, VIEW_W / 2, 60, 820, time, 1.2);
     // the fire, low and calm, nose to nose with Sparky
     drawLivingFire(ctx, VIEW_W / 2 + 120, 430, 0.9, time, 'calm');
-    cutDog(ctx, VIEW_W / 2 - 40, 400, 3, time, { facing: 0 });
+    cutDog(ctx, VIEW_W / 2 - 40, 425, 2, time, { facing: 0 });
     if (i >= 3 && i <= 4) { ctx.globalCompositeOperation = 'lighter'; circle(ctx, VIEW_W / 2 + 30, 360, 30, 'rgba(255,240,180,0.6)'); ctx.globalCompositeOperation = 'source-over'; }
     if (i >= 5 && i <= 9) { cutPerson(ctx, 'doc', 140, 430, 2.2, 0); cutPerson(ctx, 'jupiter', 270, 430, 2.2, 0); if (i >= 9) { outlinedText(ctx, '...Huh.', 140, 260, 18, '#ffffff'); outlinedText(ctx, '...Huh.', 270, 260, 18, '#ffffff'); } }
     else if (i >= 10 && i < 17) cutParty(ctx, 240, 440, 0.8, time, { list: ['hero', 'dana', 'lizard', 'president'], facing: 0 });

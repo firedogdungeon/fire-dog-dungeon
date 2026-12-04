@@ -146,7 +146,7 @@ function frameBoss(game, B, lift = 0) {
 // ============================================================
 // THE LIVING FIRE
 class EmberSprite extends Monster {
-    constructor(x, y) { super(x, y); this.r = 12; this.hp = this.maxHp = 2; this.countsForGate = false; this.fireImmune = true; this.coinDrop = [0, 1]; }
+    constructor(x, y) { super(x, y); this.r = 12; this.hp = this.maxHp = 2; this.countsForGate = false; this.fireImmune = true; this.coinDrop = [0, 0]; this.heartChance = 0.5; }
     update(dt, game) { const a = angleTo(this, game.player); this.vx = Math.cos(a) * 130; this.vy = Math.sin(a) * 130; this.physics(dt, game); }
     onDogFire() { if (Math.random() < 0.02) FloatText.add(this.x, this.y - 24, '*happy crackle*', '#ffe066', 11); }
     draw(ctx, time) {
@@ -510,7 +510,7 @@ const TIME_AREA = {
         if (game.bossFight && B && B.dead) {
             game.bossFight = false; game.cinematic = true; game.shots = [];
             game.cutPic = drawDiceBubblesCut;
-            Dialog.start(STORY.timeWin, () => { game.cutPic = null; game.save(); game.enterArea('past'); });
+            Dialog.start(STORY.timeWin, () => { game.cutPic = null; game.progress.done.timecrack = true; game.save(); game.enterArea('past'); });
         }
     },
     drawOverlay(ctx, game) {
@@ -759,7 +759,7 @@ const PAST_AREA = {
             b.t += dt;
             if (b.t >= b.dur && !b.done) {
                 b.done = true; hitCircle(game, b.tx, b.ty, 36, 1); poof(b.tx, b.ty, 0.7, SHADE_COLORS);
-                if (game.enemies.filter((e) => e instanceof Shade && !e.dead).length < 5) { const s = new Shade(b.tx, b.ty); s.aggro = true; s.countsForGate = false; game.enemies.push(s); }
+                if (game.enemies.filter((e) => e instanceof Shade && !e.dead).length < 5) { const s = new Shade(b.tx, b.ty); s.aggro = true; s.countsForGate = false; s.coinDrop = [0, 0]; s.heartChance = 0.35; game.enemies.push(s); }
             }
         }
         game.bolts = game.bolts.filter((b) => !b.done);

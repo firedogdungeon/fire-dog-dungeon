@@ -148,7 +148,24 @@ const INN_1 = [
 // bounce mushrooms (u) and raft docks (d) come in PAIRS: [from x, from y, to x, to y] (in tiles)
 const WIDE_PADS = [[84, 60, 93, 60], [84, 66, 93, 70], [78, 70, 77, 74]];
 const HUSH_WALL = [[119, 21], [119, 22], [119, 23]];   // the wall that isn't a wall (east end of Burrowtown's main road)
-const LAKE_LAND = [35, 55];     // where the gliders splash down (Echo Lake)
+const LAKE_LAND = [35, 55];
+// RIVERS off Echo Lake (raft them!). [x1, y1, x2, y2] in tiles. The water flows back DOWN to the lake,
+// so paddling out is work... and floating home is easy.
+const WIDE_RIVERS = [
+    [18, 1, 20, 20], [18, 24, 20, 56],       // the WEST RUN: north from the lake, under the big road bridge, up to the old camp
+    [44, 61, 105, 63],                        // the EAST RUN: across the middle, over the canyon, into the far southeast
+];
+const WIDE_RIVER_BRIDGES = [[18, 37, 20, 39], [18, 51, 20, 53], [47, 61, 49, 63], [70, 61, 72, 63]];
+const WIDE_RIVER_DOCKS = [[17, 19], [17, 24], [21, 38], [58, 64], [100, 64]];
+function carveWideRivers(L) {
+    const set = (x1, y1, x2, y2, t) => { for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) if (L.tiles[y] && L.tiles[y][x] !== undefined && !(t === 'w' && L.tiles[y][x] === '=')) L.tiles[y][x] = t; };
+    for (const r of WIDE_RIVERS) set(...r, 'w');
+    for (const b of WIDE_RIVER_BRIDGES) set(...b, '=');
+    for (const [x, y] of WIDE_RIVER_DOCKS) L.tiles[y][x] = 'd';
+    // (nothing gets to spawn in the river)
+    const dry = (s) => { const t = L.tiles[Math.floor(s.y / TILE)][Math.floor(s.x / TILE)]; return t !== 'w' && t !== '=' && t !== 'd'; };
+    L.monsterSpawns = L.monsterSpawns.filter(dry); L.pickupSpawns = L.pickupSpawns.filter(dry);
+}     // where the gliders splash down (Echo Lake)
 const LAKE_CAMP = [42, 57];     // the camp spot on the shore
 const WIDE_RAFTS = [[28, 74, 28, 66], [10, 64, 26, 63]];
 
@@ -364,8 +381,12 @@ const WIDE_THEME = {
         ctx.fillStyle = '#7a5236'; ctx.fillRect(px, py + 2, TILE, TILE - 4);
         ctx.fillStyle = '#5a3a22';
         for (let i = 0; i < 4; i++) ctx.fillRect(px + i * 12, py + 2, 2, TILE - 4);
-        if (L.tile(tx, ty - 1) !== '=') { ctx.fillStyle = '#4a2e1a'; ctx.fillRect(px, py, TILE, 5); }
-        if (L.tile(tx, ty + 1) !== '=') { ctx.fillStyle = '#4a2e1a'; ctx.fillRect(px, py + TILE - 5, TILE, 5); }
+        // which way does the water run under this bridge? (look past the planks, up and down)
+        let up = ty, dn = ty; while (L.tile(tx, up) === '=') up--; while (L.tile(tx, dn) === '=') dn++;
+        const ns = L.tile(tx, up) !== 'w' && L.tile(tx, dn) !== 'w';
+        ctx.fillStyle = '#4a2e1a';
+        if (!ns) { if (L.tile(tx, ty - 1) !== '=') ctx.fillRect(px, py, TILE, 5); if (L.tile(tx, ty + 1) !== '=') ctx.fillRect(px, py + TILE - 5, TILE, 5); }
+        else { if (L.tile(tx - 1, ty) !== '=') ctx.fillRect(px, py, 5, TILE); if (L.tile(tx + 1, ty) !== '=') ctx.fillRect(px + TILE - 5, py, 5, TILE); }
     },
 
     drawMushrooms(ctx, px, py, time, v) {
@@ -738,11 +759,12 @@ const WIDE_AREA = {
         const L = game.level = new Level(WIDE_1, WIDE_THEME);
         const pr = game.progress;
         for (const [tx, ty] of HUSH_WALL) L.tiles[ty][tx] = '}';
+        carveWideRivers(L);
         game.night = null;
         game.lakeCamp = { x: (LAKE_CAMP[0] + 0.5) * TILE, y: (LAKE_CAMP[1] + 0.5) * TILE };
         game.glimpse = null; game.carrying = !!pr.carryZoom;
         game.carvingSpots = []; game.campfire = null; game.campfires = []; game.innDoor = null;
-        game.chests = []; game.roots = []; game.docks = []; game.townSign = null; game.launch = null; game.noteSpots = [];
+        game.chests = []; game.roots = []; game.docks = []; game.townSign = null; game.launch = null; game.raft = null; game.noteSpots = [];
         game.posterSpots = []; game.trailSpot = null; game.signSpot = null; game.napSpot = null;
         game.triggers = {};
         for (let ty = 0; ty < L.h; ty++) for (let tx = 0; tx < L.w; tx++) {
@@ -844,6 +866,7 @@ const WIDE_AREA = {
         }
         if (game.glimpse) { this.updateGlimpse(game, dt); return; }
         if (game.launch) { this.updateLaunch(game, dt); return; }
+        if (game.raft) { this.updateRaft(game, dt); return; }
         if (game.cinematic) return;
         leashMonsters(game, dt);
         // step on a BOUNCE MUSHROOM = BOING!
@@ -887,8 +910,8 @@ const WIDE_AREA = {
         if (tile === 'E') { game.save(); game.enterArea('inn'); return; }
         if (tile === 'S') { game.openShop(); return; }
 
-        // FAST TRAVEL to Granny's Back Tunnel (always works out here!)
-        if (Input.hit('t')) {
+        // FAST TRAVEL to Granny's Back Tunnel (not in a fight, and not once the ending has started)
+        if (Input.hit('t') && !game.bossFight && !(pr.done.capital && !pr.done.ending)) {
             game.save();
             pr.mapId = 'surface'; pr.mapNode = 'backtunnel';
             game.goToMap();
@@ -980,11 +1003,8 @@ const WIDE_AREA = {
         }
         for (const dk of game.docks) {
             if (!near(dk, 70)) continue;
-            game.prompt = { x: dk.x, y: dk.y - 40, text: 'ENTER = ride the raft' };
-            if (Input.hit('enter')) {
-                const pair = WIDE_RAFTS.find((q) => (q[0] === dk.tx && q[1] === dk.ty) || (q[2] === dk.tx && q[3] === dk.ty));
-                if (pair) this.startLaunch(game, pair[0] === dk.tx && pair[1] === dk.ty ? [pair[2], pair[3]] : [pair[0], pair[1]], true);
-            }
+            game.prompt = { x: dk.x, y: dk.y - 40, text: 'ENTER = take a raft out on the water' };
+            if (Input.hit('enter')) this.startRaft(game, dk);
             return;
         }
         // landed at Echo Lake (after Hush City): a breather. Explore, then camp whenever you're ready
@@ -1132,6 +1152,101 @@ const WIDE_AREA = {
         if (!raft) FloatText.add(p.x, p.y - 50, 'BOING!', '#ffb3f0', 22);
         if (!raft && !game.progress.seen.bounceTip) { game.progress.seen.bounceTip = true; game.save(); }
     },
+    // ---- THE RAFT: paddle it ANYWHERE on Echo Lake. (It's work! The lake swirls, and the wind gusts.) ----
+    startRaft(game, dk) {
+        const L = game.level, p = game.player;
+        let best = null;
+        for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+            const tx = dk.tx + dx, ty = dk.ty + dy;
+            if (L.tile(tx, ty) !== 'w' || !this.raftFits(L, (tx + 0.5) * TILE, (ty + 0.5) * TILE)) continue;
+            const d = dx * dx + dy * dy; if (!best || d < best.d) best = { tx, ty, d };
+        }
+        if (!best) return;
+        const R = game.raft = { x: (best.tx + 0.5) * TILE, y: (best.ty + 0.5) * TILE, vx: 0, vy: 0, a: Math.atan2(best.ty - dk.ty, best.tx - dk.tx), side: 0, stroke: 0, gustT: rand(3.5, 5), gust: 0, gustA: 0, warned: false, t: 0 };
+        game.cinematic = true; p.x = R.x; p.y = R.y; Sound.play('whoosh');
+        this.raftCrew(game);
+        if (!game.progress.seen.raftTip) { game.progress.seen.raftTip = true; game.save(); game.showBanner('THE RAFT', 'ARROWS = steer.  TAP SPACE = paddle (keep tapping!).  At a shore: ENTER = hop off.', 6); }
+        else game.showBanner('THE RAFT', 'Tap SPACE to paddle. At a shore: ENTER = hop off.', 3);
+    },
+    // the raft is about 2 tiles wide: every corner has to be on the water
+    raftFits(L, x, y) {
+        for (const [ox, oy] of [[-22, -12], [22, -12], [-22, 14], [22, 14], [0, 0]]) { const t = L.tileAt(x + ox, y + oy); if (t !== 'w' && t !== '=') return false; }
+        return true;
+    },
+    // everybody piles on (Sparky up front, friends at the back)
+    raftCrew(game) {
+        const R = game.raft, ca = Math.cos(R.a), sa = Math.sin(R.a);
+        if (game.dog && !game.dog.away) { game.dog.x = R.x + ca * 26; game.dog.y = R.y + sa * 14 + 4; game.dog.facing = R.a; }
+        game.allies.forEach((a, i) => { const back = -24 - (i % 2) * 6, side = (i - (game.allies.length - 1) / 2) * 16; a.x = R.x + ca * back - sa * side; a.y = R.y + sa * back * 0.6 + ca * side * 0.6 - 2; a.facing = R.a; });
+    },
+    updateRaft(game, dt) {
+        const R = game.raft, L = game.level, p = game.player;
+        R.t += dt; R.stroke = Math.max(0, R.stroke - dt);
+        // steer: the raft slowly turns toward the arrows
+        const sx = (Input.down('d', 'arrowright') ? 1 : 0) - (Input.down('a', 'arrowleft') ? 1 : 0), sy = (Input.down('s', 'arrowdown') ? 1 : 0) - (Input.down('w', 'arrowup') ? 1 : 0);
+        if (sx || sy) { let da = Math.atan2(sy, sx) - R.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2; R.a += clamp(da, -2.6 * dt, 2.6 * dt); }
+        // PADDLE: tap, tap, tap. (Holding it down does nothing. It's WORK.)
+        if (Input.hit(' ')) {
+            R.vx += Math.cos(R.a) * 42; R.vy += Math.sin(R.a) * 42; R.stroke = 0.3; R.side = 1 - R.side;
+            Sound.play('swing');
+            const px = R.x + Math.cos(R.a + (R.side ? 1.6 : -1.6)) * 30, py = R.y + 10 + Math.sin(R.a + (R.side ? 1.6 : -1.6)) * 18;
+            for (let i = 0; i < 6; i++) Particles.add({ x: px, y: py, vx: rand(-70, 70) - Math.cos(R.a) * 60, vy: rand(-90, -10), life: 0.5, size: 3, color: 'rgba(200,240,255,0.85)', drag: 2 });
+        }
+        // the lake fights back: a slow swirl around the island...
+        const ix = 28.5 * TILE, iy = 64.5 * TILE, dx = R.x - ix, dy = R.y - iy, dd = Math.hypot(dx, dy) || 1;
+        const tx = R.x / TILE, ty = R.y / TILE, onLake = tx > 12 && tx < 45 && ty > 55.5 && ty < 74;
+        let fx = onLake ? -dy / dd * 38 : 0, fy = onLake ? dx / dd * 38 : 0;
+        // out on a river: the current pulls you back toward the lake
+        if (!onLake && tx < 22) fy += 55;
+        if (!onLake && ty > 60 && ty < 64.5 && tx > 43) fx -= 55;
+        // ...and GUSTS of wind (you get a warning first)
+        R.gustT -= dt;
+        if (!R.warned && R.gustT <= 1.0) { R.warned = true; R.gustA = rand(0, Math.PI * 2); FloatText.add(p.x, p.y - 70, 'GUST! Hold on!', '#cfe8ff', 16); }
+        if (R.gustT <= 0 && R.gust <= 0) { R.gust = 1.2; R.gustT = rand(4.5, 7.5); R.warned = false; Sound.play('whoosh'); game.shake = 3; }
+        if (R.gust > 0) { R.gust -= dt; fx += Math.cos(R.gustA) * 170; fy += Math.sin(R.gustA) * 170; if (Math.random() < dt * 30) Particles.add({ x: R.x + rand(-200, 200), y: R.y + rand(-150, 150), vx: Math.cos(R.gustA) * 300, vy: Math.sin(R.gustA) * 300, life: 0.5, size: 2, color: 'rgba(255,255,255,0.6)' }); }
+        R.vx += fx * dt; R.vy += fy * dt;
+        const drag = Math.max(0, 1 - 0.85 * dt); R.vx *= drag; R.vy *= drag;
+        const sp = Math.hypot(R.vx, R.vy); if (sp > 210) { R.vx *= 210 / sp; R.vy *= 210 / sp; }
+        // move (bonk off the shore)
+        const nx = R.x + R.vx * dt; if (this.raftFits(L, nx, R.y)) R.x = nx; else { if (Math.abs(R.vx) > 60) Sound.play('thud'); R.vx *= -0.3; }
+        const ny = R.y + R.vy * dt; if (this.raftFits(L, R.x, ny)) R.y = ny; else { if (Math.abs(R.vy) > 60) Sound.play('thud'); R.vy *= -0.3; }
+        if (sp > 30 && Math.random() < dt * 8) Particles.add({ x: R.x - Math.cos(R.a) * 30 + rand(-10, 10), y: R.y + 14, vx: rand(-20, 20), vy: rand(-8, 8), life: 0.8, size: 3, color: 'rgba(200,240,255,0.6)', drag: 2 });
+        p.x = R.x; p.y = R.y; p.facing = R.a; this.raftCrew(game);
+        // near a shore? Hop off! (land the way you're pointing, if you can)
+        game.prompt = null;
+        let land = null;
+        for (const off of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.4, -2.4, Math.PI]) {
+            for (const d of [44, 58]) {
+                const a = R.a + off, x = R.x + Math.cos(a) * d, y = R.y + Math.sin(a) * d * 0.8, tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+                if (!L.isSolid(tx, ty) && L.tile(tx, ty) !== 'w') { land = { x: (tx + 0.5) * TILE, y: (ty + 0.5) * TILE }; break; }
+            }
+            if (land) break;
+        }
+        if (land) {
+            game.prompt = { x: land.x, y: land.y - 40, text: 'ENTER = hop off here' };
+            if (Input.hit('enter')) {
+                game.raft = null; game.cinematic = false; p.x = land.x; p.y = land.y;
+                for (const a of game.allies) a.teleportTo(p);
+                if (game.dog) game.dog.teleportTo(p);
+                dust(p.x, p.y + 10, 6); Sound.play('thud'); game.prompt = null;
+            }
+        }
+    },
+    drawRaft(ctx, game) {
+        const R = game.raft; if (!R) return;
+        const bob = Math.sin(R.t * 3) * 1.5;
+        ctx.save(); ctx.translate(R.x, R.y + 8 + bob); ctx.scale(1, 0.62); ctx.rotate(R.a);
+        ctx.fillStyle = 'rgba(0,30,50,0.3)'; ctx.beginPath(); ctx.ellipse(0, 6, 50, 30, 0, 0, 7); ctx.fill();
+        rrect(ctx, -44, -26, 88, 52, 8, '#a07a4a');
+        ctx.fillStyle = '#6a4a2a'; for (let k = -2; k <= 2; k++) ctx.fillRect(-44, k * 10 - 1, 88, 2);
+        ctx.fillStyle = '#5a3a1a'; ctx.fillRect(-34, -28, 6, 56); ctx.fillRect(28, -28, 6, 56);       // the ropes holding it together
+        ctx.restore();
+        // the paddle, on whichever side you just stroked
+        const sa = R.a + (R.side ? 1.6 : -1.6), k = R.stroke > 0 ? R.stroke / 0.3 : 0;
+        const hx = R.x + Math.cos(sa) * 10, hy = R.y - 14 + Math.sin(sa) * 6, ex = R.x + Math.cos(sa) * 34 - Math.cos(R.a) * 18 * k, ey = R.y + 14 + Math.sin(sa) * 18;
+        ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(ex, ey); ctx.stroke();
+        ellipse(ctx, ex, ey, 7, 4, '#7a5a3a');
+    },
     updateLaunch(game, dt) {
         const Lz = game.launch, p = game.player;
         Lz.t += dt;
@@ -1252,6 +1367,7 @@ const WIDE_AREA = {
 
     // the hidden notes: a little paper, stuck in a crack, glinting
     drawGround(ctx, game) {
+        this.drawRaft(ctx, game);
         for (const nt of game.noteSpots) {
             const read = game.progress.notes.includes(nt.id), y = nt.y - TILE * 0.45;
             ctx.fillStyle = '#0a070c'; ctx.beginPath(); ctx.moveTo(nt.x - 4, y - 18); ctx.lineTo(nt.x + 6, y - 4); ctx.lineTo(nt.x - 2, y + 6); ctx.lineTo(nt.x + 3, y + 14); ctx.lineTo(nt.x - 6, y + 2); ctx.fill();
@@ -1418,6 +1534,7 @@ function barnacleMapLevel() {
     if (WIDE_AREA.mapLevel) return WIDE_AREA.mapLevel;
     const L = new Level(WIDE_1, WIDE_THEME);
     for (const [tx, ty] of HUSH_WALL) L.tiles[ty][tx] = '}';
+    carveWideRivers(L);
     const f = findTiles(L, 'f').find((t) => t.tx < 64 && t.ty < 46), n = findTiles(L, 'N')[0];
     L.camp = { x: (f.tx + 0.5) * TILE, y: (f.ty + 0.5) * TILE }; L.nap = { x: (n.tx + 0.5) * TILE, y: (n.ty + 0.5) * TILE };
     return (WIDE_AREA.mapLevel = L);

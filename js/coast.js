@@ -439,8 +439,7 @@ const COAST_AREA = {
             p.x -= 30; FloatText.add(p.x, p.y - 50, 'The Resort is COMING SOON!', '#ffe066', 15);
         }
         if (Input.hit('t') && game.goonFight === null) {
-            game.save(); pr.mapId = 'surface'; pr.mapNode = 'backtunnel'; game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: Granny\'s Back Tunnel! (Press T to zip back.)', t: 3 }; Sound.play('whoosh');
+            game.fastTravel();
             return;
         }
         game.prompt = null;

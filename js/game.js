@@ -136,6 +136,9 @@ const game = {
     },
 
     goToMap() {
+        // (in the middle of the ending? There IS no map right now. Straight back in.)
+        const end = this.endingSpot();
+        if (end && AREAS[end]) { this.enterArea(end); return; }
         this.state = 'map';
         this.progress.resume = null;      // you're on the map now
         Particles.list = [];
@@ -174,6 +177,7 @@ const game = {
         if (this.state === 'row') { pr.resume = { area: 'harbor', entry: 'warehouse' }; return; }
         if (this.state === 'putt') { pr.resume = { area: 'resort', entry: 'coast' }; return; }
         if (this.state === 'kayak') { pr.resume = { area: 'resort', entry: 'beach' }; return; }
+        if (this.state === 'rootrun') { pr.resume = { area: 'granny', entry: 'home' }; return; }
         if (this.state === 'glide') { pr.resume = { area: 'quiet', entry: null }; return; }
         if (this.state === 'heli') { pr.resume = { area: 'rooftop', entry: null }; return; }
         if (this.state === 'soccer') { pr.resume = { area: 'clockville', entry: 'plaza' }; return; }
@@ -237,6 +241,27 @@ const game = {
     },
 
     exitToMap() { this.save(); this.goToMap(); },
+
+    // T = FAST TRAVEL to the Wide Open (the middle of everything). Never in a boss fight,
+    // and never once the ending has started (after the capital there's no going back).
+    fastTravel() {
+        const pr = this.progress, p = this.player;
+        if (this.endingSpot()) return;
+        if (this.bossFight || this.cinematic || Dialog.active) { if (p) FloatText.add(p.x, p.y - 50, 'No fast travel in the middle of a fight!', '#ffd0a8', 14); return; }
+        this.save(); Sound.play('whoosh');
+        this.enterArea('wideopen', 'camp');
+        this.showBanner('FAST TRAVEL', 'The Wide Open! (T again = Granny\'s Back Tunnel)', 3);
+    },
+    // after the capital, the story is a straight line. This says where on it you are.
+    endingSpot() {
+        const pr = this.progress;
+        if (!pr || !pr.done.capital || pr.done.ending) return null;
+        if (pr.done.core) return 'home';
+        if (pr.done.gloom) return 'corewalk';
+        if (pr.done.timecrack) return 'past';
+        if (pr.done.crack) return 'timecrack';
+        return 'crack';
+    },
 
     areaComplete() {
         this.state = 'areaWin';
@@ -306,7 +331,7 @@ const game = {
         this.updateEmbers(dt);
         if (Sound.ctx) Sound.healthy();            // checks the sound still works (and fixes it if it doesn't)
         const inPlay = this.state === 'play';
-        Music.update(this.state === 'glide' || this.state === 'heli' ? 'boss' : this.state === 'credits' ? 'cozy' : this.state === 'soccer' ? 'clock' : this.state === 'bocce' ? 'cozy' : this.state === 'claw' ? 'resort' : this.state === 'kayak' ? 'harbor' : this.state === 'putt' ? 'resort' : this.state === 'row' ? 'reef' : this.state === 'ski' ? 'ski' : inPlay && this.area ? (this.bossFight ? 'boss' : this.area.music || null) : null);
+        Music.update(this.state === 'glide' || this.state === 'heli' ? 'boss' : this.state === 'credits' ? 'cozy' : this.state === 'soccer' ? 'clock' : this.state === 'bocce' ? 'cozy' : this.state === 'claw' ? 'resort' : this.state === 'kayak' ? 'harbor' : this.state === 'rootrun' ? 'boss' : this.state === 'putt' ? 'resort' : this.state === 'row' ? 'reef' : this.state === 'ski' ? 'ski' : inPlay && this.area ? (this.bossFight ? 'boss' : this.area.music || null) : null);
         // a little menu is open ("Sleep here?")
         if (Choice.active) { Choice.update(dt); return; }
         // a puzzle screen is open (the secret knock, the handshake, the laundry...)
@@ -356,6 +381,9 @@ const game = {
                 break;
             case 'kayak':
                 Kayak.update(dt, this);
+                break;
+            case 'rootrun':
+                RootRun.update(dt, this);
                 break;
             case 'glide':
                 Glide.update(dt, this);
@@ -537,10 +565,11 @@ const game = {
     },
 
     dropLoot(e) {
-        const n = randInt(e.coinDrop[0], e.coinDrop[1]);
+        // (after the capital there's nothing left to buy: no coins, just hearts)
+        const n = this.endingSpot() ? 0 : randInt(e.coinDrop[0], e.coinDrop[1]);
         for (let i = 0; i < n; i++) this.pickups.push(makePickup('coin', e.x, e.y));
         if (e.isBoss) { this.pickups.push(makePickup('heart', e.x, e.y)); }
-        else if (Math.random() < SETTINGS.heartDropChance) this.pickups.push(makePickup('heart', e.x, e.y));
+        else if (Math.random() < (e.heartChance !== undefined ? e.heartChance : SETTINGS.heartDropChance)) this.pickups.push(makePickup('heart', e.x, e.y));
     },
 
     onMonsterDefeated(e) {
@@ -676,6 +705,7 @@ const game = {
             case 'row':    Row.draw(ctx, this); break;
             case 'putt':   Putt.draw(ctx, this); break;
             case 'kayak':  Kayak.draw(ctx, this); break;
+            case 'rootrun': RootRun.draw(ctx, this); break;
             case 'glide':  Glide.draw(ctx, this); break;
             case 'heli':   Heli.draw(ctx, this); break;
             case 'soccer': Soccer.draw(ctx, this); break;
@@ -865,6 +895,10 @@ const game = {
 
         // your party (friends who joined you)
         let ry = 124;
+        // somebody knocked out? Jupiter (V) and Doc (B) can wake them up: say so, loud and clear
+        const knocked = [this.dog, ...this.allies].find((f) => f && f.down && !f.away);
+        const knockedName = knocked ? (knocked === this.dog ? SETTINGS.dogName : knocked.name) : '';
+        const healers = [];
         for (const a of this.allies) {
             const T = a.type, ready = a.powerCD <= 0;
             rrect(ctx, mx, ry, 130, 14, 5, 'rgba(0,0,0,0.6)');
@@ -872,11 +906,18 @@ const game = {
             rrect(ctx, mx + 2, ry + 2, Math.max(6, 126 * charge), 10, 4, ready ? '#7fd3ff' : '#2f5a7a');
             let label = ready ? `${a.name}: ${T.powerKey.toUpperCase()} = ${T.power}` : `${a.name} recharging...`;
             if (a.down) label = `${a.name} is KNOCKED OUT`;
+            else if (knocked && knocked !== a && (a.id === 'jupiter' || a.id === 'doc')) {
+                const used = a.id === 'jupiter' ? this.jupiterRevived : this.docRevived, what = a.id === 'jupiter' ? 'WAKE-UP SPELL' : 'WAKE-UP TONIC';
+                if (used) label = `${a.name}: ${what} used up here`;
+                else { label = ready ? `${a.name}: ${T.powerKey.toUpperCase()} = ${what} for ${knockedName}!` : `${a.name}: ${what} soon (recharging...)`; if (ready) healers.push(`${T.powerKey.toUpperCase()} (${a.name})`); }
+            }
             else if (a.scared) label = `${a.name} is SCARED! ${T.powerKey.toUpperCase()} = pay ${SETTINGS.braveryBribe} coins for bravery`;
             else if (a.braveT > 0 && this.area.scaresSteve) label = `${a.name} is BRAVE (for ${Math.ceil(a.braveT)}s)`;
-            outlinedText(ctx, label, mx + 140, ry + 7, 12, a.down ? '#ff8fa3' : '#cfe8ff', 'left');
+            outlinedText(ctx, label, mx + 140, ry + 7, 12, a.down ? '#ff8fa3' : /WAKE-UP/.test(label) && ready ? '#ffe066' : '#cfe8ff', 'left');
             ry += 22;
         }
+        if (knocked && healers.length && Math.sin(this.time * 5) > -0.6)
+            outlinedText(ctx, `${knockedName} is KNOCKED OUT!  Press ${healers.join(' or ')} to wake them up!`, VIEW_W / 2, VIEW_H - 92, 17, '#ffe066');
         // Granny's soup
         if (this.progress.seen.carePackage) {
             const pr = this.progress;
