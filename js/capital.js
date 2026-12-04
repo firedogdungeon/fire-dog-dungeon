@@ -1128,6 +1128,7 @@ const ROOF_AREA = {
         L.arena = { x1: TILE, y1: TILE, x2: (L.w - 1) * TILE, y2: (L.h - 1) * TILE };
         game.antennas = findTiles(L, 'a').map((t) => ({ x: (t.tx + 0.5) * TILE, y: (t.ty + 0.5) * TILE }));
         game.helipad = { x: 19.5 * TILE, y: 5.5 * TILE };
+        game.roofFire = { x: 8.5 * TILE, y: 13.5 * TILE };
         game.console = { x: 14 * TILE, y: 2.5 * TILE };
         game.boss = null; game.chief = null; game.bossFight = false; game.cutPic = null;
         if (!pr.done.capital) { game.boss = new PresidentBoss(L.bossSpawn.x, L.bossSpawn.y); game.enemies.push(game.boss); if (game.presCheck) { game.boss.hp = Math.ceil(game.boss.maxHp * 0.6); game.boss.calledChief = true; } }
@@ -1176,11 +1177,27 @@ const ROOF_AREA = {
         }
         if (game.bossFight) return;
         game.prompt = null;
+        // one last campfire (the President built it. He was a scout.) Cook EVERYTHING.
+        const F = game.roofFire;
+        if (pr.done.capital && !pr.done.crack && F && dist(p, F) < 90) {
+            const n = pr.mushrooms, soups = Math.ceil(n / SETTINGS.mushroomsPerSoup);
+            game.prompt = { x: F.x, y: F.y - 56, text: n > 0 ? `ENTER = cook ALL ${n} mushrooms (${soups} Homemade Soup${soups > 1 ? 's' : ''})` : 'The last campfire (no mushrooms left to cook)' };
+            if (Input.hit('enter') && n > 0) {
+                pr.mushrooms = 0; pr.homeSoup += soups; game.save(); Sound.play('buy');
+                for (let i = 0; i < 24; i++) Particles.add({ x: F.x + rand(-12, 12), y: F.y - 10, vx: rand(-30, 30), vy: rand(-130, -50), life: 1.1, size: 5, color: 'rgba(255,255,255,0.5)', drag: 1 });
+                FloatText.add(F.x, F.y - 70, `+${soups} Homemade Soup! (H = drink)`, '#ffd0a8', 18);
+                if (pr.party.includes('president')) FloatText.add(p.x, p.y - 80, 'Eagle Scout. Three years running.', '#ffe066', 14);
+            }
+            return;
+        }
         if (pr.done.capital && !pr.done.crack && dist(p, game.helipad) < 120) {
             game.prompt = { x: game.helipad.x, y: game.helipad.y - 60, text: 'ENTER = the helicopter (UP, to the crack!)' };
             if (Input.hit('enter')) { if (!pr.party.includes('president')) pr.party.push('president'); this.takeOff(game); }
         }
-        if (L.tileAt(p.x, p.y) === 'X') { game.save(); game.enterArea('capital', 'tower'); }
+        if (L.tileAt(p.x, p.y) === 'X') {
+            if (pr.done.capital) { p.y -= TILE * 0.6; FloatText.add(p.x, p.y - 50, 'No going back down now. The helicopter is waiting!', '#ffe066', 14); }
+            else { game.save(); game.enterArea('capital', 'tower'); }
+        }
     },
     // ---- the truth comes out ----
     finale(game) {
@@ -1197,8 +1214,8 @@ const ROOF_AREA = {
                         // the President joins the party... and fires up his helicopter
                         Dialog.start(STORY.presJoins, () => {
                             if (!pr.party.includes('president')) pr.party.push('president');
-                            game.save();
-                            ROOF_AREA.takeOff(game);
+                            game.save(); game.cinematic = false;
+                            game.showBanner('ONE LAST CAMPFIRE', 'Cook ALL your mushrooms into soup. Then: the helicopter!', 5);
                         });
                     });
                 });
@@ -1208,6 +1225,7 @@ const ROOF_AREA = {
     drawGround(ctx, game) {
         if (game.boss && !game.boss.dead && game.bossFight) game.boss.drawGround(ctx, game.time);
         if (game.chief && !game.chief.dizzy) game.chief.drawGround(ctx, game.time);
+        if (game.roofFire && game.progress.done.capital && !game.progress.done.crack) { const F = game.roofFire; WIDE_THEME.drawCampfire(ctx, F.x - TILE / 2, F.y - TILE / 2, game.time); }
     },
     drawOverlay(ctx, game) {
         // the burning sky, all around (and once the truth is out: a CRACK in it)
@@ -1225,7 +1243,7 @@ const ROOF_AREA = {
         if (game.chief && !game.chief.dizzy) return 'CHIEF BRICKLEY!';
         if (game.bossFight) return 'Beat PRESIDENT GRANDLY!';
         const pr = game.progress;
-        if (pr.done.capital && !pr.done.crack) return 'The HELICOPTER (on the helipad): UP to the crack!';
+        if (pr.done.capital && !pr.done.crack) return pr.mushrooms > 0 ? 'Cook your mushrooms at the CAMPFIRE, then the HELICOPTER!' : 'The HELICOPTER (on the helipad): UP to the crack!';
         return pr.done.capital ? 'The roof (look up: the crack in the sky...)' : 'The roof';
     },
     drawHud(ctx, game) {

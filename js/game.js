@@ -137,20 +137,7 @@ const game = {
 
     goToMap() {
         // (in the middle of the ending? There IS no map right now. Straight back in.)
-        const end = this.endingSpot();
-        if (end && AREAS[end]) {
-            // (an older save that got bumped out mid-ending can't tell which fight it was in: just ask)
-            const pr = this.progress;
-            if (end === 'timecrack' && !pr.seen.timeIn) {
-                this.enterArea('timecrack');
-                Choice.open('Back into the story! Which fight were you in?', [
-                    { label: 'The DICE OF ALL TIME', fn: () => { pr.seen.timeIn = true; this.save(); } },
-                    { label: 'The LAST GLOOM (back in the past)', fn: () => { pr.seen.timeIn = true; pr.done.timecrack = true; this.save(); this.enterArea('past'); } },
-                ]);
-                return;
-            }
-            this.enterArea(end); return;
-        }
+        if (this.endingSpot()) { this.resumeEnding(); return; }
         this.state = 'map';
         this.progress.resume = null;      // you're on the map now
         Particles.list = [];
@@ -206,7 +193,23 @@ const game = {
 
     // go into a place (the dungeon, the city...)
     // entry = where you come in (like 'inn' = right outside the inn door)
+    // after the capital, the story is one straight line. Wherever you were bumped to, this puts you back on it.
+    resumeEnding() {
+        const end = this.endingSpot(), pr = this.progress;
+        // (an older save that got bumped out mid-ending can't tell which fight it was in: just ask)
+        if (end === 'timecrack' && !pr.seen.timeIn) {
+            this.enterArea('timecrack');
+            Choice.open('Back into the story! Which fight were you in?', [
+                { label: 'The DICE OF ALL TIME', fn: () => { pr.seen.timeIn = true; this.save(); } },
+                { label: 'The LAST GLOOM (back in the past)', fn: () => { pr.seen.timeIn = true; pr.done.timecrack = true; this.save(); this.enterArea('past'); } },
+            ]);
+            return;
+        }
+        this.enterArea(end);
+    },
+
     enterArea(id, entry) {
+        if (this.endingSpot() && !['rooftop', 'crack', 'timecrack', 'past', 'corewalk', 'home'].includes(id)) { this.resumeEnding(); return; }
         this.entry = entry || null;
         this.areaId = id;
         this.area = AREAS[id];
@@ -254,6 +257,23 @@ const game = {
 
     exitToMap() { this.save(); this.goToMap(); },
 
+    // E = the FRIENDS MENU: pick a friend, use their power. (The game waits while you pick.)
+    openFriendsMenu() {
+        const knocked = [this.dog, ...this.allies].find((f) => f && f.down && !f.away);
+        const opts = this.allies.map((a) => {
+            const T = a.type, key = T.powerKey;
+            let label = `${a.name}: ${T.power}`;
+            if (knocked && knocked !== a && (a.id === 'jupiter' || a.id === 'doc')) label = `${a.name}: WAKE-UP ${a.id === 'jupiter' ? 'SPELL' : 'TONIC'} for ${knocked === this.dog ? SETTINGS.dogName : knocked.name}`;
+            if (a.down) label = `${a.name} is knocked out`;
+            else if (a.powerCD > 0) label += `  (recharging: ${Math.ceil(a.powerCD)}s)`;
+            label += `   [${key.toUpperCase()}]`;
+            return { label, fn: () => { this.pendingPower = key; } };
+        });
+        opts.push({ label: 'Never mind', fn: () => {} });
+        Choice.open('FRIENDS: who should help?', opts);
+        Sound.play('select');
+    },
+
     // T = FAST TRAVEL to the Wide Open (the middle of everything). Never in a boss fight,
     // and never once the ending has started (after the capital there's no going back).
     fastTravel() {
@@ -272,7 +292,7 @@ const game = {
         if (pr.done.gloom) return 'corewalk';
         if (pr.done.timecrack) return 'past';
         if (pr.done.crack) return 'timecrack';
-        return 'crack';
+        return 'rooftop';             // (the roof: last campfire, then the helicopter)
     },
 
     areaComplete() {
@@ -447,6 +467,8 @@ const game = {
             else if (Input.hit('escape', 'enter')) { this.mapView = false; Sound.play('select'); }
             return;
         }
+        if (this.pendingPower) { Input.pressed[this.pendingPower] = true; this.pendingPower = null; }      // (a power picked from the friends menu)
+        if (Input.hit('e') && this.allies.length && !this.cinematic && !Dialog.active && !(typeof MechPlayer !== 'undefined' && this.player instanceof MechPlayer)) { this.openFriendsMenu(); return; }
         if (Input.hit('n') && (this.progress.seen.hushMap || this.progress.sportsMap) && !this.cinematic && !this.bossFight) { this.mapView = this.progress.seen.hushMap ? 'hush' : 'sports'; Sound.play('swing'); return; }
         if (this.cinematic) {
             // a little movie is playing: only the story stuff moves
@@ -581,7 +603,14 @@ const game = {
         const n = this.endingSpot() ? 0 : randInt(e.coinDrop[0], e.coinDrop[1]);
         for (let i = 0; i < n; i++) this.pickups.push(makePickup('coin', e.x, e.y));
         if (e.isBoss) { this.pickups.push(makePickup('heart', e.x, e.y)); }
-        else if (Math.random() < (e.heartChance !== undefined ? e.heartChance : SETTINGS.heartDropChance)) this.pickups.push(makePickup('heart', e.x, e.y));
+        else {
+            // hearts come when you NEED them: hardly any at full health, lots when you're low
+            const p = this.player, low = p && p.maxHp ? 1 - p.hp / p.maxHp : 0;
+            const base = e.heartChance !== undefined ? e.heartChance : SETTINGS.heartDropChance;
+            const chance = Math.min(0.85, base * (0.12 + 2.4 * low));
+            if (low >= 0.5) this.heartPity = (this.heartPity || 0) + 1;         // (really low? one is guaranteed soon)
+            if (Math.random() < chance || this.heartPity >= 4) { this.pickups.push(makePickup('heart', e.x, e.y)); this.heartPity = 0; }
+        }
     },
 
     onMonsterDefeated(e) {
@@ -928,6 +957,7 @@ const game = {
             outlinedText(ctx, label, mx + 140, ry + 7, 12, a.down ? '#ff8fa3' : /WAKE-UP/.test(label) && ready ? '#ffe066' : '#cfe8ff', 'left');
             ry += 22;
         }
+        if (this.allies.length) { outlinedText(ctx, 'E = friends menu', mx + 4, ry + 7, 12, '#9be7ff', 'left'); ry += 20; }
         if (knocked && healers.length && Math.sin(this.time * 5) > -0.6)
             outlinedText(ctx, `${knockedName} is KNOCKED OUT!  Press ${healers.join(' or ')} to wake them up!`, VIEW_W / 2, VIEW_H - 92, 17, '#ffe066');
         // Granny's soup
