@@ -4,13 +4,13 @@
 //  The game only ever asks "is this KEY pressed?" (see Input in
 //  engine.js). So the touch controls just PRESS KEYS for you:
 //
-//   LEFT side:  put your thumb down ANYWHERE and drag. A joystick
-//               pops up right under your thumb (= WASD + arrows).
+//   JOYSTICK:   put your thumb down ANYWHERE (not on a button) and drag.
+//               A joystick pops up right under your thumb (= WASD + arrows).
 //   RIGHT side: ATTACK (space), OK/TALK (enter), FIRE (f),
 //               SPECIAL (q), plus a button for each friend's power.
 //   TOP:        pause, swap weapon, soup, friends, map, travel,
 //               and "..." for every other key in the game.
-//   A quick TAP anywhere else = ENTER (next line of talking).
+//   A quick TAP (no drag) anywhere = ENTER (next line of talking).
 //
 //  The controls only show up once you touch the screen, so
 //  keyboard players never see them.
@@ -49,7 +49,7 @@ const Touch = {
         ui.id = 'touchUI';
         ui.innerHTML = `
             <div id="tStickBase"><div id="tStickKnob"></div></div>
-            <div id="tStickHint"><span>JOYSTICK HERE!</span></div>
+            <div id="tStickHint">JOYSTICK: put your thumb down<br>ANYWHERE and slide it!</div>
             <div id="tTop">
                 <button id="tFull" title="Full screen">&#x26F6; FULL</button>
                 <button data-k="escape" title="Pause">II</button>
@@ -80,6 +80,8 @@ const Touch = {
             <div id="tRotate">Turn your phone sideways!</div>
             <div id="tTip"></div>`;
         document.body.appendChild(ui);
+        try { this.stickUses = +localStorage.getItem('fdd_stickUses') || 0; } catch (_) { }
+        if (this.stickUses >= 8) ui.querySelector('#tStickHint').classList.add('off');   // (you know where it is by now!)
 
         // the "..." panel: every other key the game ever uses
         const more = ui.querySelector('#tMore');
@@ -167,7 +169,7 @@ const Touch = {
         'UP/DOWN = pick a row     LEFT/RIGHT = change it     R = random     ENTER = done!': 'JOYSTICK UP/DOWN = pick a row     LEFT/RIGHT = change it     OK = done!',
         'WASD / Arrows = move    SPACE = attack    F = dog fire    Q = special    P = pause    M = sound': 'JOYSTICK = move    ATTACK    FIRE = dog fire    SPECIAL    II = pause',
         'No sound? Press any key to wake it up!': 'No sound? Tap the screen to wake it up!',
-        'WASD or ARROWS - move': 'JOYSTICK (left side) - move',
+        'WASD or ARROWS - move': 'JOYSTICK (touch anywhere + slide) - move',
         'ENTER = keep playing        N = new game': '',        // (big KEEP PLAYING / NEW GAME buttons instead)
     },
     keyName(k) {
@@ -289,8 +291,7 @@ const Touch = {
         if (e.pointerType === 'mouse' || this.onUI(e)) return;
         e.preventDefault();
         Sound.init();
-        const leftSide = e.clientX < window.innerWidth * 0.5;
-        if (leftSide && !this.stick) {
+        if (!this.stick) {          // the joystick pops up wherever your thumb goes down (anywhere but a button)
             this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false };
             const base = this.ui.querySelector('#tStickBase');
             base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
@@ -319,12 +320,13 @@ const Touch = {
     up(e) {
         const s = this.stick;
         if (s && e.pointerId === s.id) {
-            // a quick tap on the left side (no drag) also counts as OK
+            // a quick tap (no drag) also counts as OK
             if (!s.moved && performance.now() - s.t0 < 300) this.tapKey('enter');
             this.stick = null;
             this.setDirs([]);
             this.ui.querySelector('#tStickBase').classList.remove('on');
-            this.ui.querySelector('#tStickHint').classList.remove('off');
+            if (s.moved) { this.stickUses = (this.stickUses || 0) + 1; try { localStorage.setItem('fdd_stickUses', this.stickUses); } catch (_) { } }
+            if ((this.stickUses || 0) < 8) this.ui.querySelector('#tStickHint').classList.remove('off');
             return;
         }
         const t = this.taps[e.pointerId];
@@ -383,6 +385,7 @@ const Touch = {
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
         const onTitle = game.state === 'title';
+        ui.querySelector('#tStickHint').classList.toggle('play', game.state === 'play' && !(typeof Dialog !== 'undefined' && Dialog.active));
         ui.querySelector('[data-k="n"]').style.display = pr.name && !onTitle ? '' : 'none';
         ui.querySelector('#tTitle').classList.toggle('on', onTitle && !!game.hasSave);
         if (!onTitle) ui.querySelector('#tSure').classList.remove('on');      // (everybody has Granny's map)

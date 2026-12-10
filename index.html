@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Fire Dog">
     <meta name="theme-color" content="#07050a">
     <link rel="manifest" href="manifest.json">
-    <meta name="fdd-version" content="20261210-165835">
+    <meta name="fdd-version" content="20261210-170112">
     <link rel="apple-touch-icon" href="img/icon-512.png">
     <link rel="icon" href="img/icon-512.png">
     <title>Fire Dog Dungeon</title>
@@ -40,11 +40,10 @@
             border: 2px solid rgba(255, 220, 160, 0.55); background: rgba(30, 18, 24, 0.45); color: #ffe9c4;
             font-weight: bold; border-radius: 12px; font-size: 12px; padding: 0; }
         #touchUI button.down { background: rgba(255, 140, 60, 0.6); }
-        #tStickHint { position: fixed; left: max(40px, env(safe-area-inset-left)); bottom: max(40px, env(safe-area-inset-bottom)); width: 110px; height: 110px;
-            border-radius: 50%; border: 3px dashed rgba(255, 207, 138, 0.45); background: rgba(255, 255, 255, 0.06); }
-        #tStickHint span { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap;
-            font-size: 11px; font-weight: bold; color: #ffcf8a; text-shadow: 0 1px 2px #000; letter-spacing: 1px; }
-        #tStickHint.off { display: none; }
+        #tStickHint { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); display: none; pointer-events: none;
+            font-size: 11px; font-weight: bold; line-height: 1.5; color: rgba(255, 207, 138, 0.8); text-shadow: 0 1px 2px #000; letter-spacing: 1px; }
+        #tStickHint.play { display: block; }
+        #tStickHint.off { display: none !important; }
         #tStickBase { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
             border: 3px solid rgba(255, 220, 160, 0.45); background: rgba(30, 18, 24, 0.25); display: none; }
         #tStickBase.on { display: block; }
