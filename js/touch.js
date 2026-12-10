@@ -124,6 +124,7 @@ const Touch = {
         // The box is a REAL text box you tap, so the phone keeps its keyboard open.
         // Whatever is in the box IS the name (works with autocorrect + swipe typing too).
         const inp = this.input = ui.querySelector('#tType');
+        inp.addEventListener('focus', () => { if (typeof Picker !== 'undefined' && game.state === 'picker') Picker.row = 0; });
         inp.addEventListener('input', () => {
             const clean = inp.value.replace(/[^a-zA-Z0-9 ]/g, '').replace(/^ +/, '').slice(0, 12);
             if (clean !== inp.value) inp.value = clean;
@@ -167,6 +168,16 @@ const Touch = {
     setMore(open) {
         this.moreOpen = open;
         this.ui.querySelector('#tMore').classList.toggle('open', open);
+    },
+
+    // line the name box up with the Name row drawn on the game screen
+    placeNameBox() {
+        const cv = document.getElementById('game');
+        if (!cv) return;
+        const r = cv.getBoundingClientRect(), k = r.width / VIEW_W;
+        const st = this.input.style;
+        st.left = (r.left + (600 + 130) * k) + 'px';     // (the name field: x 600..860, y 104 on the 960x640 screen)
+        st.top = (r.top + 104 * k) + 'px';
     },
 
     // is this finger on a button (or the more panel)?
@@ -256,11 +267,15 @@ const Touch = {
             this.partySig = sig;
             ui.querySelector('#tParty').innerHTML = allies.map((a) => `<button data-k="${a.type.powerKey}">${a.name.toUpperCase()}</button>`).join('');
         }
-        // the name box shows up on the "pick your hero" screen
-        const naming = game.state === 'picker' && typeof Picker !== 'undefined' && PICKER_ROWS[Picker.row] && PICKER_ROWS[Picker.row].key === 'name';
-        this.input.classList.toggle('on', !!naming);
-        if (!naming && document.activeElement === this.input) this.input.blur();
-        if (naming && document.activeElement !== this.input && this.input.value !== Picker.name) this.input.value = Picker.name;
+        // the name box sits right on top of the NAME row of the "pick your hero" screen,
+        // the whole time you're on that screen (tap it any time to type)
+        const picking = game.state === 'picker' && typeof Picker !== 'undefined';
+        this.input.classList.toggle('on', picking);
+        if (!picking && document.activeElement === this.input) this.input.blur();
+        if (picking) {
+            if (document.activeElement !== this.input && this.input.value !== Picker.name) this.input.value = Picker.name;
+            this.placeNameBox();
+        }
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
         ui.querySelector('[data-k="n"]').style.display = pr.name ? '' : 'none';      // (everybody has Granny's map)
