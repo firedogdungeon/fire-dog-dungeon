@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Fire Dog">
     <meta name="theme-color" content="#07050a">
     <link rel="manifest" href="manifest.json">
+    <meta name="fdd-version" content="20261210-165835">
     <link rel="apple-touch-icon" href="img/icon-512.png">
     <link rel="icon" href="img/icon-512.png">
     <title>Fire Dog Dungeon</title>
@@ -69,6 +70,19 @@
             border-radius: 12px; outline: none; pointer-events: auto; z-index: 5; -webkit-user-select: text; user-select: text; touch-action: manipulation; }
         #tType::placeholder { color: #ffe2bd; opacity: 1; }
         #tType.on { display: block; }
+        #tTitle { position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; gap: 14px; }
+        #tTitle.on { display: flex; }
+        #tTitle button { height: 40px; padding: 0 18px; font-size: 14px; }
+        #tKeep { background: rgba(200, 110, 30, 0.9) !important; }
+        #tSure { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; width: min(86vw, 440px); text-align: center;
+            background: rgba(10, 6, 12, 0.95); border: 3px solid #ffcf8a; border-radius: 14px; padding: 18px; color: #fff; font-size: 18px; pointer-events: auto; z-index: 6; }
+        #tSure small { color: #d8c8b8; font-size: 13px; }
+        #tSure.on { display: block; }
+        #tSure button { margin: 14px 6px 0; height: 46px; padding: 0 16px; font-size: 14px; }
+        #tSureYes { background: rgba(160, 40, 40, 0.9) !important; }
+        #tUpdate { position: fixed; left: max(10px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); display: none; height: 34px; padding: 0 12px;
+            font-size: 12px; background: rgba(40, 140, 60, 0.9) !important; z-index: 6; }
+        #tUpdate.on { display: block; }
         #tRotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(7, 5, 10, 0.92);
             color: #ffcf8a; font-size: 22px; font-weight: bold; text-align: center; padding: 30px; pointer-events: auto; }
         @media (orientation: portrait) { body.touch #tRotate { display: flex; } }

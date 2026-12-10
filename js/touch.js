@@ -70,6 +70,13 @@ const Touch = {
             <div id="tMore"></div>
             <input id="tType" type="text" placeholder="TAP HERE: YOUR NAME" maxlength="12" enterkeyhint="done"
                 autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
+            <div id="tTitle">
+                <button id="tKeep">&#9654; KEEP PLAYING</button>
+                <button id="tNew">NEW GAME</button>
+            </div>
+            <div id="tSure">Start a brand new game?<br><small>Your old game gets erased once you pick your new hero.</small><br>
+                <button id="tSureYes">YES, NEW GAME</button> <button id="tSureNo">NO, GO BACK</button></div>
+            <button id="tUpdate">&#10024; NEW STUFF! TAP TO UPDATE</button>
             <div id="tRotate">Turn your phone sideways!</div>
             <div id="tTip"></div>`;
         document.body.appendChild(ui);
@@ -79,7 +86,7 @@ const Touch = {
         const keys = [['x', 'X (leave)'], ['n', 'N'], ['m', 'M (music)'], ['c', 'C (outfit)'], ['r', 'R'], ['j', 'J'], ['k', 'K'], ['l', 'L'],
             ['g', 'G'], ['v', 'V'], ['b', 'B'], ['y', 'Y'], ['p', 'P'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'],
             ['backspace', 'DEL'], ['enter', 'ENTER'], [' ', 'SPACE']];
-        more.innerHTML = keys.map(([k, l]) => `<button data-k="${k === ' ' ? ' ' : k}">${l}</button>`).join('') + '<button id="tMoreClose">CLOSE</button>';
+        more.innerHTML = keys.map(([k, l]) => `<button data-k="${k === ' ' ? ' ' : k}">${l}</button>`).join('') + '<button id="tUpdate2">&#8635; UPDATE GAME</button><button id="tMoreClose">CLOSE</button>';
 
         // every button with data-k presses that key while your finger is on it
         ui.addEventListener('pointerdown', (e) => {
@@ -90,6 +97,11 @@ const Touch = {
             if (b.id === 'tMoreClose') { this.setMore(false); return; }
             if (b.id === 'tFull') return;           // (full screen happens when the finger LIFTS: phones only allow it then)
             if (b.id === 'tTipClose') { this.ui.querySelector('#tTip').classList.remove('on'); return; }
+            if (b.id === 'tKeep') { this.tapKey('enter'); return; }
+            if (b.id === 'tNew') { this.ui.querySelector('#tSure').classList.add('on'); return; }
+            if (b.id === 'tSureNo') { this.ui.querySelector('#tSure').classList.remove('on'); return; }
+            if (b.id === 'tSureYes') { this.ui.querySelector('#tSure').classList.remove('on'); this.tapKey('n'); return; }
+            if (b.id === 'tUpdate' || b.id === 'tUpdate2') { this.update(); return; }
             const k = b.dataset.k;
             if (k == null) return;
             this.press(k);
@@ -138,6 +150,10 @@ const Touch = {
 
         setInterval(() => this.refresh(), 200);
         this.refresh();
+        // look for a newer version of the game now, every few minutes, and whenever you come back to it
+        this.checkUpdate();
+        setInterval(() => this.checkUpdate(), 3 * 60 * 1000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) this.checkUpdate(); });
     },
 
     // ---------- SAY THE PHONE BUTTONS, NOT THE KEYBOARD KEYS ----------
@@ -152,7 +168,7 @@ const Touch = {
         'WASD / Arrows = move    SPACE = attack    F = dog fire    Q = special    P = pause    M = sound': 'JOYSTICK = move    ATTACK    FIRE = dog fire    SPECIAL    II = pause',
         'No sound? Press any key to wake it up!': 'No sound? Tap the screen to wake it up!',
         'WASD or ARROWS - move': 'JOYSTICK (left side) - move',
-        'ENTER = keep playing        N = new game': 'OK = keep playing        \u00b7\u00b7\u00b7 N = new game',
+        'ENTER = keep playing        N = new game': '',        // (big KEEP PLAYING / NEW GAME buttons instead)
     },
     keyName(k) {
         if (this.BTN[k]) return this.BTN[k];
@@ -227,6 +243,30 @@ const Touch = {
         tip.classList.add('on');
     },
 
+    // ---------- GETTING THE NEWEST VERSION ----------
+    // index.html has <meta name="fdd-version">, changed every time the game is published.
+    // If the one on the internet is different from the one we're running: show the UPDATE button.
+    myVersion() { const m = document.querySelector('meta[name="fdd-version"]'); return m ? m.content : ''; },
+    async checkUpdate() {
+        if (location.protocol === 'file:' || this.updating) return;
+        try {
+            const html = await (await fetch('index.html?check=' + Date.now(), { cache: 'no-store' })).text();
+            const m = html.match(/name="fdd-version" content="([^"]+)"/);
+            if (m && m[1] !== this.myVersion()) this.ui.querySelector('#tUpdate').classList.add('on');
+        } catch (_) { /* no internet right now: try again later */ }
+    },
+    async update() {
+        if (this.updating) return;
+        this.updating = true;
+        const btn = this.ui.querySelector('#tUpdate');
+        btn.classList.add('on'); btn.textContent = 'UPDATING...';
+        try { if (typeof game !== 'undefined' && game.hasSave && !['title', 'intro', 'picker'].includes(game.state)) game.save(); } catch (_) { }
+        // grab fresh copies of every file (so the phone doesn't use its old saved ones), then restart
+        const files = ['index.html', 'manifest.json', ...[...document.scripts].map((sc) => sc.getAttribute('src')).filter(Boolean)];
+        try { await Promise.all(files.map((f) => fetch(f, { cache: 'reload' }).catch(() => {}))); } catch (_) { }
+        location.reload();
+    },
+
     setMore(open) {
         this.moreOpen = open;
         this.ui.querySelector('#tMore').classList.toggle('open', open);
@@ -243,7 +283,7 @@ const Touch = {
     },
 
     // is this finger on a button (or the more panel)?
-    onUI(e) { return !!(e.target && e.target.closest && e.target.closest('#touchUI button, #tType, #tMore.open')); },
+    onUI(e) { return !!(e.target && e.target.closest && e.target.closest('#touchUI button, #tType, #tMore.open, #tSure.on, #tTip.on')); },
 
     down(e) {
         if (e.pointerType === 'mouse' || this.onUI(e)) return;
@@ -342,7 +382,10 @@ const Touch = {
         }
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
-        ui.querySelector('[data-k="n"]').style.display = pr.name ? '' : 'none';      // (everybody has Granny's map)
+        const onTitle = game.state === 'title';
+        ui.querySelector('[data-k="n"]').style.display = pr.name && !onTitle ? '' : 'none';
+        ui.querySelector('#tTitle').classList.toggle('on', onTitle && !!game.hasSave);
+        if (!onTitle) ui.querySelector('#tSure').classList.remove('on');      // (everybody has Granny's map)
         ui.querySelector('#tFull').classList.toggle('hide', this.isFull());
         ui.querySelector('[data-k="e"]').style.display = allies.length ? '' : 'none';
     },
