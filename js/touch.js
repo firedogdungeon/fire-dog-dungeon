@@ -66,8 +66,8 @@ const Touch = {
                 <button class="mid" data-k="q" id="tSpec">SPECIAL</button>
             </div>
             <div id="tMore"></div>
-            <input id="tType" type="text" autocomplete="off" autocapitalize="words" spellcheck="false">
-            <button id="tNameBtn">TYPE YOUR NAME</button>
+            <input id="tType" type="text" placeholder="TAP HERE: YOUR NAME" maxlength="12" enterkeyhint="done"
+                autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false">
             <div id="tRotate">Turn your phone sideways!</div>
             <div id="tTip"></div>`;
         document.body.appendChild(ui);
@@ -86,7 +86,6 @@ const Touch = {
             e.preventDefault(); e.stopPropagation();
             if (b.id === 'tMoreBtn') { this.setMore(!this.moreOpen); return; }
             if (b.id === 'tMoreClose') { this.setMore(false); return; }
-            if (b.id === 'tNameBtn') { this.typeName(); return; }
             if (b.id === 'tFull') return;           // (full screen happens when the finger LIFTS: phones only allow it then)
             if (b.id === 'tTipClose') { this.ui.querySelector('#tTip').classList.remove('on'); return; }
             const k = b.dataset.k;
@@ -107,7 +106,7 @@ const Touch = {
         const firstTap = (e) => {
             if (e.pointerType !== 'touch') return;
             window.removeEventListener('pointerup', firstTap, true);
-            if (!(e.target.closest && e.target.closest('#tFull'))) this.fullscreen(false);
+            if (!(e.target.closest && e.target.closest('#tFull, #tType'))) this.fullscreen(false);   // (going full screen would close the keyboard)
         };
         window.addEventListener('pointerup', firstTap, true);
         ui.addEventListener('pointercancel', up);
@@ -121,15 +120,18 @@ const Touch = {
         document.addEventListener('contextmenu', (e) => { if (this.on) e.preventDefault(); });
         document.addEventListener('gesturestart', (e) => e.preventDefault());
 
-        // typing your name with the phone's own keyboard
+        // typing your name with the phone's own keyboard.
+        // The box is a REAL text box you tap, so the phone keeps its keyboard open.
+        // Whatever is in the box IS the name (works with autocorrect + swipe typing too).
         const inp = this.input = ui.querySelector('#tType');
-        inp.addEventListener('beforeinput', (e) => {
-            e.preventDefault();
-            if (e.inputType === 'deleteContentBackward') this.tapKey('backspace');
-            else if (e.inputType === 'insertLineBreak') { this.tapKey('enter'); inp.blur(); }
-            else if (e.data) for (const ch of e.data) Input.typed.push(ch);
+        inp.addEventListener('input', () => {
+            const clean = inp.value.replace(/[^a-zA-Z0-9 ]/g, '').replace(/^ +/, '').slice(0, 12);
+            if (clean !== inp.value) inp.value = clean;
+            if (typeof Picker !== 'undefined') Picker.name = clean;
         });
-        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { this.tapKey('enter'); inp.blur(); } });
+        const done = () => { this.tapKey('enter'); inp.blur(); };
+        inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); done(); } });
+        inp.addEventListener('keyup', (e) => e.stopPropagation());
 
         setInterval(() => this.refresh(), 200);
         this.refresh();
@@ -167,14 +169,8 @@ const Touch = {
         this.ui.querySelector('#tMore').classList.toggle('open', open);
     },
 
-    typeName() {
-        const inp = this.input;
-        inp.value = '';
-        inp.focus();
-    },
-
     // is this finger on a button (or the more panel)?
-    onUI(e) { return !!(e.target && e.target.closest && e.target.closest('#touchUI button, #tMore.open')); },
+    onUI(e) { return !!(e.target && e.target.closest && e.target.closest('#touchUI button, #tType, #tMore.open')); },
 
     down(e) {
         if (e.pointerType === 'mouse' || this.onUI(e)) return;
@@ -262,8 +258,9 @@ const Touch = {
         }
         // the name box shows up on the "pick your hero" screen
         const naming = game.state === 'picker' && typeof Picker !== 'undefined' && PICKER_ROWS[Picker.row] && PICKER_ROWS[Picker.row].key === 'name';
-        ui.querySelector('#tNameBtn').classList.toggle('on', !!naming);
+        this.input.classList.toggle('on', !!naming);
         if (!naming && document.activeElement === this.input) this.input.blur();
+        if (naming && document.activeElement !== this.input && this.input.value !== Picker.name) this.input.value = Picker.name;
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
         ui.querySelector('[data-k="n"]').style.display = pr.name ? '' : 'none';      // (everybody has Granny's map)

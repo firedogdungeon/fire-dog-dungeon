@@ -59,9 +59,11 @@
             width: min(92vw, 520px); justify-content: center; background: rgba(10, 6, 12, 0.85); padding: 10px; border-radius: 14px; pointer-events: auto; }
         #tMore.open { display: flex; }
         #tMore button { height: 40px; min-width: 52px; padding: 0 8px; }
-        #tType { position: fixed; left: -9999px; top: 0; opacity: 0; }
-        #tNameBtn { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; height: 54px; padding: 0 20px !important; font-size: 16px !important; background: rgba(180, 90, 30, 0.8) !important; }
-        #tNameBtn.on { display: block; }
+        #tType { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; width: min(70vw, 320px); height: 54px;
+            font-size: 20px; font-weight: bold; text-align: center; color: #fff; background: rgba(180, 90, 30, 0.9); border: 3px solid #ffcf8a;
+            border-radius: 12px; outline: none; pointer-events: auto; z-index: 5; -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+        #tType::placeholder { color: #ffe2bd; opacity: 1; }
+        #tType.on { display: block; }
         #tRotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(7, 5, 10, 0.92);
             color: #ffcf8a; font-size: 22px; font-weight: bold; text-align: center; padding: 30px; pointer-events: auto; }
         @media (orientation: portrait) { body.touch #tRotate { display: flex; } }
