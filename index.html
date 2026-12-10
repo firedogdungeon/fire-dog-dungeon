@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Fire Dog">
     <meta name="theme-color" content="#07050a">
     <link rel="manifest" href="manifest.json">
-    <meta name="fdd-version" content="20261210-170431">
+    <meta name="fdd-version" content="20261210-171002">
     <link rel="apple-touch-icon" href="img/icon-512.png">
     <link rel="icon" href="img/icon-512.png">
     <title>Fire Dog Dungeon</title>
@@ -51,6 +51,12 @@
             background: rgba(255, 170, 90, 0.7); border: 2px solid rgba(255, 240, 210, 0.8); }
         #tTop { position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
         #tTop button { height: 34px; min-width: 44px; padding: 0 8px; font-size: 11px; opacity: 0.85; }
+        /* phones held sideways have black space beside the game: the top buttons go there in a column (so they don't cover your hearts + coins) */
+        body.touch.sidebar #tTop { left: max(6px, env(safe-area-inset-left)); top: max(6px, env(safe-area-inset-top)); transform: none;
+            flex-direction: column; flex-wrap: wrap; align-content: flex-start; max-height: calc(100vh - 12px); gap: 5px; }
+        body.touch.sidebar #tTop button { width: var(--sideW, 80px); min-width: 0; height: 32px; padding: 0 2px; font-size: 10px; }
+        /* no room beside it (tablets): the game moves down a bit and the buttons get their own row on top */
+        body.touch.strip canvas { max-height: calc(100vh - 46px); margin-top: 46px; }
         #tRight { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); width: 210px; height: 230px; }
         #tRight .big { position: absolute; width: 84px; height: 84px; border-radius: 50%; font-size: 13px; }
         #tRight .mid { position: absolute; width: 62px; height: 62px; border-radius: 50%; font-size: 11px; }
@@ -79,7 +85,7 @@
         #tSure.on { display: block; }
         #tSure button { margin: 14px 6px 0; height: 46px; padding: 0 16px; font-size: 14px; }
         #tSureYes { background: rgba(160, 40, 40, 0.9) !important; }
-        #tUpdate { position: fixed; left: max(10px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); display: none; height: 34px; padding: 0 12px;
+        #tUpdate { position: fixed; left: 50%; transform: translateX(-50%); top: max(48px, env(safe-area-inset-top)); display: none; height: 34px; padding: 0 12px;
             font-size: 12px; background: rgba(40, 140, 60, 0.9) !important; z-index: 6; }
         #tUpdate.on { display: block; }
         #tRotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(7, 5, 10, 0.92);

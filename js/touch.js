@@ -50,6 +50,7 @@ const Touch = {
         ui.innerHTML = `
             <div id="tStickBase"><div id="tStickKnob"></div></div>
             <div id="tStickHint">JOYSTICK: put your thumb down<br>ANYWHERE and slide it!</div>
+            <div id="tSafe" style="position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left)"></div>
             <div id="tTop">
                 <button id="tFull" title="Full screen">&#x26F6; FULL</button>
                 <button data-k="escape" title="Pause">II</button>
@@ -274,6 +275,21 @@ const Touch = {
         this.ui.querySelector('#tMore').classList.toggle('open', open);
     },
 
+    // where do the top buttons go? Beside the game if there's room, otherwise in a row above it.
+    layout() {
+        const W = window.innerWidth, H = window.innerHeight;
+        const gameW = Math.min(W, H * VIEW_W / VIEW_H);
+        const safe = parseFloat(getComputedStyle(this.ui.querySelector('#tSafe')).paddingLeft) || 0;
+        const room = (W - gameW) / 2 - Math.max(6, safe) - 4;
+        const side = room >= 54 && H >= 300;
+        const key = (side ? 's' : 't') + Math.round(room);
+        if (key === this.layoutKey) return;
+        this.layoutKey = key;
+        document.body.classList.toggle('sidebar', side);
+        document.body.classList.toggle('strip', !side);
+        if (side) document.body.style.setProperty('--sideW', Math.min(92, Math.floor(room)) + 'px');
+    },
+
     // line the name box up with the Name row drawn on the game screen
     placeNameBox() {
         const cv = document.getElementById('game');
@@ -384,6 +400,7 @@ const Touch = {
         }
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
+        this.layout();
         const onTitle = game.state === 'title';
         ui.querySelector('#tStickHint').classList.toggle('play', game.state === 'play' && !(typeof Dialog !== 'undefined' && Dialog.active));
         ui.querySelector('[data-k="n"]').style.display = pr.name && !onTitle ? '' : 'none';
