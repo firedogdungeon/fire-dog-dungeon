@@ -44,10 +44,12 @@ const Touch = {
         if (this.on) return;
         this.on = true;
         document.body.classList.add('touch');
+        this.patchText();
         const ui = this.ui = document.createElement('div');
         ui.id = 'touchUI';
         ui.innerHTML = `
             <div id="tStickBase"><div id="tStickKnob"></div></div>
+            <div id="tStickHint"><span>JOYSTICK HERE!</span></div>
             <div id="tTop">
                 <button id="tFull" title="Full screen">&#x26F6; FULL</button>
                 <button data-k="escape" title="Pause">II</button>
@@ -74,7 +76,7 @@ const Touch = {
 
         // the "..." panel: every other key the game ever uses
         const more = ui.querySelector('#tMore');
-        const keys = [['x', 'X (leave)'], ['m', 'M (music)'], ['c', 'C (outfit)'], ['r', 'R'], ['j', 'J'], ['k', 'K'], ['l', 'L'],
+        const keys = [['x', 'X (leave)'], ['n', 'N'], ['m', 'M (music)'], ['c', 'C (outfit)'], ['r', 'R'], ['j', 'J'], ['k', 'K'], ['l', 'L'],
             ['g', 'G'], ['v', 'V'], ['b', 'B'], ['y', 'Y'], ['p', 'P'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'],
             ['backspace', 'DEL'], ['enter', 'ENTER'], [' ', 'SPACE']];
         more.innerHTML = keys.map(([k, l]) => `<button data-k="${k === ' ' ? ' ' : k}">${l}</button>`).join('') + '<button id="tMoreClose">CLOSE</button>';
@@ -138,6 +140,66 @@ const Touch = {
         this.refresh();
     },
 
+    // ---------- SAY THE PHONE BUTTONS, NOT THE KEYBOARD KEYS ----------
+    // The game's help text says things like "ENTER = talk" or "Press N".
+    // On a phone every piece of text gets swapped as it's drawn:
+    // ENTER -> OK, SPACE -> ATTACK, N -> MAP, arrow keys -> JOYSTICK...
+    // (Story words like "WHO DARES ENTER MY CAVE?" are left alone: only KEY talk changes.)
+    BTN: { ENTER: 'OK', SPACE: 'ATTACK', TAB: 'WEAPON', ESC: 'II', N: 'MAP', F: 'FIRE', Q: 'SPECIAL', H: 'SOUP', T: 'TRAVEL', P: 'II' },
+    WHOLE: {
+        'Type your name, then press ENTER': 'Tap the orange box, type your name, then tap Done',
+        'UP/DOWN = pick a row     LEFT/RIGHT = change it     R = random     ENTER = done!': 'JOYSTICK UP/DOWN = pick a row     LEFT/RIGHT = change it     OK = done!',
+        'WASD / Arrows = move    SPACE = attack    F = dog fire    Q = special    P = pause    M = sound': 'JOYSTICK = move    ATTACK    FIRE = dog fire    SPECIAL    II = pause',
+        'No sound? Press any key to wake it up!': 'No sound? Tap the screen to wake it up!',
+        'WASD or ARROWS - move': 'JOYSTICK (left side) - move',
+        'ENTER = keep playing        N = new game': 'OK = keep playing        \u00b7\u00b7\u00b7 N = new game',
+    },
+    keyName(k) {
+        if (this.BTN[k]) return this.BTN[k];
+        const lo = k.toLowerCase();
+        const ally = (typeof game !== 'undefined' && game.allies || []).find((a) => a && a.type && a.type.powerKey === lo);
+        if (ally) return ally.name.toUpperCase();
+        return '\u00b7\u00b7\u00b7 ' + k;        // the other keys live in the "..." panel
+    },
+    phoneText(str) {
+        if (typeof str !== 'string' || !/[A-Z]/.test(str)) return str;
+        const sig = (typeof game !== 'undefined' && game.allies || []).map((a) => a && a.name).join();
+        if (sig !== this.txtSig) { this.txtSig = sig; this.txtCache = new Map(); }
+        let out = this.txtCache.get(str);
+        if (out !== undefined) return out;
+        out = this.WHOLE[str];
+        if (out === undefined) {
+            const K = '(ENTER|SPACE|TAB|ESC|[NFQHTPXCMRGBVEJKLY])';
+            out = str
+                .replace(/\bWASD ?(\/|or) ?(ARROWS|Arrows|arrows)\b/g, 'JOYSTICK')
+                .replace(/\bthe arrow keys\b/g, 'the joystick')
+                .replace(/\barrow keys\b/g, 'joystick')
+                .replace(/\b(ARROWS|Arrows|WASD)(?= *[=-] )/g, 'JOYSTICK')
+                .replace(/\bPress any key\b/g, 'Tap the screen')
+                // "G (Dana)" -> "DANA"
+                .replace(/\b([GRBVEJKL]) \(([^)]+)\)/g, (m, k, n) => (this.keyName(k) === n.toUpperCase() ? n.toUpperCase() : m))
+                // "Press N", "press ENTER", "hold SPACE", "Mash SPACE", "TAP SPACE"
+                .replace(new RegExp('\\b(Press|press|PRESS|Hold|hold|HOLD|Mash|mash|TAP|Tap) ' + K + '\\b', 'g'), (m, v, k) => {
+                    const verb = { Press: 'Tap', press: 'tap', PRESS: 'TAP' }[v] || v;
+                    return verb + ' \u0001' + this.keyName(k) + '\u0002';
+                })
+                // "ENTER = talk", "N or ENTER", "(ENTER)", "TAB to switch", "F tells him", "ENTER ▼"
+                .replace(new RegExp('(^|[\\s(])(?<!\u0001)' + K + '(?=( *[=\\-\u25bc)]| or | to | for | tells |[.!]?$))', 'g'), (m, pre, k) => pre + '\u0001' + this.keyName(k) + '\u0002')
+                .replace(/\bSPACE\b/g, 'ATTACK')
+                .replace(/[\u0001\u0002]/g, '');
+        }
+        if (this.txtCache.size > 3000) this.txtCache.clear();
+        this.txtCache.set(str, out);
+        return out;
+    },
+    patchText() {
+        const P = CanvasRenderingContext2D.prototype, self = this;
+        for (const f of ['fillText', 'strokeText', 'measureText']) {
+            const orig = P[f];
+            P[f] = function (text, ...rest) { return orig.call(this, self.phoneText(text), ...rest); };
+        }
+    },
+
     // ---------- FULL SCREEN ----------
     // Android: the real Fullscreen API (and lock it sideways).
     // iPhone: Safari won't do full screen for web pages... unless you add the game to your HOME SCREEN.
@@ -193,6 +255,7 @@ const Touch = {
             const base = this.ui.querySelector('#tStickBase');
             base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
             base.classList.add('on');
+            this.ui.querySelector('#tStickHint').classList.add('off');
             this.drawKnob();
         } else {
             this.taps[e.pointerId] = { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false };
@@ -221,6 +284,7 @@ const Touch = {
             this.stick = null;
             this.setDirs([]);
             this.ui.querySelector('#tStickBase').classList.remove('on');
+            this.ui.querySelector('#tStickHint').classList.remove('off');
             return;
         }
         const t = this.taps[e.pointerId];
