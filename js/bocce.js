@@ -160,7 +160,8 @@ const Bocce = {
             if (R.soup) pr.soup = Math.max(pr.soup || 0, 3);
             if (R.mushrooms) pr.mushrooms = (pr.mushrooms || 0) + R.mushrooms;
             Sound.play('win');
-            Dialog.start(pr.bocceWins === 1 ? STORY.bocceWin1 : STORY.bocceWinAgain, () => game.showBanner('RED WINS!', 'You got ' + R.text, 4.5));
+            const atlas = !pr.atlas; pr.atlas = true;          // the first win ALSO gets you their grandfather's GRAND MAP
+            Dialog.start([...(pr.bocceWins === 1 ? STORY.bocceWin1 : STORY.bocceWinAgain), ...(atlas ? STORY.bocceAtlas : [])], () => game.showBanner('RED WINS!', 'You got ' + R.text + (atlas ? ' + THE GRAND MAP' : ''), 4.5));
         } else Dialog.start(STORY.bocceLose);
         game.save();
     },

@@ -57,6 +57,12 @@ function drawPerson(ctx, x, y, look, o = {}) {
     const body = outfit === 'armor' ? '#aeb8c4' : shirt;
     rrect(ctx, x - 10, by, 20, 16, 5, body);
     switch (outfit) {
+        case 'tee2': {        // a two-color tee: left half Outfit color, right half Extra color (sleeves swap)
+            ctx.save(); ctx.beginPath(); ctx.rect(x, by, 11, 16); ctx.clip(); rrect(ctx, x - 10, by, 20, 16, 5, accent); ctx.restore();
+            ctx.fillStyle = accent; ctx.fillRect(x - 10, by + 2, 3, 4); ctx.fillStyle = shirt; ctx.fillRect(x + 7, by + 2, 3, 4);
+            ctx.fillStyle = shadeColor(shirt, -30); ctx.fillRect(x - 4, by, 8, 2);   // collar
+            break;
+        }
         case 'hoodie':
             rrect(ctx, x - 6, by + 9, 12, 5, 2, shadeColor(shirt, -30));
             ctx.fillStyle = accent;

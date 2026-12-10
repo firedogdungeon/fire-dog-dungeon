@@ -392,7 +392,9 @@ const STORY = {
         ['granny', 'Remember your training: SPACE to swing your sword. {dog} breathes fire all by himself, and F tells him to do a BIG BLAZE.'],
         ['granny', 'Every hit fills up your SPECIAL meter. When it\'s full, press Q for your SPIN STORM!'],
         ['granny', 'Beat every monster and the big gate to the frog\'s room will open. Then it\'s you, {dog}, and King Whatsisname.'],
-        ['granny', 'To get there, walk on this map with the arrow keys, then press ENTER to go in.'],
+        ['granny', 'The stairs down to the Deep Dungeon are at the WEST end of the shelter. Walk with the arrow keys, and press ENTER to go down.'],
+        ['granny', 'Oh! And take this. I drew you a map of our little corner of the world. Press N any time you want to look at it.'],
+        ['narrator', 'You got GRANNY\'S MAP! (N = look at your maps)'],
         ['granny', 'And {name}... be careful. Come home in one piece. Both of you.'],
     ],
     // after beating King Croakus the first time
@@ -408,7 +410,7 @@ const STORY = {
         ['granny', '...but something DARK is happening to them. Something that turns good people bad.'],
         ['dog', 'Woof?'],
         ['granny', 'You\'ll need better gear than one little sword. There\'s a shop in the city. Spend your coins!'],
-        ['granny', 'Cinder City is open on the map now. Go on, then. And bring {dog} back in one piece!'],
+        ['granny', 'The old tunnel at the NORTH end of the shelter goes up to Cinder City. It\'s safe to use now. Go on, then. And bring {dog} back in one piece!'],
     ],
     // first time you climb up into the city
     // ...and a police officer is waiting at the top of the ladder. With PURPLE eyes.
@@ -512,7 +514,7 @@ const STORY = {
         ['chief', '{robot} is back on our side. With a giant robot on patrol, Cinder City is safer than ever.'],
     ],
 
-    // ---- SPARKY GETS BLAMED (plays on the World Map after Police HQ) ----
+    // ---- SPARKY GETS BLAMED (plays on Public Safety Blvd, the morning after Police HQ) ----
     sparkyArrested: [
         ['narrator', 'The next morning, you climb back up to Cinder City. Something is WRONG.'],
         ['narrator', 'There are posters EVERYWHERE. They all say the same thing:'],
@@ -530,14 +532,14 @@ const STORY = {
         ['crowd', '...what\'s an "ignoramus"?'],
         ['dana', 'Somebody who doesn\'t know anything, and yells about it anyway. Ring any bells?'],
         ['chief', 'Officer Dana. That\'s ENOUGH.'],
-        ['narrator', 'The officers put {dog} in a cage and drive him away to Cinder City Jail.'],
+        ['narrator', 'The officers put {dog} in a cage and wheel him across the street to Cinder City Jail.'],
         ['dog', '*whimper*'],
         ['hero', 'Hang on, buddy. I\'m coming to get you. I PROMISE.'],
         ['narrator', 'Far, far away, someone in a purple cape is laughing...'],
         ['gloom', 'Heh heh heh. A few whispers in the right ears, and the whole city blames the puppy. They even printed the POSTERS for me.'],
         ['gloom', 'People are SO easy to fool.'],
         ['gloom', 'And with that fire dog locked up... who can stop the Shades now?'],
-        ['narrator', 'TIP: Cinder City Jail is open on the World Map. You\'ll go in WITHOUT {dog}, so stock up at Flint\'s Shop in Cinder City first!'],
+        ['narrator', 'TIP: Cinder City Jail is right across from Police HQ. You\'ll go in WITHOUT {dog}, so stock up at Flint\'s Shop in Cinder City first!'],
     ],
 
     // ---- CINDER CITY JAIL ----
@@ -638,7 +640,7 @@ const STORY = {
         ['dog', 'WOOF! (Mushroom soup!)'],
     ],
     jailAfter: [
-        ['narrator', 'TIP: Go back to the Underground Home. Granny Tunnels will know what to do!'],
+        ['narrator', 'You sneak out through the sewers, and all the way back down the old tunnel to the Underground Home. Granny Tunnels will know what to do!'],
     ],
 
     // ---- GRANNY: in public, she has to pretend... ----
@@ -688,7 +690,7 @@ const STORY = {
         ['granny', 'But when you get there? Take a breath first. Look around a little. You\'ve been running a long time.'],
         ['granny', 'And I\'ll write to you. I set you up a P.O. Box at the post office out there, in Burrowtown. Box 9. Postmaster Pell will hold your letters. With fresh soup.'],
         ['granny', 'Check your mail, you hear me?'],
-        ['narrator', 'The SECRET TUNNELS are on your World Map now!'],
+        ['narrator', 'Granny\'s secret tunnels start through a little side tunnel at the SOUTH end of the shelter. (They\'re on your map now too! Press N.)'],
         ['granny', 'One more thing. That Commander Gloom...'],
         ['granny', 'I knew him. Before the fire. Back then, he wasn\'t called "Gloom."'],
         ['hero', 'WHAT?! Who was he?!'],
@@ -749,7 +751,7 @@ const STORY = {
         ['hero', 'Drippy, Shivering, Rumbly. How bad can it be?'],
         ['dog', 'Woof! (Smells like adventure. And mushrooms.)'],
         ['dana', 'At least Gloom\'s Shades won\'t find us down here.'],
-        ['narrator', 'This is the TUNNEL MAP. Walk to a place and press ENTER. The Tunnel Entrance takes you back up to the surface (and the Underground Home).'],
+        ['narrator', 'These are the SECRET TUNNELS. Walk up to a cave and press ENTER to go in. The ladder takes you back up to the surface (and the Underground Home).'],
     ],
     cavesArrive: [
         ['narrator', 'The Drippy Caves. Everything down here is green, gooey, and dripping.'],
@@ -794,11 +796,11 @@ const STORY = {
         ['dana', 'Please make it stop.'],
     ],
     cavesAfter: [
-        ['narrator', 'One cave down, two to go! THE SHIVERING DARK is open on the Tunnel Map.'],
+        ['narrator', 'One cave down, two to go! The rocks in the north passage have tumbled aside: THE SHIVERING DARK is open.'],
         ['lizard', 'The Shivering Dark? Ha! What a silly name. I bet it\'s not even dark. Or shivery.'],
     ],
 
-    // ---- walking on the Tunnel Map ----
+    // ---- walking through the Secret Tunnels ----
     beatCarving: [
         ['dana', 'Hey. Hold on. Look at the wall.'],
         ['narrator', 'Carved into the rock is a picture. A DOG. Breathing FIRE.'],
@@ -895,7 +897,7 @@ const STORY = {
         ['dog', 'Woof. (He was kind of nice. For an evil guy.)'],
     ],
     scaryAfter: [
-        ['narrator', 'Two caves down, one to go! THE RUMBLY CAVERNS are open on the Tunnel Map.'],
+        ['narrator', 'Two caves down, one to go! The east passage is clear: THE RUMBLY CAVERNS are open.'],
     ],
     carving2: [
         ['narrator', 'Another ANCIENT CARVING. It\'s the fire dog again...'],
@@ -988,7 +990,7 @@ const STORY = {
         ['doug', 'Here. Take my LUCKY SCALE. It\'s been in the family for years. For the road.'],
     ],
     tailAfter: [
-        ['narrator', 'All THREE caves are done! THE WAY OUT is open on the Tunnel Map. Uncle Doug\'s nap hole leads up and out...'],
+        ['narrator', 'All THREE caves are done! THE WAY OUT is open, up the far north-east passage. Uncle Doug\'s nap hole leads up and out...'],
     ],
     // Uncle Doug sees you off at the bottom of his nap hole (before the open world starts)
     dougSendoff: [
@@ -1055,7 +1057,7 @@ const STORY = {
         ['lizard', 'WHEREVER we want? Is there a snack bar? Can we go to the snack bar?'],
         ['hero', 'Granny said: once we\'re out, head NORTH. To the mountains.'],
         ['dana', 'She also said take a breath first.'],
-        ['narrator', 'TIP: Granny\'s letters (and soup!) come to your P.O. BOX at the post office in BURROWTOWN (east). Postmaster Pell holds them for you.'],
+        ['narrator', 'TIP: Granny\'s letters (and soup!) come to your P.O. BOX at the post office in BURROWTOWN (east). Postmaster Pell holds them for you. (Later, every big town has a post office, and they ALL forward your mail.)'],
         ['narrator', 'TIP: Out here, monsters WANDER around. You don\'t have to fight them! Run far enough away and they\'ll give up and go home. (Bosses never give up.)'],
     ],
     wideSign: [
@@ -1063,7 +1065,7 @@ const STORY = {
         ['narrator', 'Somebody scratched "THE FIRE DOG WAS HERE" on the bottom. Somebody ELSE scratched "NO HE WASN\'T" under that.'],
     ],
     wideBackDown: [
-        ['narrator', 'Uncle Doug\'s nap hole goes back down to the Tunnel Map.'],
+        ['narrator', 'Uncle Doug\'s nap hole goes back down to the Secret Tunnels.'],
     ],
     runAwayTip: [
         ['narrator', 'It gave up and went home! Out here in the open world, you can always RUN AWAY from a fight.'],
@@ -2444,7 +2446,7 @@ const STORY = {
     // ---- the world map ----
     granny: [
         ['granny', 'Need a rest, {name}? Have some soup. It\'s mushroom. Everything down here is mushroom.'],
-        ['granny', 'Press C on the map if you want to change how you look. A hero should look their best!'],
+        ['granny', 'Press C if you want to change how you look. A hero should look their best!'],
     ],
     grannyAfterDungeon: [
         ['granny', 'Cinder City is up the ladder. Use your coins at the shop, and watch out for those Shades!'],
@@ -2559,7 +2561,9 @@ const Dialog = {
 
     drawPortrait(ctx, sp, px, py, time) {
         ctx.save();
-        if (sp.isRobot) {
+        if (sp.drawPic) {
+            sp.drawPic(ctx, px, py, time);
+        } else if (sp.isRobot) {
             drawRobot(ctx, px, py + 172, 1.1, { evil: false }, time);
         } else if (sp.isLizard) {
             ctx.translate(px, py + 52); ctx.scale(3, 3);

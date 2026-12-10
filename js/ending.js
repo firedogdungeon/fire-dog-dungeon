@@ -1080,36 +1080,234 @@ const CORE_AREA = {
 // ============================================================
 // HOME: up in the sunshine! (Granny, your street, your porch...)
 const HOME_1 = [
-    '########################################',
-    '#gggggggggggggggggggggggggggggggggggggg#',
-    '#ggHHHHggggggggggUUUUUUggggggggHHHHgggg#',
-    '#ggHHHHggggggggggUUUUUUggggggggHHHHgggg#',
-    '#ggHHHHggggggggggUUUUUUggggggggHHHHgggg#',
-    '#gggggggggggggggggpppppgggggggggggggggg#',
-    '#ggggggggggggggggggg=gggggggggggggggggg#',
-    '#======================================#',
-    '#ggggggggggggggggggg=gggggggggggggggggg#',
-    '#ggHHHHgggggg1ggggggg=ggggggggHHHHggggg#',
-    '#ggHHHHggggggggggggg=gggggggggHHHHggggg#',
-    '#ggHHHHgggggggggggg=ggggggggggHHHHggggg#',
-    '#gggggggggggggggggg=gg2gggggggggggggggg#',
-    '#ggggggggggggggggggg=gggggggggggggggggg#',
-    '#======================================#',
-    '#gggggggggggogggggggg=ggggggogggggggggg#',
-    '#ggHHHHgggggggggggggg=ggggggggggHHHHggg#',
-    '#ggHHHHgggg3ggggggggg=ggggggg4ggHHHHggg#',
-    '#ggHHHHggggggggggggg=gggggggggggHHHHggg#',
-    '#gggggggggggggggogggg=ggggggggggggggggg#',
-    '#ggggggggggggggggGgnggggggggggggggggggg#',
-    '#ggggggggggggggggoggg=ggggggggggggggggg#',
-    '#gggggggggggggggggggPgggggggggggggggggg#',
-    '########################################',
+    '##############################################',
+    '#tggggggtgggggggggggggggggggtgggggggtgggggggg#',
+    '#ggHHHHgggHHHHggtgggUUUUUUgggggHHHHgggHHHHggt#',
+    '#ggHHHHgggHHHHggggggUUUUUUgggggHHHHgggHHHHggg#',
+    '#ggHHHHgggHHHHgggtggUUUUUUgggtgHHHHgggHHHHggg#',
+    '#gxggggggxgggggggggxgppppgggggxg9ggggxggggggg#',
+    '#ggggggggggggggggggggg=gggggggggggggggggggggg#',
+    '#============================================#',
+    '#gggglgggggglgg1ggbggg=BBBbg2gggglggggggXgglg#',
+    '#ggKKKKKKggMMMMMMgqqqqqqqqqggYYYYYYgggTTTTggg#',
+    '#tgKKKKKKggMMMMMMgq8qqqqqwqggYYYYYYgggTTTTggt#',
+    '#ggKKKKKKgtMMMMMMgqqqqqqqqqggYYYYYYgtgTTTTggg#',
+    '#gggg5gglgggggVggggNgg=ggglggggAggggg3gZggxgg#',
+    '#============================================#',
+    '#ggSSSSSSSggRRRRRRgggg=ggvvvvggHHHHgggHHHHggg#',
+    '#tgSSSSSSSggRRRRRRggtg=gCvvvvggHHHHgggHHHHggt#',
+    '#ggSSSSSSStgRRRRRRgggg=gffffffgHHHHgggHHHHggg#',
+    '#glgggJggggggg6gg7gglg=ggggglgxgggg4gggglgxgg#',
+    '#============================================#',
+    '#ggHHHHgggHHHHggglgggg=gggglgggHHHHgggggggggg#',
+    '#ggHHHHgggHHHHgggggggg=gggoggggHHHHgccccccccg#',
+    '#ggHHHHgggHHHHgggogggg=ggggggggHHHHgccrcccccg#',
+    '#txggggggxgggQggggGtgg=gggggggxgggggccccccccg#',
+    '#gggggggtggggggggggggg=ggtgggggEggIgccccccrcg#',
+    '#Wggggggggggggogggggng=gggggogggggggccccccccg#',
+    '#gggggggggggggggggggggPggggggggggggggggggggWg#',
+    '#gtggggggggggggggggggggggggggggggtggggggggggt#',
+    '##############################################',
 ];
+// the town's shops (each one is a block of letters on the map)
+const HOME_SHOPS = {
+    K: { sign: 'BAKERY', wall: '#f7e3c0', roof: '#d9822b', awning: '#ff8fa3' },
+    M: { sign: 'GENERAL STORE', wall: '#d4e8f2', roof: '#2f80ed', awning: '#6fdc5a' },
+    Y: { sign: 'TOWN NEWS', wall: '#ececec', roof: '#3a3a44', awning: '#3a3a44' },
+    S: { sign: 'SCHOOL', wall: '#e8c9a0', roof: '#8a3a2a', bell: true },
+    R: { sign: 'FIRE STATION', wall: '#c0392b', roof: '#7a1f1a', garage: true },
+    T: { sign: 'GADGETS', wall: '#2a2f45', roof: '#1b1f30', tech: true },
+};
+// roof tech: a satellite dish, solar panels, or a tall antenna with a blinking light
+function drawRoofTech(ctx, X, Y, W, Hh, v, time) {
+    const kind = ((v >> 2) % 3 + 3) % 3;
+    if (kind === 0) {
+        const dx = X + W * 0.28, dy = Y + Hh * 0.2;
+        ctx.fillStyle = '#8a8a94'; ctx.fillRect(dx - 1, dy, 3, 12);
+        ctx.fillStyle = '#e6e6ea'; ctx.beginPath(); ctx.ellipse(dx, dy, 11, 7, -0.5, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(dx, dy); ctx.lineTo(dx + 8, dy - 8); ctx.stroke(); circle(ctx, dx + 8, dy - 8, 2, '#ff3b3b');
+    } else if (kind === 1) {
+        for (let k = 0; k < 3; k++) { const px = X + W * 0.62 + k * 13, py = Y + Hh * 0.2 + k * 5; ctx.fillStyle = '#1f3a6a'; ctx.fillRect(px, py, 12, 9); ctx.strokeStyle = '#9be7ff'; ctx.lineWidth = 1; ctx.strokeRect(px, py, 12, 9); ctx.beginPath(); ctx.moveTo(px + 6, py); ctx.lineTo(px + 6, py + 9); ctx.stroke(); }
+        if (Math.sin(time * 1.5 + v) > 0.9) { ctx.globalAlpha = 0.6; circle(ctx, X + W * 0.62 + 6, Y + Hh * 0.2 + 2, 3, '#ffffff'); ctx.globalAlpha = 1; }   // a sun glint
+    } else {
+        const ax = X + W * 0.3, ay = Y + Hh * 0.08;
+        ctx.strokeStyle = '#5a5a64'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ax, ay + 26); ctx.lineTo(ax, ay - 14); ctx.moveTo(ax - 8, ay - 4); ctx.lineTo(ax + 8, ay - 4); ctx.moveTo(ax - 5, ay - 10); ctx.lineTo(ax + 5, ay - 10); ctx.stroke();
+        circle(ctx, ax, ay - 16, 2.5, Math.sin(time * 4 + v) > 0 ? '#ff3b3b' : '#6a2a2a');
+    }
+}
+// the OTHER window: a TV with cartoons, a game console, or a little robot waving hello
+function drawWindowTech(ctx, x, y, v, time) {
+    const kind = ((v >> 3) % 3 + 3) % 3;
+    ctx.fillStyle = '#8a5a2a'; ctx.fillRect(x - 13, y, 26, 3);
+    if (kind === 0) {
+        rrect(ctx, x - 11, y - 17, 22, 15, 2, '#2a2a30');
+        const c = ['#ff6f91', '#7fe3ff', '#ffe066', '#b6ff9e'][Math.floor(time * 1.5 + v) % 4];
+        ctx.fillStyle = c; ctx.fillRect(x - 9, y - 15, 18, 11);
+        circle(ctx, x - 3 + Math.sin(time * 3) * 3, y - 9, 2.5, '#ffffff');        // a cartoon bouncing around
+        ctx.globalAlpha = 0.25; circle(ctx, x, y - 10, 13, c); ctx.globalAlpha = 1;
+    } else if (kind === 1) {
+        rrect(ctx, x - 10, y - 6, 20, 6, 2, '#3a3a44'); circle(ctx, x - 5, y - 3, 1.5, '#7fe3ff'); circle(ctx, x + 5, y - 3, 1.5, Math.sin(time * 5) > 0 ? '#6fdc5a' : '#2a5a2a');
+        rrect(ctx, x - 9, y - 18, 18, 10, 3, '#5a5a64'); circle(ctx, x - 4, y - 13, 2, '#ff3b3b'); circle(ctx, x + 4, y - 13, 2, '#2f80ed');   // a game controller
+    } else {
+        const bob = Math.sin(time * 4 + v) * 1;
+        rrect(ctx, x - 6, y - 10 + bob, 12, 10, 3, '#c8d0dc'); rrect(ctx, x - 5, y - 19 + bob, 10, 8, 3, '#e6ecf4');
+        circle(ctx, x - 2, y - 15 + bob, 1.3, '#2f80ed'); circle(ctx, x + 2, y - 15 + bob, 1.3, '#2f80ed');
+        ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y - 19 + bob); ctx.lineTo(x, y - 23 + bob); ctx.stroke(); circle(ctx, x, y - 24 + bob, 1.5, '#ff3b3b');
+        const wave = Math.sin(time * 8) * 0.6; ctx.beginPath(); ctx.moveTo(x + 6, y - 8 + bob); ctx.lineTo(x + 6 + Math.cos(-1 + wave) * 7, y - 8 + bob + Math.sin(-1 + wave) * 7); ctx.stroke();   // waving!
+    }
+}
+// little delivery robots rolling up and down the streets (they say "beep" a lot)
+function drawStreetBot(ctx, b, time) {
+    const bob = Math.abs(Math.sin(time * 10 + b.ph)) * 1.5;
+    ellipse(ctx, b.x, b.y + 10, 13, 4, 'rgba(0,0,0,0.3)');
+    rrect(ctx, b.x - 12, b.y - 14 - bob, 24, 20, 5, '#f2f4f8'); ctx.fillStyle = b.color; ctx.fillRect(b.x - 12, b.y - 2 - bob, 24, 4);
+    rrect(ctx, b.x - 8, b.y - 11 - bob, 16, 7, 3, '#2a2a30'); circle(ctx, b.x - 3 + b.dir * 2, b.y - 7.5 - bob, 1.6, '#7fe3ff'); circle(ctx, b.x + 3 + b.dir * 2, b.y - 7.5 - bob, 1.6, '#7fe3ff');
+    for (const wx of [-8, 0, 8]) circle(ctx, b.x + wx, b.y + 7, 3, '#3a3a44');
+    ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(b.x + 8, b.y - 14 - bob); ctx.lineTo(b.x + 8, b.y - 26 - bob); ctx.stroke();
+    ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.moveTo(b.x + 8, b.y - 26 - bob); ctx.lineTo(b.x + 16, b.y - 23 - bob); ctx.lineTo(b.x + 8, b.y - 20 - bob); ctx.fill();   // a little flag
+}
+// a drone, buzzing around overhead with a tiny package
+function drawDrone(ctx, x, y, time) {
+    ellipse(ctx, x, y + 70, 12, 4, 'rgba(0,0,0,0.15)');
+    ctx.fillStyle = '#c8a070'; ctx.fillRect(x - 5, y + 6, 10, 8); ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 6); ctx.lineTo(x, y + 14); ctx.stroke();
+    ctx.strokeStyle = '#5a5a64'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 16, y - 4); ctx.lineTo(x + 16, y + 4); ctx.moveTo(x - 16, y + 4); ctx.lineTo(x + 16, y - 4); ctx.stroke();
+    rrect(ctx, x - 7, y - 4, 14, 9, 3, '#3a3a44'); circle(ctx, x, y, 2, Math.sin(time * 6) > 0 ? '#6fdc5a' : '#2a5a2a');
+    for (const [px, py] of [[-16, -4], [16, -4], [-16, 4], [16, 4]]) { ctx.globalAlpha = 0.5; ellipse(ctx, x + px, y + py - 2, 7 * Math.abs(Math.sin(time * 40 + px)), 2, '#e6e6ea'); ctx.globalAlpha = 1; }
+}
+// a glowing tech street lamp
+function drawTechLamp(ctx, px, py, time, v) {
+    const glow = 0.5 + Math.sin(time * 2 + v) * 0.15;
+    ellipse(ctx, px + 24, py + 42, 8, 3, 'rgba(0,0,0,0.3)');
+    ctx.fillStyle = '#5a5a64'; ctx.fillRect(px + 22, py - 18, 4, 60);
+    rrect(ctx, px + 15, py - 26, 18, 10, 4, '#3a3a44');
+    ctx.globalAlpha = glow; circle(ctx, px + 24, py - 20, 14, '#7fe3ff'); ctx.globalAlpha = 1;
+    ctx.fillStyle = '#bff4ff'; ctx.fillRect(px + 17, py - 18, 14, 3);
+    ctx.fillStyle = '#7fe3ff'; ctx.fillRect(px + 21, py + 6, 6, 2); ctx.fillRect(px + 21, py + 14, 6, 2);
+}
+// a wind turbine, spinning away
+function drawTurbine(ctx, px, py, time) {
+    const cx = px + 24, cy = py - 70;
+    ctx.fillStyle = '#e6e6ea'; ctx.beginPath(); ctx.moveTo(cx - 3, cy); ctx.lineTo(cx + 3, cy); ctx.lineTo(cx + 6, py + 40); ctx.lineTo(cx - 6, py + 40); ctx.fill();
+    for (let k = 0; k < 3; k++) { const a = time * 2 + k * 2.094; ctx.save(); ctx.translate(cx, cy); ctx.rotate(a); ctx.fillStyle = '#f4f4f8'; ctx.beginPath(); ctx.ellipse(0, -22, 4, 22, 0, 0, 7); ctx.fill(); ctx.restore(); }
+    circle(ctx, cx, cy, 5, '#c8c8d0');
+}
+// the big screen in the plaza
+function drawBigScreen(ctx, X, Y, W, time) {
+    const pr = game.progress;
+    ctx.fillStyle = '#3a3a44'; ctx.fillRect(X + 18, Y + 6, 6, 40); ctx.fillRect(X + W - 24, Y + 6, 6, 40);
+    rrect(ctx, X + 2, Y - 46, W - 4, 56, 5, '#2a2a30');
+    ctx.save(); ctx.beginPath(); ctx.rect(X + 7, Y - 41, W - 14, 46); ctx.clip();
+    ctx.fillStyle = '#10243a'; ctx.fillRect(X + 7, Y - 41, W - 14, 46);
+    for (let k = 0; k < 6; k++) { ctx.globalAlpha = 0.15; ctx.fillStyle = '#7fe3ff'; ctx.fillRect(X + 7, Y - 41 + k * 8, W - 14, 1); ctx.globalAlpha = 1; }
+    const msg = pr.done.ending ? 'FIRE DOG HOME!   *   TOWN PARTY TONIGHT   *   HE TOOK THE LONG WAY   *   ' : 'THE DOG WAS A HERO   *   WELCOME BACK UP, EVERYBODY   *   SKY: BLUE   *   FIRES: OUT   *   ';
+    ctx.font = 'bold 16px sans-serif'; const mw = ctx.measureText(msg).width, off = (time * 50) % mw;
+    ctx.fillStyle = '#ffe066'; ctx.textAlign = 'left'; ctx.fillText(msg + msg, X + 7 - off, Y - 6);
+    circle(ctx, X + W / 2 - 14, Y - 26, 7, '#e08a3a'); circle(ctx, X + W / 2 - 6, Y - 30, 4.5, '#e08a3a'); circle(ctx, X + W / 2 - 22, Y - 31 + Math.sin(time * 8), 3, '#ff6a00');   // a little fire dog
+    if (pr.done.ending) { ctx.fillStyle = '#c8c8c8'; ctx.fillRect(X + W / 2 - 4, Y - 29, 5, 2); }
+    ctx.restore();
+}
+// a little computer on a desk, seen through the window (every house has one; the screens show different things)
+function drawHomeComputer(ctx, x, y, v, time) {
+    ctx.fillStyle = '#8a5a2a'; ctx.fillRect(x - 13, y, 26, 3);                         // desk
+    ctx.fillStyle = '#5a5a64'; ctx.fillRect(x - 2, y - 4, 4, 4);                        // stand
+    rrect(ctx, x - 10, y - 18, 20, 15, 2, '#3a3a44');                                   // monitor
+    const kind = ((v % 4) + 4) % 4, blink = Math.sin(time * 3 + v) > -0.8;
+    const scr = ['#7fe3ff', '#ffe9a8', '#b6ff9e', '#ffc2e0'][kind];
+    ctx.fillStyle = scr; ctx.fillRect(x - 8, y - 16, 16, 11);
+    ctx.globalAlpha = 0.25 + Math.sin(time * 2 + v) * 0.08; circle(ctx, x, y - 10, 12, scr); ctx.globalAlpha = 1;   // glow
+    if (kind === 0) { ctx.fillStyle = '#2a2a30'; if (blink) { ctx.fillRect(x - 4, y - 14, 2, 3); ctx.fillRect(x + 2, y - 14, 2, 3); } else { ctx.fillRect(x - 4, y - 13, 2, 1); ctx.fillRect(x + 2, y - 13, 2, 1); } ctx.beginPath(); ctx.arc(x, y - 11, 3, 0.2, Math.PI - 0.2); ctx.strokeStyle = '#2a2a30'; ctx.lineWidth = 1; ctx.stroke(); }   // a smiley face
+    else if (kind === 1) { circle(ctx, x - 1, y - 10, 3.5, '#e08a3a'); circle(ctx, x + 3, y - 12, 2.2, '#e08a3a'); circle(ctx, x - 5 , y - 13 + Math.sin(time * 8) * 0.8, 1.6, '#ff6a00'); }   // the fire dog!
+    else if (kind === 2) { ctx.fillStyle = '#2a6a3a'; const n = Math.floor(time * 2 + v) % 4; for (let k = 0; k < 3; k++) ctx.fillRect(x - 6, y - 14 + k * 3, k === 2 ? n * 3 : 11 - k * 3, 1.5); }   // somebody typing
+    else { ctx.fillStyle = '#ff6f91'; ctx.beginPath(); ctx.arc(x - 2, y - 12, 2, 0, 7); ctx.arc(x + 2, y - 12, 2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(x - 4, y - 11.5); ctx.lineTo(x, y - 7.5); ctx.lineTo(x + 4, y - 11.5); ctx.fill(); }   // a heart
+}
+function drawHomeBuilding(ctx, t, X, Y, W, Hh, v, time) {
+    if (t === 'H' || t === 'U') {
+        const mine = t === 'U';
+        const wall = mine ? '#e8c98a' : pick2(v, ['#c9d4e8', '#f2d0d0', '#d4e8c9', '#f2e6b0', '#e0d0f2']);
+        const roof = mine ? '#c0392b' : pick2(v >> 3, ['#c0564a', '#5a6aa0', '#3a8a6a', '#d9822b', '#9a5ab0']);
+        const trim = pick2(v >> 4, ['#ffffff', '#fff3d6', '#ffe0ec']);
+        // chimney (with a little curl of smoke: somebody's cooking!)
+        if (mine || v % 2 === 0) {
+            ctx.fillStyle = '#8a5a4a'; ctx.fillRect(X + W - 46, Y + 8, 16, 34); ctx.fillStyle = '#6a4a3a'; ctx.fillRect(X + W - 48, Y + 6, 20, 6);
+            for (let k = 0; k < 3; k++) { const ph = (time * 0.5 + k / 3) % 1; ctx.globalAlpha = 0.45 * (1 - ph); circle(ctx, X + W - 38 + Math.sin(ph * 6 + k) * 6, Y + 2 - ph * 40, 5 + ph * 7, '#ffffff'); ctx.globalAlpha = 1; }
+        }
+        rrect(ctx, X + 4, Y + Hh * 0.35, W - 8, Hh * 0.65, 6, wall);
+        ctx.fillStyle = roof;
+        ctx.beginPath(); ctx.moveTo(X - 6, Y + Hh * 0.42); ctx.quadraticCurveTo(X + W / 2, Y - 14, X + W + 6, Y + Hh * 0.42); ctx.closePath(); ctx.fill();   // a round, puffy roof
+        ctx.strokeStyle = shadeColor(roof, -25); ctx.lineWidth = 2;
+        for (let k = 1; k < 4; k++) { ctx.beginPath(); ctx.moveTo(X + 6, Y + Hh * 0.42 - k * 11); ctx.lineTo(X + W - 6, Y + Hh * 0.42 - k * 11); ctx.stroke(); }    // shingles
+        circle(ctx, X + W / 2, Y + Hh * 0.2, 9, trim); circle(ctx, X + W / 2, Y + Hh * 0.2, 6.5, '#9be7ff');   // round attic window
+        // door: rounded top, a heart, a knob, and a welcome mat
+        ctx.fillStyle = mine ? '#c0392b' : pick2(v >> 2, ['#6a4a2a', '#2f80ed', '#c0392b', '#3a8a6a']);
+        ctx.beginPath(); ctx.moveTo(X + W / 2 - 14, Y + Hh - 4); ctx.lineTo(X + W / 2 - 14, Y + Hh - 32); ctx.arc(X + W / 2, Y + Hh - 32, 14, Math.PI, 0); ctx.lineTo(X + W / 2 + 14, Y + Hh - 4); ctx.fill();
+        circle(ctx, X + W / 2 + 8, Y + Hh - 20, 2.5, '#ffe066');
+        ctx.fillStyle = '#ff6f91'; ctx.beginPath(); ctx.arc(X + W / 2 - 3, Y + Hh - 34, 3, 0, 7); ctx.arc(X + W / 2 + 3, Y + Hh - 34, 3, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(X + W / 2 - 6, Y + Hh - 33); ctx.lineTo(X + W / 2, Y + Hh - 26); ctx.lineTo(X + W / 2 + 6, Y + Hh - 33); ctx.fill();
+        rrect(ctx, X + W / 2 - 16, Y + Hh - 4, 32, 6, 2, '#c9a24a');
+        // windows: curtains, shutters, and a flower box
+        for (const wx of [X + 18, X + W - 50]) {
+            const wy = Y + Hh * 0.52;
+            ctx.fillStyle = shadeColor(roof, -10); ctx.fillRect(wx - 6, wy, 5, 26); ctx.fillRect(wx + 33, wy, 5, 26);
+            rrect(ctx, wx, wy, 32, 26, 4, '#9be7ff');
+            if (wx === X + 18) drawHomeComputer(ctx, wx + 16, wy + 20, v, time);      // a computer inside!
+            else drawWindowTech(ctx, wx + 16, wy + 20, v, time);                       // ...and more tech in the other window
+            ctx.fillStyle = pick2(v >> 5, ['#ff8fa3', '#ffe066', '#ffffff', '#b6ff9e']);
+            ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 10, wy); ctx.quadraticCurveTo(wx + 4, wy + 12, wx, wy + 24); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(wx + 32, wy); ctx.lineTo(wx + 22, wy); ctx.quadraticCurveTo(wx + 28, wy + 12, wx + 32, wy + 24); ctx.fill();
+            ctx.fillStyle = '#a0522d'; ctx.fillRect(wx - 3, wy + 24, 38, 7);
+            for (let k = 0; k < 5; k++) circle(ctx, wx + 1 + k * 7.5, wy + 22, 3.5, pick2(k + v, ['#ff6f91', '#ffe066', '#ffffff', '#9b6bff']));
+        }
+        drawRoofTech(ctx, X, Y, W, Hh, mine ? 5 : v, time);
+        if (mine) outlinedText(ctx, 'HOME', X + W / 2, Y + Hh * 0.47, 16, '#ffffff');
+        // a cat, sunning itself on the roof (only on some houses)
+        if (!mine && v % 5 === 1) {
+            const cx = X + W * 0.3, cy = Y + Hh * 0.12, c = pick2(v >> 1, ['#ff9a3c', '#3a3a44', '#e6e6e6']);
+            ellipse(ctx, cx, cy, 10, 6, c); circle(ctx, cx + 9, cy - 5, 5.5, c);
+            ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(cx + 5, cy - 9); ctx.lineTo(cx + 7, cy - 14); ctx.lineTo(cx + 9, cy - 9); ctx.moveTo(cx + 10, cy - 9); ctx.lineTo(cx + 13, cy - 14); ctx.lineTo(cx + 14, cy - 8); ctx.fill();
+            ctx.strokeStyle = c; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx - 9, cy); ctx.quadraticCurveTo(cx - 18, cy - 4 + Math.sin(time * 2) * 4, cx - 16, cy - 12); ctx.stroke();
+        }
+        return;
+    }
+    const S = HOME_SHOPS[t];
+    if (S.tech) {           // the GADGET SHOP: neon, screens, and a robot arm in the window
+        rrect(ctx, X + 4, Y + Hh * 0.3, W - 8, Hh * 0.7, 4, S.wall);
+        ctx.fillStyle = S.roof; ctx.fillRect(X - 2, Y + Hh * 0.22, W + 4, Hh * 0.1);
+        const neon = Math.sin(time * 6) > -0.7 ? '#7fe3ff' : '#2a6a7a';
+        ctx.strokeStyle = neon; ctx.lineWidth = 3; ctx.strokeRect(X + 8, Y + Hh * 0.33, W - 16, Hh * 0.64);
+        outlinedText(ctx, S.sign, X + W / 2, Y + Hh * 0.33 + 22, 18, neon);
+        for (const [k, wx] of [[0, X + 16], [1, X + W - 60]]) {
+            rrect(ctx, wx, Y + Hh * 0.62, 44, 32, 3, '#10243a');
+            if (k === 0) { const c = ['#ff6f91', '#b6ff9e', '#ffe066'][Math.floor(time * 2) % 3]; for (let j = 0; j < 3; j++) { ctx.fillStyle = j === Math.floor(time * 3) % 3 ? c : '#3a4a6a'; ctx.fillRect(wx + 4 + j * 13, Y + Hh * 0.62 + 6, 10, 8); } ctx.fillStyle = '#7fe3ff'; ctx.fillRect(wx + 4, Y + Hh * 0.62 + 20, 36 * ((time * 0.4) % 1), 4); }
+            else { const a = Math.sin(time * 2) * 0.6; ctx.strokeStyle = '#ffb347'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(wx + 10, Y + Hh * 0.62 + 30); ctx.lineTo(wx + 20, Y + Hh * 0.62 + 16); ctx.lineTo(wx + 20 + Math.cos(a - 0.5) * 14, Y + Hh * 0.62 + 16 + Math.sin(a - 0.5) * 14); ctx.stroke(); circle(ctx, wx + 20, Y + Hh * 0.62 + 16, 3, '#ffe066'); }
+        }
+        rrect(ctx, X + W / 2 - 14, Y + Hh - 44, 28, 40, 4, '#7fe3ff'); ctx.fillStyle = '#2a2f45'; ctx.fillRect(X + W / 2 - 1, Y + Hh - 44, 2, 40);   // sliding glass doors
+        for (let k = 0; k < 3; k++) { const dx = X + 14 + k * 22; ctx.fillStyle = '#1f3a6a'; ctx.fillRect(dx, Y + 4 + k * 3, 18, 12); }      // solar panels
+        return;
+    }
+    rrect(ctx, X + 4, Y + Hh * 0.3, W - 8, Hh * 0.7, 4, S.wall);
+    ctx.fillStyle = S.roof; ctx.fillRect(X - 2, Y + Hh * 0.22, W + 4, Hh * 0.12);
+    ctx.beginPath(); ctx.moveTo(X + 8, Y + Hh * 0.23); ctx.lineTo(X + W / 2, Y + 4); ctx.lineTo(X + W - 8, Y + Hh * 0.23); ctx.closePath(); ctx.fill();
+    if (S.bell) { rrect(ctx, X + W / 2 - 14, Y - 26, 28, 32, 3, S.wall); ctx.fillStyle = S.roof; ctx.beginPath(); ctx.moveTo(X + W / 2 - 18, Y - 24); ctx.lineTo(X + W / 2, Y - 42); ctx.lineTo(X + W / 2 + 18, Y - 24); ctx.fill(); circle(ctx, X + W / 2, Y - 10, 7, '#e0b040'); }
+    rrect(ctx, X + W / 2 - W * 0.3, Y + Hh * 0.36, W * 0.6, 22, 4, '#ffffff');
+    outlinedText(ctx, S.sign, X + W / 2, Y + Hh * 0.36 + 16, 14, '#3a2a1a');
+    if (S.garage) {
+        rrect(ctx, X + 24, Y + Hh - 60, W - 48, 56, 4, '#e8e8e8');
+        ctx.fillStyle = '#c8c8c8'; for (let k = 1; k < 5; k++) ctx.fillRect(X + 24, Y + Hh - 60 + k * 11, W - 48, 2);
+        return;
+    }
+    if (S.awning) { const n = Math.floor((W - 16) / 16); for (let k = 0; k < n; k++) { ctx.fillStyle = k % 2 ? '#ffffff' : S.awning; ctx.fillRect(X + 8 + k * 16, Y + Hh * 0.55, 16, 14); } }
+    rrect(ctx, X + W / 2 - 14, Y + Hh - 44, 28, 40, 4, '#6a4a2a');
+    for (const wx of [X + 18, X + W - 58]) {
+        rrect(ctx, wx, Y + Hh * 0.68, 40, 28, 3, '#9be7ff');
+        if (t === 'K') for (let k = 0; k < 3; k++) ellipse(ctx, wx + 8 + k * 12, Y + Hh * 0.68 + 20, 6, 4, '#c9822b');   // bread in the window
+        if (t === 'M') for (let k = 0; k < 3; k++) circle(ctx, wx + 8 + k * 12, Y + Hh * 0.68 + 20, 4, pick2(k, ['#ff4d4d', '#ffb347', '#6fdc5a']));
+        if (t === 'Y') { ctx.fillStyle = '#ffffff'; ctx.fillRect(wx + 6, Y + Hh * 0.68 + 6, 26, 18); ctx.fillStyle = '#3a3a44'; ctx.fillRect(wx + 9, Y + Hh * 0.68 + 9, 20, 3); ctx.fillRect(wx + 9, Y + Hh * 0.68 + 15, 14, 2); }
+    }
+}
 const HOME_THEME = {
-    tileChars: '#g=HUpo',
-    solid: '#HU',
+    tileChars: '#g=HUpoKMYSRqwbNtfvcrxTBlW',
+    solid: '#HUKMYSRwbNtfrxTBlW',
     floor: 'g',
-    groundChars: 'g=po',
+    groundChars: 'g=poqcv',
     drawTile(ctx, L, t, tx, ty, px, py, time) {
         const v = tileHash(tx, ty);
         if (t === '#') { ctx.fillStyle = '#5a8a3a'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#3a6a2a'; ctx.beginPath(); ctx.arc(px + 24, py + 22, 22, 0, 7); ctx.fill(); return; }   // bushes all around
@@ -1118,29 +1316,121 @@ const HOME_THEME = {
         if (t === '=') { ctx.fillStyle = '#c9b89a'; ctx.fillRect(px, py, TILE, TILE); if (v % 4 === 0) { ctx.fillStyle = '#b8a888'; ctx.fillRect(px + 8, py + 10, 10, 6); } }
         if (t === 'p') { ctx.fillStyle = '#a07a52'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#8a6a44'; for (let i = 0; i < 4; i++) ctx.fillRect(px, py + i * 12, TILE, 2); }
         if (t === 'o') { circle(ctx, px + 24, py + 24, 18, '#5a5a64'); circle(ctx, px + 24, py + 24, 12, '#3a3a44'); ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 24, py + 24, 18, 0, 7); ctx.stroke(); }   // an open hatch
-        if (t === 'H' || t === 'U') {
-            const mine = t === 'U';
-            const first = L.tile(tx - 1, ty) !== t && L.tile(tx, ty - 1) !== t;
-            if (first) {
-                let w = 0, h = 0; while (L.tile(tx + w, ty) === t) w++; while (L.tile(tx, ty + h) === t) h++;
-                const X = px, Y = py, W = w * TILE, Hh = h * TILE;
-                rrect(ctx, X + 4, Y + Hh * 0.35, W - 8, Hh * 0.65, 4, mine ? '#e8c98a' : pick2(v, ['#c9d4e8', '#f2d0d0', '#d4e8c9']));
-                ctx.fillStyle = mine ? '#c0392b' : pick2(v >> 3, ['#7a4a3a', '#5a5a7a', '#3a5a4a']);
-                ctx.beginPath(); ctx.moveTo(X - 4, Y + Hh * 0.4); ctx.lineTo(X + W / 2, Y); ctx.lineTo(X + W + 4, Y + Hh * 0.4); ctx.closePath(); ctx.fill();
-                rrect(ctx, X + W / 2 - 14, Y + Hh - 44, 28, 40, 4, '#6a4a2a');
-                for (const wx of [X + 20, X + W - 50]) { rrect(ctx, wx, Y + Hh * 0.5, 30, 24, 3, '#9be7ff'); ctx.fillStyle = '#ffffff'; ctx.fillRect(wx + 14, Y + Hh * 0.5, 2, 24); }
-                if (mine) outlinedText(ctx, 'HOME', X + W / 2, Y + Hh * 0.42, 16, '#ffffff');
-            }
+        if (t === 'q' || t === 'w') { ctx.fillStyle = '#d8d0c0'; ctx.fillRect(px, py, TILE, TILE); ctx.strokeStyle = '#c0b8a8'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, TILE / 2 - 2, TILE / 2 - 2); ctx.strokeRect(px + TILE / 2 + 1, py + TILE / 2 + 1, TILE / 2 - 2, TILE / 2 - 2); }
+        if (t === 'w') {          // the town fountain (running again!)
+            circle(ctx, px + 24, py + 26, 23, '#a8a090'); circle(ctx, px + 24, py + 26, 18, '#5ab4e6');
+            circle(ctx, px + 24, py + 22, 6, '#a8a090');
+            for (let k = 0; k < 6; k++) { const a = k * 1.05 + time, r = 8 + ((time * 14 + k * 3) % 9); circle(ctx, px + 24 + Math.cos(a) * r, py + 26 + Math.sin(a) * r * 0.7, 1.8, '#e6f8ff'); }
+            circle(ctx, px + 24, py + 12 - Math.abs(Math.sin(time * 3)) * 4, 3, '#bfeaff');
+        }
+        if (t === 'b') { ctx.fillStyle = '#8a5a2a'; ctx.fillRect(px + 4, py + 18, 40, 8); ctx.fillRect(px + 4, py + 8, 40, 5); ctx.fillStyle = '#3a3a44'; ctx.fillRect(px + 8, py + 26, 4, 10); ctx.fillRect(px + 36, py + 26, 4, 10); }
+        if (t === 'N') {          // the drawings board
+            ctx.fillStyle = '#6a4a2a'; ctx.fillRect(px + 8, py + 28, 5, 18); ctx.fillRect(px + 35, py + 28, 5, 18);
+            rrect(ctx, px + 2, py - 6, 44, 36, 3, '#a07a52');
+            for (let k = 0; k < 6; k++) { const qx = px + 6 + (k % 3) * 13, qy = py - 2 + Math.floor(k / 3) * 15; ctx.fillStyle = '#ffffff'; ctx.fillRect(qx, qy, 11, 12); circle(ctx, qx + 5, qy + 7, 3, '#e08a3a'); circle(ctx, qx + 9, qy + 4, 1.6, '#ff6a00'); }
+        }
+        if (t === 'f') { ctx.fillStyle = '#f4f4f0'; ctx.fillRect(px, py + 18, TILE, 4); ctx.fillRect(px, py + 30, TILE, 4); for (let k = 0; k < 4; k++) { ctx.fillRect(px + 3 + k * 12, py + 10, 6, 28); ctx.beginPath(); ctx.moveTo(px + 3 + k * 12, py + 10); ctx.lineTo(px + 6 + k * 12, py + 5); ctx.lineTo(px + 9 + k * 12, py + 10); ctx.fill(); } }
+        if (t === 'v') {          // a garden, coming back
+            ctx.fillStyle = '#7a5a3a'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#6a4a2a'; for (let k = 0; k < 3; k++) ctx.fillRect(px, py + 8 + k * 15, TILE, 4);
+            for (let k = 0; k < 3; k++) { const sx = px + 8 + k * 15, sy = py + 8 + ((k + v) % 3) * 15; ctx.fillStyle = '#4aa043'; ctx.fillRect(sx, sy - 6, 2, 6); ellipse(ctx, sx - 2, sy - 6, 3, 2, '#6fdc5a'); ellipse(ctx, sx + 4, sy - 7, 3, 2, '#6fdc5a'); }
+        }
+        if (t === 'c' || t === 'r') {   // burnt grass (little green bits poking back up)
+            ctx.fillStyle = ['#4a4a3a', '#55503f', '#4f4a3c'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+            if (v % 3 === 0) { ctx.fillStyle = '#6fdc5a'; ctx.fillRect(px + 12, py + 26, 2, 6); ctx.fillRect(px + 16, py + 24, 2, 8); ctx.fillRect(px + 30, py + 14, 2, 6); }
+            if (t === 'r') { rrect(ctx, px + 12, py + 18, 24, 22, 4, '#2a2420'); ellipse(ctx, px + 24, py + 18, 12, 5, '#4a3a2a'); ctx.fillStyle = '#6fdc5a'; ctx.fillRect(px + 30, py + 8, 2, 10); ellipse(ctx, px + 33, py + 8, 4, 2.5, '#6fdc5a'); }
+        }
+    },
+    // buildings + trees go on AFTER all the ground, so the next patch of grass doesn't paint over them
+    drawOver(ctx, L, t, tx, ty, px, py, time) {
+        if (t === 'l') { drawTechLamp(ctx, px, py, time, tileHash(tx, ty)); return; }
+        if (t === 'W') { drawTurbine(ctx, px, py, time + tx); return; }
+        if ('HUKMYSRTB'.includes(t)) {
+            if (L._drawnT !== time) { L._drawnT = time; L._drawn = new Set(); }
+            let x0 = tx, y0 = ty; while (L.tile(x0 - 1, ty) === t) x0--; while (L.tile(x0, y0 - 1) === t) y0--;
+            const key = x0 + ',' + y0; if (L._drawn.has(key)) return; L._drawn.add(key);
+            let w = 0, h = 0; while (L.tile(x0 + w, y0) === t) w++; while (L.tile(x0, y0 + h) === t) h++;
+            if (t === 'B') drawBigScreen(ctx, x0 * TILE, y0 * TILE, w * TILE, time); else drawHomeBuilding(ctx, t, x0 * TILE, y0 * TILE, w * TILE, h * TILE, tileHash(x0, y0), time);
+            return;
+        }
+        const v = tileHash(tx, ty);
+        if (t === 't') {          // a tree
+            ctx.fillStyle = '#6a4a2a'; ctx.fillRect(px + 20, py + 22, 8, 22);
+            circle(ctx, px + 24, py + 14, 22, '#3f8f3a'); circle(ctx, px + 14, py + 20, 14, '#4aa043'); circle(ctx, px + 34, py + 18, 15, '#4aa043'); circle(ctx, px + 22, py + 6, 12, '#58b04e');
+            if (v % 4 === 0) for (let k = 0; k < 3; k++) circle(ctx, px + 12 + k * 11, py + 14 + (k % 2) * 8, 3, '#ff4d4d');    // apples!
         }
     },
 };
-function pick2(v, arr) { return arr[v % arr.length]; }
+function pick2(v, arr) { const n = arr.length; return arr[((v % n) + n) % n]; }
+// the town's folks: [who, lines BEFORE the ending, lines AFTER (years later, old Sparky home)]
 const HOME_FOLKS = {
-    '1': ['hometown1', [['hometown1', 'I forgot how BIG the sky is. I keep falling over looking at it.']]],
-    '2': ['hometown2', [['hometown2', 'A month of letters to deliver. In the SUNSHINE. Best day of my life.']]],
-    '3': ['capcit3', [['capcit3', 'I followed you guys all the way from the capital! On my hoverboard! ...Is that weird?']]],
-    '4': ['hometown1', [['hometown1', 'Is it true? About the dog? The REAL story? I want to hear ALL of it.']]],
+    '1': ['hometown1', [['hometown1', 'I forgot how BIG the sky is. I keep falling over looking at it.']],
+        [['hometown1', 'Still not used to the sky. Some mornings I just lie on the grass and look.'], ['hometown1', '*to the old dog* You too, huh?']]],
+    '2': ['dustin', [['dustin', 'Well, look who it is! New route. Up top, in the SUNSHINE. Never thought I\'d see the day.'], ['dustin', 'A month of mail for this street. Yours is the fullest box on the block.'], ['dustin', 'Most of it\'s for your dog. *turns one letter over in his hands, then tucks it back in the bag* Addressed is addressed. That\'s the rule.'], ['dustin', 'Like the truck? Drove it up out of the tunnels myself. Wheels don\'t match. Steering pulls left.'], ['dustin', 'Horn only does one thing. *HONK-a-WOOGA* ...Yeah. That.']],
+        [['dustin', 'Same route. Same truck. Steering pulls left AND right now.'], ['dustin', 'People keep offering to buy me a new one. Nope. She\'s got character.'], ['dustin', 'All those letters for your dog, way back? I held on to them. Felt right to wait.'], ['dustin', 'Check your box.']]],
+    '3': ['capcit3', [['capcit3', 'I followed you guys all the way from the capital! On my hoverboard! ...Is that weird?'], ['capcit3', 'Where\'s the dog? I wanted to say hi to the dog.'], ['narrator', 'You don\'t say anything. After a second, the kid looks down at the hoverboard.'], ['capcit3', '...Oh.']],
+        [['capcit3', 'I never went back to the capital. I like it here. Quiet. Grass.'], ['capcit3', 'And I finally got to say hi to the dog.']]],
+    '4': ['hometown1', [['hometown1', 'Is it true? About the dog? The REAL story? I want to hear ALL of it.'], ['hometown1', '...Not today, though. You look tired.']],
+        [['hometown1', 'I heard the whole story, years ago. Then I heard the NEW part this morning.'], ['hometown1', 'Thousands of years. And he still found the right door.']]],
+    '5': ['baker', [['baker', 'First bread in a month. My oven\'s been cold since the fire.'], ['baker', 'I made a few little ones shaped like a dog. I don\'t know why. My hands just did it.'], ['baker', '*wraps one in paper and puts it in your hand* Go on.']],
+        [['baker', 'Dog-shaped rolls. Best seller for years now. Kids won\'t buy anything else.'], ['baker', '*leans over the counter* And here\'s the real thing, begging. *slips {dog} one* Don\'t tell anybody.']]],
+    '6': ['firechief', [['firechief', 'A whole month of fires. We couldn\'t put out a single one.'], ['firechief', 'Then this morning, they all just... went quiet. Every last one.'], ['firechief', 'People were saying the dog STARTED them. I believed it, too.'], ['firechief', '*looks at the empty truck* ...Funny. Saying it out loud, it sounds silly now.']],
+        [['firechief', 'Not a single fire in years. We mostly get cats out of trees.'], ['firechief', '*eyes the flame on {dog}\'s tail* ...I\'ll still keep an eye on that one. Professional habit.']]],
+    '7': ['chalkkid', [['chalkkid', 'I\'m drawing the fire dog. ...Does he look right?'], ['chalkkid', 'I only ever saw him on the posters. And the posters were wrong.'], ['chalkkid', 'So I\'m giving him a smile.']],
+        [['chalkkid', 'I\'m way too big for chalk now. *keeps drawing anyway*'], ['chalkkid', 'I gave him gray whiskers this time. That\'s how he looks now. I checked.']]],
+    '8': ['benchman', [['benchman', 'Forty years I sat on this bench. Missed it more than my own bed.'], ['benchman', 'Had a dog once. When she was gone, I thought I\'d never get over it.'], ['benchman', 'You don\'t, really. You just grow bigger around it. ...You\'ll see.']],
+        [['benchman', 'Still here. Bench is too.'], ['benchman', '*scratches {dog} behind the ear* Look at you. Gray as me. Took you long enough.']]],
+    '9': ['bowlneighbor', [['bowlneighbor', '*filling a water bowl on the porch*'], ['hero', '...Who\'s that for?'], ['bowlneighbor', 'Oh, nobody. Just... in case.'], ['bowlneighbor', 'Dogs find their way home. You\'d be surprised.']],
+        [['bowlneighbor', '*refilling the same old water bowl*'], ['bowlneighbor', 'Told you. They find their way.']]],
+    'A': ['reporter', [['reporter', 'Today\'s paper. Front page: "THE DOG WAS A HERO."'], ['reporter', 'We printed what we saw, all month. Somebody worked very hard to make sure we saw the wrong things.'], ['reporter', 'We\'re going to look a lot more carefully from now on.']],
+        [['reporter', 'Tomorrow\'s front page: "FIRE DOG HOME."'], ['reporter', 'I\'ve been doing this a long time. I\'ve never been this happy to write a headline.']]],
+    'C': ['gardener', [['gardener', 'Every single thing in here burned.'], ['gardener', '*points* But look. Little green ones, already.'], ['gardener', 'Seeds don\'t know anything about any of it. They just come up.']],
+        [['gardener', 'Tomatoes, beans, pumpkins as big as your dog. ...Bigger than YOUR dog, actually.'], ['gardener', 'Took a while. Things do.']]],
+    'E': ['kidA', [['kidA', 'I\'m the FIRE DOG! RAWR!'], ['kidB', 'Dogs don\'t say rawr.'], ['kidA', 'FIRE dogs do.']],
+        [['kidA', 'Is that HIM? The real one?! From the stories?!'], ['kidB', 'He\'s so OLD. ...He\'s so COOL.']]],
+    'I': ['kidB', [['kidB', 'We\'re playing fire dog. I\'m the bad guy. Nobody ever wants to be the bad guy.'], ['kidB', 'Hey, where\'s YOUR dog?'], ['kidA', '*elbows kidB*'], ['kidB', 'Ow! What? ...Oh.']],
+        [['kidB', 'We\'re playing fire dog. My big sister says she always had to be the bad guy too. Nobody ever wants to be the bad guy.']]],
+    'J': ['teacher', [['teacher', 'School starts again on Monday. Sixty desks, all covered in ash.'], ['teacher', 'I already know what the kids are going to want to talk about.'], ['teacher', 'For once, I think I\'ll just let them.']],
+        [['teacher', 'I still tell the story every year. Same week. The kids love it.'], ['teacher', 'They never believe the part about the posters. "Why would anybody believe THAT?"'], ['teacher', 'I tell them that\'s a very good question.']]],
+    'Z': ['techie', [['techie', 'Everybody came up out of the tunnels with dead batteries. I\'ve charged four hundred phones today.'], ['techie', 'And the first thing everybody does? Calls somebody. To check they\'re okay.'], ['techie', '*taps a robot puppy on the counter. It wags. Sort of.* Built this last night. ...It\'s not the same.']],
+        [['techie', 'Drones, robots, a toaster that tells jokes. If it beeps, I sell it.'], ['techie', 'I tried to build a robot fire dog once. Took me three years.'], ['techie', '*looks at old {dog}, snoozing in the sun* ...Nope. Can\'t beat the real thing.']]],
+    'Q': ['camper', [['camper', '*still carrying a rolled-up sleeping bag*'], ['camper', 'I slept in a tunnel for a month. Now I don\'t know how to sleep without a ceiling.'], ['camper', 'I might just sleep under the porch. You know. For a while.']],
+        [['camper', 'I still keep the sleeping bag. Some nights I sleep out here, under the stars. On PURPOSE now.']]],
+    'V': ['grocer', [['grocer', 'Shelves are empty. Trucks start running again tomorrow.'], ['grocer', 'I put a bag of dog treats aside anyway. Habit. Your dog used to sit right outside that door.'], ['grocer', '*puts the bag on the high shelf. Doesn\'t take it down.*']],
+        [['grocer', '*takes the old bag of dog treats down off the high shelf. Blows the dust off.*'], ['grocer', 'Kept it up there all these years. On the house.']]],
+    'X': ['hometown1', [['hometown1', 'My kids keep asking when the fire dog is coming back to visit.'], ['hometown1', 'I didn\'t know what to say. So I said "someday."']],
+        [['hometown1', 'I said "someday." Years ago. I wasn\'t sure.'], ['hometown1', '*looks at {dog}, then at the sky* ...Guess I wasn\'t lying.']]],
 };
+const HOME_MAILBOX = {
+    before: [['narrator', 'Your mailbox. Stuffed so full the door won\'t close.'], ['narrator', 'A month of letters. Most of the envelopes say the same thing: TO THE FIRE DOG.'], ['narrator', 'The one on top is in crayon. "dear fire dog. sorry about the posters."']],
+    after: [['narrator', 'Your mailbox. A fat bundle of old letters, tied up with string. TO THE FIRE DOG, every one.'], ['narrator', 'A note on top: "Took a while to deliver. - Dustin"'], ['oldDog', '*sniffs the whole bundle, very slowly. Tail going the entire time.*']],
+};
+const HOME_BOARD = {
+    before: [['narrator', 'Somebody put up a board. It\'s already covered in drawings.'], ['narrator', 'A dog with a flame on his tail. Again and again. One has wings. One is wearing a crown.'], ['narrator', 'Across the top, in crayon: THANK YOU.']],
+    after: [['narrator', 'The old drawings board. Years of rain, and kids keep drawing new ones.'], ['narrator', 'Pinned on top, brand new: a gray dog, sitting on a doorstep.']],
+};
+// Dustin's mail truck: too small, wheels that don't match, a horn like a trumpet, and a little envelope flag
+function drawMailTruck(ctx, x, y, dir, time, moving, look) {
+    const b = moving ? Math.abs(Math.sin(time * 14)) * 3 : Math.sin(time * 2) * 0.6, wob = moving ? Math.sin(time * 9) * 0.04 : 0;
+    ellipse(ctx, x, y + 14, 44, 9, 'rgba(0,0,0,0.3)');
+    if (moving) for (let k = 0; k < 3; k++) { const ph = (time * 2 + k / 3) % 1; ctx.globalAlpha = 0.5 * (1 - ph); circle(ctx, x - dir * (44 + ph * 30), y - 2 - ph * 16, 5 + ph * 8, '#d8d8d8'); ctx.globalAlpha = 1; }
+    ctx.save(); ctx.translate(x, y - b); ctx.rotate(wob); ctx.scale(dir, 1);
+    drawPerson(ctx, 4, -30, look, { facing: 0, noShadow: true });           // Dustin, poking out the top
+    rrect(ctx, -40, -26, 62, 34, 8, '#ffffff');                              // the back (the mail part)
+    ctx.fillStyle = '#2f80ed'; ctx.fillRect(-40, -8, 62, 5); ctx.fillStyle = '#c0392b'; ctx.fillRect(-40, -3, 62, 3);
+    rrect(ctx, -30, -21, 24, 14, 2, '#fff7d6'); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-30, -21); ctx.lineTo(-18, -13); ctx.lineTo(-6, -21); ctx.stroke();   // a big envelope
+    rrect(ctx, 18, -18, 22, 26, 8, '#ffe066');                               // the little cab
+    rrect(ctx, 26, -15, 11, 10, 3, '#9be7ff');
+    circle(ctx, 41, -2, 3, '#ffffff');                                       // headlight
+    ctx.fillStyle = '#c9a24a'; ctx.beginPath(); ctx.moveTo(36, -20); ctx.lineTo(48, -30); ctx.lineTo(50, -24); ctx.closePath(); ctx.fill();   // trumpet horn
+    circle(ctx, 35, -20, 3.5, '#ff6f91');
+    ctx.strokeStyle = '#3a3a44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-36, -26); ctx.lineTo(-36, -50); ctx.stroke();   // antenna + envelope flag
+    const fl = Math.sin(time * 8) * 3; ctx.fillStyle = '#ffffff'; ctx.fillRect(-35, -50 + fl * 0.3, 14, 9); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1; ctx.strokeRect(-35, -50 + fl * 0.3, 14, 9);
+    for (const [wx, r] of [[-24, 11], [28, 7]]) {                           // big wheel in back, tiny wheel in front
+        circle(ctx, wx, 10, r, '#2a2a30'); circle(ctx, wx, 10, r * 0.45, '#c8c8c8');
+        const a = moving ? time * 12 : 0; ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(wx + Math.cos(a) * r * 0.8, 10 + Math.sin(a) * r * 0.8); ctx.lineTo(wx - Math.cos(a) * r * 0.8, 10 - Math.sin(a) * r * 0.8); ctx.stroke();
+    }
+    ctx.restore();
+}
 const HOME_AREA = {
     node: 'home', map: 'surface', look: 'day', noEmbers: true,
     get music() { return game.progress.done.ending ? 'cozy' : 'wander'; },
@@ -1151,8 +1441,18 @@ const HOME_AREA = {
         for (const m of L.monsterSpawns) {
             if (m.kind === 'G') { game.granny = new NPC(m.x, m.y, 'granny'); game.npcs.push(game.granny); }
             if (m.kind === 'n') { game.nora = new NPC(m.x, m.y, 'bunnygirl'); game.npcs.push(game.nora); }
-            if (HOME_FOLKS[m.kind]) { const n = new NPC(m.x, m.y, HOME_FOLKS[m.kind][0]); n.lines = HOME_FOLKS[m.kind][1]; game.npcs.push(n); game.folks.push(n); }
+            if (HOME_FOLKS[m.kind]) { const F = HOME_FOLKS[m.kind], n = new NPC(m.x, m.y, F[0]); n.lines = pr.done.ending ? F[2] : F[1]; n.home = { x: m.x, y: m.y }; game.npcs.push(n); game.folks.push(n); if (m.kind === 'E' || m.kind === 'I') n.wander = true; if (m.kind === '2') { game.dustin = n; n.route = []; n.r = 26; n.draw = function (ctx, time) { drawMailTruck(ctx, this.x, this.y, Math.cos(this.facing) < 0 ? -1 : 1, time, this.moving, this.look); }; } if (m.kind === '7') game.chalkSpot = { x: m.x + TILE * 0.5, y: m.y + TILE }; if (m.kind === '9') game.bowlSpot = { x: m.x + TILE * 0.9, y: m.y + 8 }; }
         }
+        game.mailboxes = findTiles(L, 'x').map((m) => ({ x: (m.tx + 0.5) * TILE, y: (m.ty + 0.5) * TILE, mine: m.tx === 19 && m.ty === 5, up: (m.tx + m.ty) % 3 === 0 }));
+        game.myMailbox = game.mailboxes.find((m) => m.mine); game.myMailbox.up = true;
+        game.mailRoute = [...game.mailboxes].sort((a, b) => a.y - b.y || a.x - b.x); game.mailStop = 0; game.flyMail = null;
+        game.streetBots = [{ x: 6 * TILE, y: 13.5 * TILE, dir: 1, ph: 0, color: '#2f80ed', lo: 2, hi: 43 }, { x: 36 * TILE, y: 18.5 * TILE, dir: -1, ph: 2, color: '#ff6f91', lo: 2, hi: 43 }, { x: 40 * TILE, y: 13.5 * TILE, dir: -1, ph: 4, color: '#6fdc5a', lo: 2, hi: 43 }, { x: 10 * TILE, y: 18.5 * TILE, dir: 1, ph: 1, color: '#ffe066', lo: 2, hi: 43 }];
+        // robot vacuums, cleaning up the ash from the fire (there's a LOT of ash)
+        game.vacs = [[20, 10], [24, 9], [10, 13.5], [34, 13.5], [16, 18.5], [30, 7.5], [22, 16]].map(([x, y], k) => ({ x: x * TILE, y: y * TILE, r: 10, a: k * 1.7, ph: k, color: ['#3a3a44', '#e6e6ea', '#ff6f91', '#2f80ed'][k % 4] }));
+        game.ash = [];
+        for (let k = 0; k < (pr.done.ending ? 0 : 160); k++) { const tx = 1 + Math.floor(Math.random() * (L.w - 2)), ty = 1 + Math.floor(Math.random() * (L.h - 2)), c = L.tile(tx, ty); if ('=qpg'.includes(c)) game.ash.push({ x: (tx + Math.random()) * TILE, y: (ty + Math.random()) * TILE, s: 1.5 + Math.random() * 2.5 }); }
+        game.drone = { t: 0 }; game.mower = { x: 4 * TILE, y: 25.5 * TILE, dir: 1 };
+        const board = tilesCenter(findTiles(L, 'N')); game.board = { x: board.x, y: board.y };
         const porch = tilesCenter(findTiles(L, 'p'));
         game.porch = { x: porch.x, y: porch.y };
         game.cutPic = null;
@@ -1177,7 +1477,48 @@ const HOME_AREA = {
             if (Input.hit('enter')) { if (!pr.seen.grannyHome) Dialog.start(STORY.grannyHome, () => { pr.seen.grannyHome = true; game.save(); game.showBanner('GO HOME', 'Your house. Up the street.', 3); }); else Dialog.start([['granny', pr.done.ending ? 'Look at him. Gray as a winter cloud. Happiest dog in the world.' : 'Go on, sweetheart. Up the street. Somebody\'s waiting.']]); }
             return;
         }
-        for (const n of game.folks) if (dist(n, p) < 80) { game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' }; if (Input.hit('enter')) Dialog.start(n.lines); return; }
+        // the kids playing fire dog run around (and the town chatters a little)
+        for (const n of game.folks) {
+            if (n.wander && !n.walkTo && Math.random() < dt * 0.5 && dist(n, p) > 120) n.walkTo = { x: n.home.x + rand(-2.5, 2.5) * TILE, y: n.home.y + rand(-0.6, 0.6) * TILE };
+            if (n.wander && Math.random() < dt * 0.15) FloatText.add(n.x, n.y - 50, pick(pr.done.ending ? ['FIRE DOG!', 'Is that HIM?!', 'He\'s so OLD!'] : ['RAWR!', 'I\'m the FIRE DOG!', 'Dogs don\'t say rawr!']), '#ffe066', 12);
+        }
+        // Dustin drives his silly little mail truck around town: down the street, stop at a box, TOSS the mail in, honk, next one
+        const D = game.dustin;
+        if (D) {
+            if (dist(D, p) < 110) { if (D.walkTo) { D.held = D.walkTo; D.walkTo = null; D.moving = false; } }      // (he stops to chat)
+            else if (D.held) { D.walkTo = D.held; D.held = null; }
+            if (!D.walkTo && !D.held && D.dropAt) {        // made it to a stop: toss the letter in, honk, wait a sec
+                game.flyMail = { x0: D.x, y0: D.y - 30, x1: D.dropAt.x, y1: D.dropAt.y - 14, t: 0, box: D.dropAt };
+                FloatText.add(D.x, D.y - 60, pick(['HONK!', 'beep-a-BEEP!', 'a-WOOGA!', 'MAIL!', 'honk honk!']), '#ffe066', 13);
+                D.dropAt = null; D.wait = 1.4;
+            }
+            if (!D.walkTo && !D.held && dist(D, p) >= 110 && (D.wait = (D.wait || 0) - dt) <= 0) {
+                if (!D.route.length) {
+                    const box = game.mailRoute[game.mailStop++ % game.mailRoute.length];
+                    const street = box.y < 6 * TILE ? 7.5 : box.y < 13 * TILE ? 13.5 : 18.5;
+                    D.route = Math.abs(D.y - street * TILE) < 20 ? [] : [{ x: 22.5 * TILE, y: D.y }, { x: 22.5 * TILE, y: street * TILE }];
+                    D.route.push({ x: box.x + (box.x < 22 * TILE ? 30 : -30), y: street * TILE, box });
+                }
+                const w = D.route.shift(); D.walkTo = w; if (w.box) D.dropAt = w.box;
+            }
+            if (game.flyMail && (game.flyMail.t += dt) > 0.6) { game.flyMail.box.up = true; game.flyMail = null; }
+        }
+        for (const b of game.streetBots || []) {
+            if (dist(b, p) < 50 || (D && dist(b, D) < 60)) { if (Math.random() < dt * 0.8) FloatText.add(b.x, b.y - 36, pick(['beep!', 'boop?', 'excuse me!', 'beep beep']), '#7fe3ff', 11); continue; }   // (waits politely)
+            b.x += b.dir * 70 * dt; if (b.x > b.hi * TILE || b.x < b.lo * TILE) b.dir *= -1;
+        }
+        for (const v of game.vacs || []) {
+            if (Math.random() < dt * 0.3) v.a += rand(-1.2, 1.2);
+            if (moveAndCollide(v, Math.cos(v.a) * 75 * dt, Math.sin(v.a) * 75 * dt, game.level)) v.a += Math.PI * rand(0.6, 1.4);
+            if (dist(v, p) < v.r + p.r) { v.a = angleTo(p, v) + rand(-0.5, 0.5); v.x += Math.cos(v.a) * 6; v.y += Math.sin(v.a) * 6; if (!(v.bonk > 0)) { FloatText.add(v.x, v.y - 20, pick(['bonk!', 'boop!', 'oops!', 'beep?']), '#e6e6ea', 11); v.bonk = 1; } }
+            v.bonk = (v.bonk || 0) - dt;
+            for (let k = game.ash.length - 1; k >= 0; k--) { const d = game.ash[k]; if (Math.abs(d.x - v.x) < 16 && Math.abs(d.y - v.y) < 16) { game.ash.splice(k, 1); if (Math.random() < 0.3) FloatText.add(v.x, v.y - 16, 'slurp', '#b6ff9e', 9); } }
+        }
+        if (game.drone) game.drone.t += dt;
+        if (game.mower) { const m = game.mower; if (dist(m, p) > 45) { m.x += m.dir * 40 * dt; if (m.x > 42 * TILE || m.x < 2 * TILE) m.dir *= -1; } }
+        for (const n of game.folks) if (dist(n, p) < 80) { game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' }; if (Input.hit('enter')) { n.walkTo = null; n.moving = false; Dialog.start(n.lines); } return; }
+        if (game.myMailbox && dist(p, game.myMailbox) < 75) { game.prompt = { x: game.myMailbox.x, y: game.myMailbox.y - 50, text: 'ENTER = check your mail' }; if (Input.hit('enter')) Dialog.start(pr.done.ending ? HOME_MAILBOX.after : HOME_MAILBOX.before); return; }
+        if (dist(p, game.board) < 85) { game.prompt = { x: game.board.x, y: game.board.y - 50, text: 'ENTER = look at the drawings' }; if (Input.hit('enter')) Dialog.start(pr.done.ending ? HOME_BOARD.after : HOME_BOARD.before); return; }
         if (pr.seen.grannyHome && !pr.done.ending && dist(p, game.porch) < 110) {
             game.prompt = { x: game.porch.x, y: game.porch.y - 60, text: 'ENTER = go inside (and get some sleep)' };
             if (Input.hit('enter')) { game.prompt = null; this.ending(game); }
@@ -1208,9 +1549,44 @@ const HOME_AREA = {
             });
         });
     },
+    drawGround(ctx, game) {
+        const pr = game.progress;
+        if (game.chalkSpot) {      // a chalk fire dog on the street
+            const c = game.chalkSpot; ctx.save(); ctx.globalAlpha = 0.85; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.ellipse(c.x, c.y + 20, 30, 13, 0, 0, 7); ctx.stroke();
+            ctx.beginPath(); ctx.arc(c.x + 34, c.y + 6, 11, 0, 7); ctx.stroke();
+            ctx.beginPath(); for (const lx of [-18, -6, 8, 20]) { ctx.moveTo(c.x + lx, c.y + 31); ctx.lineTo(c.x + lx, c.y + 42); } ctx.moveTo(c.x - 29, c.y + 16); ctx.lineTo(c.x - 44, c.y + 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(c.x + 36, c.y + 9, 5, 0.2, 2.8); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(c.x + 38, c.y + 3, 2, 0, 7); ctx.fill();
+            ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.moveTo(c.x - 44, c.y + 6); ctx.quadraticCurveTo(c.x - 54, c.y - 8, c.x - 44, c.y - 16); ctx.quadraticCurveTo(c.x - 38, c.y - 6, c.x - 44, c.y + 6); ctx.fill();
+            if (pr.done.ending) { ctx.strokeStyle = '#c8c8c8'; ctx.beginPath(); for (const wy of [10, 14]) { ctx.moveTo(c.x + 42, c.y + wy); ctx.lineTo(c.x + 54, c.y + wy - 2); } ctx.stroke(); }
+            ctx.restore();
+        }
+        for (const m of game.mailboxes || []) {      // mailboxes (red flag up = mail!)
+            ctx.fillStyle = '#6a4a2a'; ctx.fillRect(m.x - 3, m.y - 4, 6, 22);
+            rrect(ctx, m.x - 13, m.y - 20, 26, 17, 7, m.mine ? '#c0392b' : '#5a6a7a'); ctx.fillStyle = '#3a3a44'; ctx.fillRect(m.x - 13, m.y - 8, 26, 2);
+            if (m.mine) { ctx.fillStyle = '#ffffff'; ctx.fillRect(m.x - 11, m.y - 22, 9, 6); ctx.fillRect(m.x - 3, m.y - 23, 8, 6); }   // stuffed full
+            ctx.fillStyle = '#ff3b3b'; if (m.up) { ctx.fillRect(m.x + 11, m.y - 30, 3, 14); ctx.fillRect(m.x + 11, m.y - 30, 9, 6); } else ctx.fillRect(m.x + 11, m.y - 14, 12, 3);
+        }
+        for (const d of game.ash || []) circle(ctx, d.x, d.y, d.s, 'rgba(70,70,70,0.55)');
+        for (const v of game.vacs || []) {      // a robot vacuum: a little round disc with a blinking light and spinning brushes
+            ellipse(ctx, v.x, v.y + 4, 15, 6, 'rgba(0,0,0,0.3)');
+            circle(ctx, v.x, v.y, 13, v.color); circle(ctx, v.x, v.y, 9, shadeColor(v.color, -18)); circle(ctx, v.x, v.y, 3, Math.sin(game.time * 5 + v.ph) > 0 ? '#6fdc5a' : '#2a5a2a');
+            const bx = v.x + Math.cos(v.a) * 11, by = v.y + Math.sin(v.a) * 11; ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 1.5;
+            for (let k = 0; k < 3; k++) { const q = game.time * 20 + k * 2.09; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.cos(q) * 5, by + Math.sin(q) * 5); ctx.stroke(); }
+        }
+        if (game.bowlSpot) { const b = game.bowlSpot; ellipse(ctx, b.x, b.y + 4, 13, 6, '#c0392b'); ellipse(ctx, b.x, b.y + 2, 10, 4, '#7fd3ff'); }
+    },
     drawAbove(ctx, game) {
         const pr = game.progress, t = game.time;
-        if (pr.seen.grannyHome && !pr.done.ending && !game.cinematic) for (let y = 19; y >= 7; y -= 3) drawGroundArrow(ctx, 20.5 * TILE, y * TILE, -Math.PI / 2, t);
+        for (const b of game.streetBots || []) drawStreetBot(ctx, b, t);
+        if (game.mower) { const m = game.mower; ctx.globalAlpha = 0.25; ctx.fillStyle = '#b6ff9e'; ctx.fillRect(m.dir > 0 ? 2 * TILE : m.x, m.y - 10, m.dir > 0 ? m.x - 2 * TILE : 42 * TILE - m.x, 20); ctx.globalAlpha = 1; ellipse(ctx, m.x, m.y + 8, 15, 4, 'rgba(0,0,0,0.3)'); rrect(ctx, m.x - 14, m.y - 8, 28, 14, 6, '#ff9a3c'); rrect(ctx, m.x - 8, m.y - 14, 16, 7, 3, '#3a3a44'); circle(ctx, m.x - 3, m.y - 10.5, 1.5, '#b6ff9e'); circle(ctx, m.x + 3, m.y - 10.5, 1.5, '#b6ff9e'); circle(ctx, m.x - 9, m.y + 6, 3.5, '#2a2a30'); circle(ctx, m.x + 9, m.y + 6, 3.5, '#2a2a30'); }
+        if (game.drone) { const L = game.level; for (let k = 0; k < 3; k++) { const dt2 = game.drone.t * (0.14 + k * 0.05) + k * 2.1; drawDrone(ctx, (L.w * TILE / 2) + Math.sin(dt2) * L.w * TILE * 0.42, (L.h * TILE / 2) + Math.sin(dt2 * 2.3 + k) * L.h * TILE * 0.38, t + k); } }
+        if (game.flyMail) {     // a letter, flying from the truck into the mailbox
+            const m = game.flyMail, k = Math.min(1, m.t / 0.6), fx = m.x0 + (m.x1 - m.x0) * k, fy = m.y0 + (m.y1 - m.y0) * k - Math.sin(k * Math.PI) * 50;
+            ctx.save(); ctx.translate(fx, fy); ctx.rotate(m.t * 12); ctx.fillStyle = '#ffffff'; ctx.fillRect(-7, -5, 14, 10); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 1.5; ctx.strokeRect(-7, -5, 14, 10); ctx.restore();
+        }
+        if (pr.seen.grannyHome && !pr.done.ending && !game.cinematic) for (let y = 24; y >= 6; y -= 3) drawGroundArrow(ctx, 22.5 * TILE, y * TILE, -Math.PI / 2, t);
     },
     drawOverlay(ctx, game) {
         // SUNSHINE (a warm wash + a few clouds drifting by)

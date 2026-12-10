@@ -35,6 +35,20 @@ Object.assign(SPEAKERS, {
     gus: { name: 'Gus (biggest Cogs fan ever)', look: { skin: '#f2c18d', hair: '#8a5a2a', hairStyle: 'short', outfit: 'hoodie', shirt: '#c9a24a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'beanie', hatColor: '#ffffff' } },
     cogcap: { name: 'Cog Captain (Clockville Cogs)', look: { skin: '#b5774a', hair: '#1b1b1b', hairStyle: 'spiky', outfit: 'hoodie', shirt: '#c9a24a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'cap' } },
     hometown2: { name: 'Mail Carrier', look: { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'short', outfit: 'jacket', shirt: '#2f80ed', accent: '#ffe066', pants: '#2b2b40', shoes: '#111', hat: 'cap' } },
+    // the hometown, up in the sunshine
+    baker: { name: 'The Baker', look: { skin: '#f2c18d', hair: '#e6e6e6', hairStyle: 'bun', outfit: 'apron', shirt: '#ffffff', accent: '#ff8fa3', pants: '#3a3a4a', shoes: '#111', hat: 'none' } },
+    firechief: { name: 'The Fire Chief', look: { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'short', outfit: 'jacket', shirt: '#c0392b', accent: '#ffe066', pants: '#2b2b33', shoes: '#111', hat: 'cap', mustache: '#1b1b1b' } },
+    chalkkid: { name: 'A Kid with Chalk', look: { skin: '#e0ac7e', hair: '#ffd23f', hairStyle: 'ponytail', outfit: 'tee', shirt: '#9b6bff', accent: '#ffffff', pants: '#2b2b40', shoes: '#ff6f91', hat: 'none' } },
+    benchman: { name: 'Old Man on the Bench', look: { skin: '#b5774a', hair: '#e6e6e6', hairStyle: 'short', outfit: 'jacket', shirt: '#6a5a4a', accent: '#c9a24a', pants: '#3a3a4a', shoes: '#2b1d12', hat: 'none', glasses: true, mustache: '#e6e6e6' } },
+    bowlneighbor: { name: 'Neighbor on the Porch', look: { skin: '#ffdbb5', hair: '#6b3e1f', hairStyle: 'long', outfit: 'hoodie', shirt: '#ffb347', accent: '#ffffff', pants: '#2b2b40', shoes: '#111', hat: 'none' } },
+    reporter: { name: 'Reporter (Town News)', look: { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'curly', outfit: 'jacket', shirt: '#7a6a5a', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'none', glasses: true } },
+    gardener: { name: 'The Gardener', look: { skin: '#e0ac7e', hair: '#8a5a2a', hairStyle: 'short', outfit: 'apron', shirt: '#6fdc5a', accent: '#a07a52', pants: '#5a4a3a', shoes: '#4a3a2a', hat: 'cap' } },
+    kidA: { name: 'A Kid', look: { skin: '#f2c18d', hair: '#c0392b', hairStyle: 'spiky', outfit: 'hoodie', shirt: '#ff6a00', accent: '#ffe066', pants: '#2b2b40', shoes: '#111', hat: 'none' } },
+    kidB: { name: 'Another Kid', look: { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'curly', outfit: 'tee', shirt: '#2f80ed', accent: '#ffffff', pants: '#2b2b40', shoes: '#ffe066', hat: 'none' } },
+    teacher: { name: 'The Teacher', look: { skin: '#b5774a', hair: '#3a2a1a', hairStyle: 'bun', outfit: 'jacket', shirt: '#2f9a46', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'none', glasses: true } },
+    camper: { name: 'Sleepy Neighbor', look: { skin: '#ffdbb5', hair: '#ffd23f', hairStyle: 'spiky', outfit: 'hoodie', shirt: '#7fd3ff', accent: '#ffffff', pants: '#3a3a4a', shoes: '#111', hat: 'beanie', hatColor: '#2f80ed' } },
+    techie: { name: 'Gadget Shop Owner', look: { skin: '#f2c18d', hair: '#7fe3ff', hairStyle: 'spiky', outfit: 'hoodie', shirt: '#2a2f45', accent: '#7fe3ff', pants: '#2b2b40', shoes: '#ffe066', hat: 'none', glasses: true } },
+    grocer: { name: 'The Store Owner', look: { skin: '#e0ac7e', hair: '#1b1b1b', hairStyle: 'short', outfit: 'apron', shirt: '#2f80ed', accent: '#ffffff', pants: '#2b2b40', shoes: '#111', hat: 'none', mustache: '#1b1b1b' } },
 });
 
 Object.assign(STORY, {

@@ -920,7 +920,7 @@ const SCARY_AREA = {
         };
         const flick = game.flickerT > 0 ? (Math.random() < 0.5 ? 0.35 : 1) : 1 + Math.sin(t * 13) * 0.03;
         const p = game.player;
-        light(p.x, p.y, 175 * flick);
+        light(p.x, p.y, (game.progress.glowPebble ? 265 : 175) * flick);     // (the GLOW PEBBLE from Shale makes your light MUCH bigger)
         if (game.dog && !game.dog.away && !game.dog.down) light(game.dog.x, game.dog.y - 10, (game.dog.breathTime > 0 ? (game.dog.big ? 300 : 200) : 95) * flick);
         for (const a of game.allies) if (!a.down) light(a.x, a.y, a.id === 'dana' ? 120 : 60);
         for (const m of game.lightSpots) light(m.x, m.y, 85, 0.7);
@@ -970,7 +970,7 @@ function readCarvingDone(game, id) {
     if (p.carvings.includes(id)) return;
     p.carvings.push(id);
     Sound.play('powerup');
-    WorldMap.msg = { text: `ANCIENT CARVING FOUND! (Carvings found: ${p.carvings.length})`, t: 3.5 };
+    game.showBanner('ANCIENT CARVING FOUND!', `Carvings found: ${p.carvings.length}`, 3.5);
 }
 // ANCIENT CARVINGS: collect them all! Together they're a clue...
 function readCarving(game, id) {

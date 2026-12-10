@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Fire Dog Dungeon</title>
     <style>
         html, body {
@@ -22,6 +25,40 @@
             background: #0d0a10;
             box-shadow: 0 0 60px rgba(255, 90, 30, 0.25);
         }
+
+        /* ---------- TOUCH CONTROLS (phones + tablets; see js/touch.js) ---------- */
+        body.touch { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overflow: hidden; }
+        #touchUI { position: fixed; inset: 0; pointer-events: none; z-index: 10; font-family: Verdana, sans-serif; }
+        #touchUI button { pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
+            border: 2px solid rgba(255, 220, 160, 0.55); background: rgba(30, 18, 24, 0.45); color: #ffe9c4;
+            font-weight: bold; border-radius: 12px; font-size: 12px; padding: 0; }
+        #touchUI button.down { background: rgba(255, 140, 60, 0.6); }
+        #tStickBase { position: fixed; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+            border: 3px solid rgba(255, 220, 160, 0.45); background: rgba(30, 18, 24, 0.25); display: none; }
+        #tStickBase.on { display: block; }
+        #tStickKnob { position: absolute; left: 35px; top: 35px; width: 50px; height: 50px; border-radius: 50%;
+            background: rgba(255, 170, 90, 0.7); border: 2px solid rgba(255, 240, 210, 0.8); }
+        #tTop { position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+        #tTop button { height: 34px; min-width: 44px; padding: 0 8px; font-size: 11px; opacity: 0.85; }
+        #tRight { position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); width: 210px; height: 230px; }
+        #tRight .big { position: absolute; width: 84px; height: 84px; border-radius: 50%; font-size: 13px; }
+        #tRight .mid { position: absolute; width: 62px; height: 62px; border-radius: 50%; font-size: 11px; }
+        #tAtk { right: 0; bottom: 6px; background: rgba(160, 40, 30, 0.5) !important; }
+        #tOk { right: 92px; bottom: 0; }
+        #tFire { right: 10px; bottom: 100px; }
+        #tSpec { right: 84px; bottom: 92px; }
+        #tParty { position: absolute; right: 0; bottom: 168px; display: flex; gap: 5px; flex-wrap: wrap-reverse; justify-content: flex-end; width: 260px; }
+        #tParty button { height: 36px; padding: 0 9px !important; font-size: 10px !important; background: rgba(40, 60, 110, 0.5) !important; }
+        #tMore { position: fixed; top: 48px; left: 50%; transform: translateX(-50%); display: none; flex-wrap: wrap; gap: 6px;
+            width: min(92vw, 520px); justify-content: center; background: rgba(10, 6, 12, 0.85); padding: 10px; border-radius: 14px; pointer-events: auto; }
+        #tMore.open { display: flex; }
+        #tMore button { height: 40px; min-width: 52px; padding: 0 8px; }
+        #tType { position: fixed; left: -9999px; top: 0; opacity: 0; }
+        #tNameBtn { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); display: none; height: 54px; padding: 0 20px !important; font-size: 16px !important; background: rgba(180, 90, 30, 0.8) !important; }
+        #tNameBtn.on { display: block; }
+        #tRotate { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(7, 5, 10, 0.92);
+            color: #ffcf8a; font-size: 22px; font-weight: bold; text-align: center; padding: 30px; pointer-events: auto; }
+        @media (orientation: portrait) { body.touch #tRotate { display: flex; } }
     </style>
 </head>
 <body>
@@ -31,6 +68,7 @@
          each file can use things from the files ABOVE it. -->
     <script src="js/settings.js"></script>        <!-- numbers you can change! -->
     <script src="js/engine.js"></script>          <!-- keyboard, sparkles, sounds -->
+    <script src="js/touch.js"></script>           <!-- PHONE controls: floating joystick + buttons -->
     <script src="js/level.js"></script>           <!-- the dungeon map + how maps work -->
     <script src="js/people.js"></script>          <!-- how people are drawn -->
     <script src="js/weapons.js"></script>         <!-- swords, spears, hammers... -->
@@ -81,6 +119,10 @@
     <script src="js/worldmap.js"></script>        <!-- the World Map -->
     <script src="js/shop.js"></script>            <!-- Flint's shop -->
     <script src="js/areas.js"></script>           <!-- the rules for each place -->
+    <script src="js/tunnels.js"></script>         <!-- THE SECRET TUNNELS (walk them!) + the cave folks -->
+    <script src="js/blvd.js"></script>            <!-- PUBLIC SAFETY BLVD: Police HQ + the Jail, across the street -->
+    <script src="js/post.js"></script>
+    <script src="js/shelter.js"></script>         <!-- THE UNDERGROUND HOME (walkable; no more World Map) + the N maps -->            <!-- POST OFFICES in every big town + Dustin's route -->
     <script src="js/game.js"></script>            <!-- puts it all together -->
 </body>
 </html>

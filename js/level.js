@@ -221,7 +221,7 @@ class Level {
     tileAt(x, y) { return this.tile(Math.floor(x / TILE), Math.floor(y / TILE)); }
     isSolid(tx, ty) {
         const t = this.tile(tx, ty);
-        return this.theme.solid.includes(t) || (t === 'D' && this.doorLocked);
+        return this.theme.solid.includes(t) || (t === 'D' && this.doorLocked) || (!!this.blocked && this.blocked.has(tx + ',' + ty));      // (blocked = something built on top, like a post office)
     }
     inArena(x, y, margin = 0) {
         const a = this.arena;

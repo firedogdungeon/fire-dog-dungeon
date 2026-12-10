@@ -103,7 +103,7 @@ const GRANNY_THEME = {
         }
         if (L.tile(tx, ty - 1) === '#') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px, py, TILE, 10); }
         if (t === 'u') { ctx.fillStyle = (tx + ty) % 2 ? '#8a3a4a' : '#7a3242'; ctx.fillRect(px, py, TILE, TILE); if (v % 3 === 0) circle(ctx, px + 24, py + 24, 6, '#c9a24a'); }
-        if (t === 'X' && L.tile(tx, ty - 1) !== 'X') outlinedText(ctx, '<- to the World Map', px + 6, py + 14, 11, '#9be7ff', 'left');
+        if (t === 'X' && L.tile(tx, ty - 1) !== 'X') outlinedText(ctx, '<- to the shelter', px + 6, py + 14, 11, '#9be7ff', 'left');
         if (t === 'O' || t === 'Z') {          // Granny's round front door
             ctx.fillStyle = '#2a1a10'; ctx.fillRect(px, py, TILE, TILE);
             if (t === 'Z') { rrect(ctx, px + 4, py, 40, TILE, 4, '#7a4a2a'); circle(ctx, px + 34, py + 24, 3, '#ffd23f'); }
@@ -471,7 +471,7 @@ const GRANNY_AREA = {
         if (game.bossFight) return;
         // ---- HOLD THE TUNNEL ----
         if (S) { this.updateSwarm(game, dt); return; }
-        if (L.tileAt(p.x, p.y) === 'X') { game.save(); pr.mapId = 'surface'; pr.mapNode = 'home'; game.goToMap(); return; }
+        if (L.tileAt(p.x, p.y) === 'X') { game.save(); pr.mapId = 'surface'; pr.mapNode = 'granny'; game.goToMap(); return; }
         if (Input.hit('t')) { game.fastTravel(); return; }
         // ---- the planning (Jupiter's spell + the Mossbeard call) ----
         if (game.bubble) return;

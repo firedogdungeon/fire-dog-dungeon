@@ -14,7 +14,7 @@
 //    c  glowing mushrooms   T  giant mushroom   q  crystals
 //    o  boulder         v  purple cracks (Shades live here...)
 //    f  the travelers' campfire (CHECKPOINT!)
-//    N  Uncle Doug's nap hole (back down to the Tunnel Map)
+//    N  Uncle Doug's nap hole (back down to the Secret Tunnels)
 //    U  the trail to the MOUNTAINS
 //    I  the Stalagmite Inn      E  the inn's front door
 //    S  Flint's Wagon (a SHOP)  Y  the signpost
@@ -949,7 +949,7 @@ const WIDE_AREA = {
             if (pr.seen.lakeCamp && !pr.done.granny) { WorldMap.rushToGranny(game); return; }      // SAVE GRANNY!
             pr.mapId = 'surface'; pr.mapNode = 'home';
             game.goToMap();
-            WorldMap.msg = { text: 'Fast travel: the Underground Home! (T = back to the Wide Open)', t: 3 };
+            game.showBanner('FAST TRAVEL', 'The Underground Home! (T = back to the Wide Open)', 3);
             return;
         }
         this.handleTalk(game);
@@ -1072,7 +1072,7 @@ const WIDE_AREA = {
             return;
         }
         if (near(game.napSpot, 50)) {
-            game.prompt = { x: game.napSpot.x, y: game.napSpot.y - 44, text: 'ENTER = climb down to the Tunnel Map' };
+            game.prompt = { x: game.napSpot.x, y: game.napSpot.y - 44, text: 'ENTER = climb down to the Secret Tunnels' };
             if (Input.hit('enter')) game.exitToMap();
             return;
         }
@@ -1128,15 +1128,10 @@ const WIDE_AREA = {
         }
     },
 
-    dustinStage(pr) { return !pr.done.clockville ? 'dustinB1' : !pr.done.harbor ? 'dustinB2' : !pr.done.resort ? 'dustinB3' : 'dustinB4'; },
+    dustinStage(pr) { return dustinStage(pr); },      // (see post.js: Dustin follows his route to the newest town's post office)
     talkTo(game, n) {
         const pr = game.progress;
-        if (n.who === 'dustin') {
-            const k = this.dustinStage(pr);
-            if (!pr.seen[k]) Dialog.start(STORY[k], () => { pr.seen[k] = true; game.save(); });
-            else Dialog.start([['dustin', pick(['Rain or snow or a sky full of fire, the mail goes through!', 'Box 9. Mushroom sticker. Can\'t miss it.', 'Pell sorts it, I carry it. Teamwork!', 'My feet hurt. The GOOD kind of hurt.'])]]);
-            return;
-        }
+        if (n.who === 'dustin') { PostOffices.dustinTalk(game, 'wideopen'); return; }
         if (n.who === 'rocco' && !pr.seen.clubTip) { Dialog.start(STORY.roccoClub, () => { pr.seen.clubTip = true; game.save(); }); return; }
         if (n.who === 'pell') {
             const L = WorldMap.newLetter(pr);
@@ -1528,7 +1523,7 @@ function drawBarnacleMap(ctx, game) {
         const px = mx(game.player.x), py = my(game.player.y);
         circle(ctx, px, py, 6 + Math.sin(game.time * 6) * 1.5, '#ff4d3a'); outlinedText(ctx, 'you', px, py - 14, 11, '#ff4d3a');
     } else outlinedText(ctx, '(you\'re not in the Wide Open right now)', VIEW_W / 2, oy + H - 10, 12, '#7a5236');
-    outlinedText(ctx, game.progress.sportsMap ? 'N = next map (SPORTS!)   ENTER = put it away' : 'N or ENTER = put the map away', VIEW_W / 2, oy + H + 24, 13, '#5a3a22');
+    outlinedText(ctx, mapFooter(game), VIEW_W / 2, oy + H + 24, 13, '#5a3a22');
 }
 
 // TILLY'S SPORTS MAP: every place to PLAY something. (Crayon, mostly.)
@@ -1567,7 +1562,7 @@ function drawSportsMap(ctx, game) {
         outlinedText(ctx, s.where, s.x, s.y + 64, 12, '#5a3a22');
         outlinedText(ctx, s.note, s.x, s.y + 80, 10, '#7a5236');
     }
-    outlinedText(ctx, 'N or ENTER = put the map away', VIEW_W / 2, VIEW_H - 64, 13, '#5a3a22');
+    outlinedText(ctx, mapFooter(game), VIEW_W / 2, VIEW_H - 64, 13, '#5a3a22');
 }
 // the Wide Open, as Barnacle drew it (built once)
 function barnacleMapLevel() {

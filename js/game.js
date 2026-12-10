@@ -129,28 +129,29 @@ const game = {
         Picker.open(this.progress.look, this.progress.name, (look, name) => {
             this.progress.look = look;
             this.progress.name = name;
+            if (first) this.progress.seen.grannyMapGift = true;        // (Granny hands you her map in the welcome)
             this.save();
-            this.goToMap();
-            if (first) Dialog.start(STORY.welcome);
+            if (first) { this.progress.mapNode = 'home'; this.goToMap(); Dialog.start(STORY.welcome); }
+            else if (this.areaId && AREAS[this.areaId] && this.level) this.state = 'play';      // (changed your look: right back where you were)
+            else this.goToMap();
         });
     },
 
     goToMap() {
         // (in the middle of the ending? There IS no map right now. Straight back in.)
         if (this.endingSpot()) { this.resumeEnding(); return; }
-        this.state = 'map';
-        this.progress.resume = null;      // you're on the map now
-        Particles.list = [];
-        FloatText.list = [];
-        WorldMap.enter(this);
-        // After Police HQ... the city blames Sparky for the fire!
-        const p = this.progress;
-        if (p.done.granny && !p.done.capital) WorldMap.msg = { text: 'TO THE CAPITAL: Granny\'s house in the UNDERGROUND HOME, then her giant mushroom!', t: 6 };
-        if (p.done.hq && !p.seen.arrest) {
-            p.seen.arrest = true;
-            this.save();
-            Dialog.start(STORY.sparkyArrested, () => { p.sparkyJailed = true; this.save(); });
+        // the Secret Tunnels aren't a map anymore: you WALK them
+        const pm = this.progress;
+        if (pm.mapId === 'tunnels' && AREAS.tunnels) {
+            if (this.areaId === 'tunnels' && this.state === 'paused') { pm.mapId = 'surface'; pm.mapNode = 'tunnels'; }    // (pause + X in the tunnels = up the ladder)
+            else { this.enterArea('tunnels', TUNNEL_NODES[pm.mapNode] ? pm.mapNode : 'entrance'); return; }
         }
+        // ...and there's no surface map anymore either: you WALK the Underground Home.
+        // (You come out at whichever way in you used: the dungeon stairs, the tunnel up to Cinder City, Granny's tunnel, the secret tunnels.)
+        pm.mapId = 'surface';
+        if (pm.done.ending && (pm.mapNode === 'home' || !pm.mapNode)) { this.enterArea('home'); return; }      // (after the ending, home is up in the sunshine)
+        const from = { dungeon: 'dungeon', city: 'city', hq: 'city', jail: 'city', tunnels: 'tunnels', granny: 'granny' }[pm.mapNode] || 'home';
+        this.enterArea('shelter', from);
     },
 
     save() { this.rememberSpot(); Save.write(this.progress); this.hasSave = true; },
@@ -227,6 +228,7 @@ const game = {
         Particles.list = [];
         FloatText.list = [];
         this.area.setup(this);
+        if (typeof PostOffices !== 'undefined') PostOffices.setup(this);      // (a post office in every big town)
         this.makeHero(this.level.playerStart);
         const st = this.level.playerStart;
         this.allies = this.progress.party.map((id, i) => makeAlly(id, st.x + 30, st.y + 20 + i * 20, i));
@@ -302,13 +304,15 @@ const game = {
     },
 
     finishArea() {
-        const first = !this.progress.done[this.areaId];
+        const first = !this.progress.done[this.areaId], winStory = this.area.winStory;     // (grab it now: going "to the map" can put you in the tunnels)
         this.progress.done[this.areaId] = true;
         this.progress.mapNode = this.area.node;
         if (this.area.onFinish) this.area.onFinish(this);
         this.save();
+        this.afterWin = null; this.finishing = !!(first && winStory);      // (the place you land waits for the win scene to finish)
         this.goToMap();
-        if (first && this.area.winStory) Dialog.start(STORY[this.area.winStory]);
+        this.finishing = false;
+        if (first && winStory) { const after = this.afterWin; this.afterWin = null; Dialog.start(STORY[winStory], after); }
     },
 
     // ---------- THE SHOP ----------
@@ -463,13 +467,13 @@ const game = {
         // N = Cap'n Barnacle's map (anywhere, once she's given it to you). The world waits while you read.
         // N = your maps (Cap'n Barnacle's map, Tilly's SPORTS MAP). N again = the next one. The world waits while you read.
         if (this.mapView) {
-            if (Input.hit('n')) { this.mapView = this.mapView === 'hush' && this.progress.sportsMap ? 'sports' : false; Sound.play(this.mapView ? 'swing' : 'select'); }
+            if (Input.hit('n')) { this.mapView = nextMap(this.progress, this.mapView); Sound.play(this.mapView ? 'swing' : 'select'); }
             else if (Input.hit('escape', 'enter')) { this.mapView = false; Sound.play('select'); }
             return;
         }
         if (this.pendingPower) { Input.pressed[this.pendingPower] = true; this.pendingPower = null; }      // (a power picked from the friends menu)
         if (Input.hit('e') && this.allies.length && !this.cinematic && !Dialog.active && !(typeof MechPlayer !== 'undefined' && this.player instanceof MechPlayer)) { this.openFriendsMenu(); return; }
-        if (Input.hit('n') && (this.progress.seen.hushMap || this.progress.sportsMap) && !this.cinematic && !this.bossFight) { this.mapView = this.progress.seen.hushMap ? 'hush' : 'sports'; Sound.play('swing'); return; }
+        if (Input.hit('n') && mapList(this.progress).length && !this.cinematic && !this.bossFight && !this.endingSpot()) { this.mapView = mapList(this.progress)[0]; Sound.play('swing'); return; }
         if (this.cinematic) {
             // a little movie is playing: only the story stuff moves
             for (const n of this.npcs) n.update(dt, this);
@@ -518,6 +522,7 @@ const game = {
         Particles.update(dt);
         FloatText.update(dt);
         this.area.update(this, dt);
+        if (this.po && this.state === 'play') PostOffices.update(this);
         this.updateCamera(dt);
         if (this.banner) { this.banner.t -= dt; if (this.banner.t <= 0) this.banner = null; }
         this.shake = Math.max(0, this.shake - 30 * dt);
@@ -773,7 +778,7 @@ const game = {
         for (const k of this.pickups) drawPickup(ctx, k, this.time);
         if (A.drawGround) A.drawGround(ctx, this);
         // draw things lower on the screen last, so they look "in front"
-        const things = [this.dog, ...this.allies, ...this.enemies.filter((e) => !e.dead), ...this.npcs];
+        const things = [this.dog, ...this.allies, ...this.enemies.filter((e) => !e.dead), ...this.npcs, ...(this.po ? PostOffices.things(this) : [])];
         if (this.player.hp > 0 && !this.player.hidden) things.push(this.player);
         const sortY = (a) => (a.isBoss && a.state === 'air' ? 1e9 : a.y);
         things.sort((a, b) => sortY(a) - sortY(b));
@@ -820,16 +825,15 @@ const game = {
             }
         }
         if (this.night) this.drawNight();
-        if (this.mapView === 'sports') drawSportsMap(ctx, this);
-        else if (this.mapView) drawBarnacleMap(ctx, this);
+        if (this.mapView) drawMapView(ctx, this);
         else if (!inCut) this.drawBanner();
-        if (this.state === 'paused') this.drawOverlay('PAUSED', ['Press P to keep playing', 'Press X to go back to the World Map']);
+        if (this.state === 'paused') this.drawOverlay('PAUSED', ['Press P to keep playing', 'Press X to leave this place']);
         if (this.state === 'over' && this.overTimer > 0.6) {
             this.drawOverlay('YOU GOT TOASTED!', [
                 'Don\'t worry - heroes always get back up. (You keep your coins!)',
                 this.checkpoint === 'boss' ? 'You\'ll start right outside the boss room.'
                     : ((this.areaId === 'jail' && this.jailCheckpoint) || this.campCheckpoint ? 'You\'ll start back at your last checkpoint.' : ''),
-                'ENTER = try again      X = World Map',
+                'ENTER = try again      X = leave',
             ]);
         }
         if (this.state === 'areaWin') this.drawAreaWin();
@@ -1035,7 +1039,7 @@ const game = {
         const w = this.area.win(this);
         outlinedText(ctx, w.title, VIEW_W / 2, 150, 56, '#ffe066');
         w.lines.forEach(([text, color, size], i) => outlinedText(ctx, text, VIEW_W / 2, 225 + i * 50, size, color));
-        if (this.winT > 1.5) outlinedText(ctx, 'Press ENTER to go back to the World Map', VIEW_W / 2, 470, 22, `rgba(255,255,255,${0.6 + Math.sin(this.winT * 4) * 0.4})`);
+        if (this.winT > 1.5) outlinedText(ctx, 'Press ENTER to keep going', VIEW_W / 2, 470, 22, `rgba(255,255,255,${0.6 + Math.sin(this.winT * 4) * 0.4})`);
     },
 
     drawBurningSky(t) {

@@ -31,8 +31,8 @@ const CITY_1 = [
     '#...,####x,####,...,##########,.v.,##########,...#',
     '#...,####,,####,.k.,##########,...,##########,...#',
     '#...,,,,,,,,,,,,...,,,,,,,,,,,,...,,,,,,,,,,,,...#',
-    '#..a.............................................#',
-    '#......ff...v...........O.......c.......f...b....#',
+    '#..a.............................................Q',
+    '#......ff...v...........O.......c.......f...b....Q',
     '#................................................#',
     '#...,,,,,,,,,,,,...,,,,,,,,,,,,...,,,,,,,,,,,,...#',
     '#...,##########,...,__________,...,##########,...#',
@@ -71,7 +71,7 @@ const BUILDING_COLORS = [
 ];
 
 const CITY_THEME = {
-    tileChars: '#.,_tcfvSL',
+    tileChars: '#.,_tcfvSLQ',
     solid: '#ct',
     floor: '.',
     groundChars: '.,_',
@@ -138,6 +138,16 @@ const CITY_THEME = {
         if (t === 'f') this.drawRubble(ctx, px, py, time, v);
         if (t === 'v') this.drawVent(ctx, px, py);
         if (t === 'L') this.drawLadder(ctx, px, py, time);
+        if (t === 'Q' && L.tile(tx, ty - 1) !== 'Q') {         // the street to PUBLIC SAFETY BOULEVARD
+            rrect(ctx, px - 150, py - 30, 150, 22, 4, '#1d6a3a');
+            outlinedText(ctx, 'PUBLIC SAFETY BLVD ▶', px - 75, py - 19, 12, '#ffffff');
+            if (!game.progress.done.city && !game.cityCleared) {
+                ctx.save(); ctx.translate(px + 4, py); ctx.rotate(Math.PI / 2 + 0.06);
+                ctx.fillStyle = '#ffd23f'; ctx.fillRect(4, -8, TILE * 2 - 8, 10);
+                ctx.fillStyle = '#111'; for (let i = 8; i < TILE * 2 - 10; i += 18) ctx.fillRect(i, -8, 8, 10);
+                ctx.restore();
+            }
+        }
     },
 
     drawBuilding(ctx, L, tx, ty, px, py, time, v) {

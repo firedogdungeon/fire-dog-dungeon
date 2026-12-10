@@ -1,0 +1,234 @@
+// ============================================================
+//  TOUCH.JS - play on a PHONE or TABLET!
+//
+//  The game only ever asks "is this KEY pressed?" (see Input in
+//  engine.js). So the touch controls just PRESS KEYS for you:
+//
+//   LEFT side:  put your thumb down ANYWHERE and drag. A joystick
+//               pops up right under your thumb (= WASD + arrows).
+//   RIGHT side: ATTACK (space), OK/TALK (enter), FIRE (f),
+//               SPECIAL (q), plus a button for each friend's power.
+//   TOP:        pause, swap weapon, soup, friends, map, travel,
+//               and "..." for every other key in the game.
+//   A quick TAP anywhere else = ENTER (next line of talking).
+//
+//  The controls only show up once you touch the screen, so
+//  keyboard players never see them.
+// ============================================================
+
+const Touch = {
+    on: false,
+    stick: null,          // { id, x0, y0, x, y, t0, moved }
+    taps: {},             // other fingers: pointerId -> { x0, y0, t0, moved }
+    dirKeys: [],          // the direction keys the joystick is holding right now
+    held: {},             // button keys held by a finger: key -> pointerId
+    moreOpen: false,
+
+    init() {
+        const startIfTouch = (e) => { if (e.pointerType === 'touch' || e.pointerType === 'pen') this.show(); };
+        window.addEventListener('pointerdown', startIfTouch, true);
+        if (window.matchMedia && matchMedia('(pointer: coarse)').matches && 'ontouchstart' in window) this.show();
+    },
+
+    // ---------- pressing keys (exactly like a real keyboard would) ----------
+    press(k) {
+        if (!Input.keys[k]) Input.pressed[k] = true;
+        Input.keys[k] = true;
+        Sound.init();
+    },
+    release(k) { Input.keys[k] = false; },
+    tapKey(k) { this.press(k); setTimeout(() => this.release(k), 90); },
+
+    // ---------- build the buttons ----------
+    show() {
+        if (this.on) return;
+        this.on = true;
+        document.body.classList.add('touch');
+        const ui = this.ui = document.createElement('div');
+        ui.id = 'touchUI';
+        ui.innerHTML = `
+            <div id="tStickBase"><div id="tStickKnob"></div></div>
+            <div id="tTop">
+                <button data-k="escape" title="Pause">II</button>
+                <button data-k="tab" title="Swap weapon">WEAPON</button>
+                <button data-k="h" title="Soup">SOUP</button>
+                <button data-k="e" title="Friends">FRIENDS</button>
+                <button data-k="n" title="Map">MAP</button>
+                <button data-k="t" title="Fast travel">TRAVEL</button>
+                <button id="tMoreBtn" title="More keys">&middot;&middot;&middot;</button>
+            </div>
+            <div id="tRight">
+                <div id="tParty"></div>
+                <button class="big" data-k="enter" id="tOk">OK</button>
+                <button class="big" data-k=" " id="tAtk">ATTACK</button>
+                <button class="mid" data-k="f" id="tFire">FIRE</button>
+                <button class="mid" data-k="q" id="tSpec">SPECIAL</button>
+            </div>
+            <div id="tMore"></div>
+            <input id="tType" type="text" autocomplete="off" autocapitalize="words" spellcheck="false">
+            <button id="tNameBtn">TYPE YOUR NAME</button>
+            <div id="tRotate">Turn your phone sideways!</div>`;
+        document.body.appendChild(ui);
+
+        // the "..." panel: every other key the game ever uses
+        const more = ui.querySelector('#tMore');
+        const keys = [['x', 'X (leave)'], ['m', 'M (music)'], ['c', 'C (outfit)'], ['r', 'R'], ['j', 'J'], ['k', 'K'], ['l', 'L'],
+            ['g', 'G'], ['v', 'V'], ['b', 'B'], ['y', 'Y'], ['p', 'P'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'],
+            ['backspace', 'DEL'], ['enter', 'ENTER'], [' ', 'SPACE']];
+        more.innerHTML = keys.map(([k, l]) => `<button data-k="${k === ' ' ? ' ' : k}">${l}</button>`).join('') + '<button id="tMoreClose">CLOSE</button>';
+
+        // every button with data-k presses that key while your finger is on it
+        ui.addEventListener('pointerdown', (e) => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            e.preventDefault(); e.stopPropagation();
+            if (b.id === 'tMoreBtn') { this.setMore(!this.moreOpen); return; }
+            if (b.id === 'tMoreClose') { this.setMore(false); return; }
+            if (b.id === 'tNameBtn') { this.typeName(); return; }
+            const k = b.dataset.k;
+            if (k == null) return;
+            this.press(k);
+            this.held[k] = e.pointerId;
+            b.classList.add('down');
+            try { b.setPointerCapture(e.pointerId); } catch (_) { }
+            if (this.moreOpen && b.closest('#tMore')) setTimeout(() => this.setMore(false), 120);
+        });
+        const up = (e) => {
+            for (const k in this.held) if (this.held[k] === e.pointerId) { this.release(k); delete this.held[k]; }
+            ui.querySelectorAll('button.down').forEach((b) => { if (!this.held[b.dataset.k]) b.classList.remove('down'); });
+        };
+        ui.addEventListener('pointerup', up);
+        ui.addEventListener('pointercancel', up);
+
+        // the joystick + quick taps (anything that ISN'T a button)
+        window.addEventListener('pointerdown', (e) => this.down(e), { passive: false });
+        window.addEventListener('pointermove', (e) => this.move(e), { passive: false });
+        window.addEventListener('pointerup', (e) => this.up(e));
+        window.addEventListener('pointercancel', (e) => this.up(e));
+        // no zooming / scrolling / long-press menus while playing
+        document.addEventListener('contextmenu', (e) => { if (this.on) e.preventDefault(); });
+        document.addEventListener('gesturestart', (e) => e.preventDefault());
+
+        // typing your name with the phone's own keyboard
+        const inp = this.input = ui.querySelector('#tType');
+        inp.addEventListener('beforeinput', (e) => {
+            e.preventDefault();
+            if (e.inputType === 'deleteContentBackward') this.tapKey('backspace');
+            else if (e.inputType === 'insertLineBreak') { this.tapKey('enter'); inp.blur(); }
+            else if (e.data) for (const ch of e.data) Input.typed.push(ch);
+        });
+        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { this.tapKey('enter'); inp.blur(); } });
+
+        setInterval(() => this.refresh(), 200);
+        this.refresh();
+    },
+
+    setMore(open) {
+        this.moreOpen = open;
+        this.ui.querySelector('#tMore').classList.toggle('open', open);
+    },
+
+    typeName() {
+        const inp = this.input;
+        inp.value = '';
+        inp.focus();
+    },
+
+    // is this finger on a button (or the more panel)?
+    onUI(e) { return !!(e.target && e.target.closest && e.target.closest('#touchUI button, #tMore.open')); },
+
+    down(e) {
+        if (e.pointerType === 'mouse' || this.onUI(e)) return;
+        e.preventDefault();
+        Sound.init();
+        const leftSide = e.clientX < window.innerWidth * 0.5;
+        if (leftSide && !this.stick) {
+            this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false };
+            const base = this.ui.querySelector('#tStickBase');
+            base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
+            base.classList.add('on');
+            this.drawKnob();
+        } else {
+            this.taps[e.pointerId] = { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false };
+        }
+    },
+
+    move(e) {
+        const s = this.stick;
+        if (s && e.pointerId === s.id) {
+            e.preventDefault();
+            s.x = e.clientX; s.y = e.clientY;
+            if (Math.hypot(s.x - s.x0, s.y - s.y0) > 12) s.moved = true;
+            this.drawKnob();
+            this.aim();
+            return;
+        }
+        const t = this.taps[e.pointerId];
+        if (t && Math.hypot(e.clientX - t.x0, e.clientY - t.y0) > 14) t.moved = true;
+    },
+
+    up(e) {
+        const s = this.stick;
+        if (s && e.pointerId === s.id) {
+            // a quick tap on the left side (no drag) also counts as OK
+            if (!s.moved && performance.now() - s.t0 < 300) this.tapKey('enter');
+            this.stick = null;
+            this.setDirs([]);
+            this.ui.querySelector('#tStickBase').classList.remove('on');
+            return;
+        }
+        const t = this.taps[e.pointerId];
+        if (t) {
+            if (!t.moved && performance.now() - t.t0 < 350) this.tapKey('enter');
+            delete this.taps[e.pointerId];
+        }
+    },
+
+    // turn the joystick into direction keys (8 ways)
+    aim() {
+        const s = this.stick, dx = s.x - s.x0, dy = s.y - s.y0, len = Math.hypot(dx, dy);
+        const dirs = [];
+        if (len > 14) {
+            const nx = dx / len, ny = dy / len;
+            if (nx < -0.38) dirs.push('a', 'arrowleft');
+            if (nx > 0.38) dirs.push('d', 'arrowright');
+            if (ny < -0.38) dirs.push('w', 'arrowup');
+            if (ny > 0.38) dirs.push('s', 'arrowdown');
+        }
+        this.setDirs(dirs);
+    },
+    setDirs(dirs) {
+        for (const k of this.dirKeys) if (!dirs.includes(k)) this.release(k);
+        for (const k of dirs) if (!this.dirKeys.includes(k)) this.press(k);
+        this.dirKeys = dirs;
+    },
+    drawKnob() {
+        const s = this.stick, R = 52;
+        let dx = s.x - s.x0, dy = s.y - s.y0;
+        const len = Math.hypot(dx, dy);
+        if (len > R) { dx = dx / len * R; dy = dy / len * R; }
+        this.ui.querySelector('#tStickKnob').style.transform = `translate(${dx}px, ${dy}px)`;
+    },
+
+    // show the right buttons for what's going on right now
+    refresh() {
+        if (!this.on || typeof game === 'undefined') return;
+        const ui = this.ui, pr = game.progress || {};
+        // a button for each friend's special power
+        const allies = (game.allies || []).filter((a) => a && a.type && a.type.powerKey);
+        const sig = allies.map((a) => a.type.powerKey + a.name).join('|');
+        if (sig !== this.partySig) {
+            this.partySig = sig;
+            ui.querySelector('#tParty').innerHTML = allies.map((a) => `<button data-k="${a.type.powerKey}">${a.name.toUpperCase()}</button>`).join('');
+        }
+        // the name box shows up on the "pick your hero" screen
+        const naming = game.state === 'picker' && typeof Picker !== 'undefined' && PICKER_ROWS[Picker.row] && PICKER_ROWS[Picker.row].key === 'name';
+        ui.querySelector('#tNameBtn').classList.toggle('on', !!naming);
+        if (!naming && document.activeElement === this.input) this.input.blur();
+        // a few buttons only matter sometimes
+        ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
+        ui.querySelector('[data-k="n"]').style.display = pr.seen && (pr.seen.hushMap || pr.sportsMap || pr.seen.caveFinale) ? '' : 'none';
+        ui.querySelector('[data-k="e"]').style.display = allies.length ? '' : 'none';
+    },
+};
+Touch.init();

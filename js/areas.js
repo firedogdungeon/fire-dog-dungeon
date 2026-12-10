@@ -32,7 +32,7 @@ function spawnFromLevel(game) {
 }
 
 // Walk up to someone and press ENTER to talk. Stand on an exit and press ENTER to leave.
-function handleTalkAndExit(game, storyFor, exitTile, exitText) {
+function handleTalkAndExit(game, storyFor, exitTile, exitText, onExit) {
     const p = game.player;
     game.prompt = null;
     let near = null;
@@ -42,7 +42,7 @@ function handleTalkAndExit(game, storyFor, exitTile, exitText) {
         if (Input.hit('enter')) Dialog.start(STORY[storyFor(near.who)]);
     } else if (game.level.tileAt(p.x, p.y) === exitTile) {
         game.prompt = { x: p.x, y: p.y - 56, text: exitText };
-        if (Input.hit('enter')) game.exitToMap();
+        if (Input.hit('enter')) { if (onExit) { game.save(); onExit(); } else game.exitToMap(); }
     }
 }
 
@@ -186,6 +186,7 @@ const AREAS = {
 
         setup(game) {
             game.level = new Level(CITY_1, CITY_THEME);
+            if (game.entry === 'blvd') { const q = tilesCenter(findTiles(game.level, 'Q')); game.level.playerStart = { x: q.x - TILE * 1.5, y: q.y }; }
             spawnFromLevel(game);
             game.hazards = new CityHazards(game.level);
             game.cityCleared = false;
@@ -209,6 +210,8 @@ const AREAS = {
         },
 
         onEnter(game) {
+            // the morning after Police HQ: straight to Public Safety Blvd (the whole city is there...)
+            if (game.progress.done.hq && !game.progress.seen.arrest) { game.enterArea('blvd', 'west'); return; }
             if (game.danaShade) {
                 game.cinematic = false;
                 Dialog.start(STORY.cityDanaShade, () => game.showBanner('BONK THE PURPLE OUT!', 'A Shade took over Officer Dana!', 3));
@@ -240,9 +243,15 @@ const AREAS = {
 
             // ---- walk up to people to talk; stand on the ladder to leave ----
             handleTalkAndExit(game, (who) => (who === 'chief' && game.cityCleared ? 'chiefAfter' : who),
-                              'L', 'ENTER = climb down to the World Map');
+                              'L', 'ENTER = climb down to the Underground Home');
             // walked into the shop door?
             if (L.tileAt(p.x, p.y) === 'S') game.openShop();
+            // the street east: PUBLIC SAFETY BOULEVARD (Police HQ + the Jail)
+            if (L.tileAt(p.x, p.y) === 'Q') {
+                if (game.progress.done.city || game.cityCleared || SETTINGS.unlockEverything) { game.save(); Sound.play('gate'); game.enterArea('blvd', 'west'); return; }
+                p.x -= 24;
+                if (!game.tapeT || game.time > game.tapeT) { game.tapeT = game.time + 2; FloatText.add(p.x, p.y - 50, 'Police tape! Clear the Shades first.', '#ffe066', 14); Sound.play('nope'); }
+            }
 
             // ---- every Shade gone? The city is saved! ----
             if (!game.cityCleared && this.shadesLeft(game) === 0) {
@@ -297,7 +306,7 @@ const AREAS = {
 
     // ========================================================
     hq: {
-        node: 'hq',
+        node: 'city',      // (Police HQ is on Public Safety Blvd, in Cinder City)
         look: 'hq',
 
         setup(game) {
@@ -348,7 +357,7 @@ const AREAS = {
             const L = game.level, p = game.player, R = game.robot;
             game.hazards.update(dt, game);
             handleTalkAndExit(game, (who) => (who === 'chief' ? (game.bossDefeated ? 'chiefHqAfter' : 'chiefHq') : who),
-                              'E', 'ENTER = leave to the World Map');
+                              'E', 'ENTER = back out to Public Safety Blvd', () => game.enterArea('blvd', 'hq'));
 
             // Security Mech beaten? The hangar opens!
             if (!game.gateOpen && (!game.mech || game.mech.dead)) {
@@ -444,7 +453,7 @@ const AREAS = {
     //   3. beat the Warden, get the JAIL KEY, free Sparky
     //   4. Chief Brickley blocks the yard... then MEGA-COP shows up
     jail: {
-        node: 'jail',
+        node: 'city',      // (so is the jail, right across the street)
         look: 'jail',
         winStory: 'jailAfter',
 

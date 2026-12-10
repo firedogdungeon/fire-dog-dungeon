@@ -14,7 +14,7 @@ const PICKER_ROWS = [
     { key: 'skin',      label: 'Skin',        options: ['#ffdbb5', '#f2c18d', '#d9a066', '#b5774a', '#8d5524', '#5c3a1e', '#7fd67a', '#9be7ff'] },
     { key: 'hairStyle', label: 'Hair style',  options: ['spiky', 'short', 'long', 'curly', 'mohawk', 'ponytail', 'bald'] },
     { key: 'hair',      label: 'Hair color',  options: ['#6b3e1f', '#1b1b1b', '#e8c15a', '#c0392b', '#f5f5f5', '#ff9f1c', '#8e44ad', '#2f80ed', '#27ae60', '#ff6fd8'] },
-    { key: 'outfit',    label: 'Outfit',      options: ['tee', 'hoodie', 'jacket', 'armor', 'cape'] },
+    { key: 'outfit',    label: 'Outfit',      options: ['tee', 'tee2', 'hoodie', 'jacket', 'armor', 'cape'] },
     { key: 'shirt',     label: 'Outfit color', options: PICKER_COLORS },
     { key: 'accent',    label: 'Extra color', options: PICKER_COLORS },
     { key: 'pants',     label: 'Pants',       options: ['#2d3a4a', '#1b1b1b', '#5b4636', '#3c5a3c', '#7a1f1f', '#2f80ed', '#888888', '#f5f5f5'] },
@@ -23,7 +23,7 @@ const PICKER_ROWS = [
 ];
 const PICKER_NAMES = {
     spiky: 'Spiky', short: 'Short', long: 'Long', curly: 'Curly', mohawk: 'Mohawk', ponytail: 'Ponytail', bald: 'Bald',
-    tee: 'T-shirt', hoodie: 'Hoodie', jacket: 'Jacket', armor: 'Armor', cape: 'Hero Cape',
+    tee: 'T-shirt', tee2: '2-Color Tee', hoodie: 'Hoodie', jacket: 'Jacket', armor: 'Armor', cape: 'Hero Cape',
     none: 'No hat', beanie: 'Beanie', headband: 'Headband', crown: 'Crown',
 };
 
