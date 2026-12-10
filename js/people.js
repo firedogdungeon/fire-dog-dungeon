@@ -150,6 +150,29 @@ function drawHairStyle(ctx, x, hy, look, away) {
     }
     if (s === 'ponytail' && away) { circle(ctx, x, hy + 4, 5, look.hair); ellipse(ctx, x, hy + 12, 4, 7, look.hair); }
     if (s === 'bun') circle(ctx, x, hy - 12, 6, look.hair);
+    if (s === 'wild') {
+        // a BIG frizzy cloud of hair that sticks out every which way (+ knitting needles stuck in it!)
+        const hi = shadeColor(look.hair, 25), lo = shadeColor(look.hair, -22);
+        const puffs = [[-15, -4, 6], [-13, -12, 6.5], [-7, -18, 7], [1, -20, 7.5], [9, -18, 7], [14, -11, 6.5], [16, -3, 6], [-17, 4, 5], [17, 5, 5]];
+        for (const [dx, dy, r] of puffs) circle(ctx, x + dx, hy + dy, r + 1.2, lo);
+        for (const [dx, dy, r] of puffs) circle(ctx, x + dx, hy + dy, r, look.hair);
+        // stray wisps boinging out
+        ctx.strokeStyle = look.hair; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(x - 19, hy - 8); ctx.quadraticCurveTo(x - 26, hy - 14, x - 22, hy - 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 20, hy - 6); ctx.quadraticCurveTo(x + 27, hy - 9, x + 25, hy - 16); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 2, hy - 26); ctx.quadraticCurveTo(x + 3, hy - 32, x - 1, hy - 35); ctx.stroke();
+        // shiny silver highlights
+        circle(ctx, x - 8, hy - 20, 2.4, hi); circle(ctx, x + 3, hy - 23, 2.6, hi); circle(ctx, x + 12, hy - 14, 2.2, hi);
+        if (!away) { ctx.beginPath(); ctx.arc(x, hy - 1, 11.5, Math.PI * 1.08, Math.PI * 1.92); ctx.lineTo(x, hy - 6); ctx.closePath(); ctx.fillStyle = look.hair; ctx.fill(); }
+        else circle(ctx, x, hy, 11, look.hair);
+        // two knitting needles poking out the top (with a ball of yarn stuck on one)
+        ctx.strokeStyle = '#b08850'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x - 4, hy - 12); ctx.lineTo(x - 14, hy - 30); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 3, hy - 12); ctx.lineTo(x + 15, hy - 29); ctx.stroke();
+        circle(ctx, x - 14, hy - 30, 1.8, '#e04a6a'); circle(ctx, x + 15, hy - 29, 1.8, '#e04a6a');
+        circle(ctx, x + 11, hy - 23, 3.6, '#e04a6a'); circle(ctx, x + 10, hy - 24, 1.2, '#ff8fa8');
+        return;
+    }
     if (s === 'mohawk') {
         ctx.fillStyle = look.hair;
         ctx.beginPath();

@@ -47,7 +47,7 @@ const SHELTER_1 = [
 ];
 
 Object.assign(SPEAKERS, {
-    marta:  { name: 'Old Marta', look: { skin: '#e0ac7e', hair: '#d8d8d8', hairStyle: 'bun', outfit: 'apron', shirt: '#7a5a9a', accent: '#f2efe6', pants: '#3a3a4a', shoes: '#2b1d12', hat: 'none', glasses: true } },
+    marta:  { name: 'Old Marta', look: { skin: '#e0ac7e', hair: '#c9d4e4', hairStyle: 'wild', outfit: 'apron', shirt: '#3f7a6a', accent: '#f2efe6', pants: '#3a3a4a', shoes: '#2b1d12', hat: 'none' } },
     bean:   { name: 'Bean (age 7)', look: { skin: '#c68642', hair: '#2b1d12', hairStyle: 'curly', outfit: 'tee', shirt: '#ff9f1c', accent: '#ffffff', pants: '#2f80ed', shoes: '#c0392b', hat: 'cap', hatColor: '#2f9a46' } },
     wicks:  { name: 'Mr. Wicks (lamp keeper)', look: { skin: '#f2c18d', hair: '#7a5a3a', hairStyle: 'short', outfit: 'jacket', shirt: '#4a6a3a', accent: '#ffd23f', pants: '#3a2a1a', shoes: '#2b1d12', hat: 'headband', hatColor: '#ffd23f', mustache: '#7a5a3a' } },
     pruitt: { name: 'Mrs. Pruitt (from Cinder City)', look: { skin: '#8d5524', hair: '#1b1b1b', hairStyle: 'ponytail', outfit: 'hoodie', shirt: '#c0392b', accent: '#ffd23f', pants: '#3a3a4a', shoes: '#111', hat: 'none' } },
