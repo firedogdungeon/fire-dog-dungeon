@@ -49,6 +49,7 @@ const Touch = {
         ui.innerHTML = `
             <div id="tStickBase"><div id="tStickKnob"></div></div>
             <div id="tTop">
+                <button id="tFull" title="Full screen">&#x26F6; FULL</button>
                 <button data-k="escape" title="Pause">II</button>
                 <button data-k="tab" title="Swap weapon">WEAPON</button>
                 <button data-k="h" title="Soup">SOUP</button>
@@ -67,7 +68,8 @@ const Touch = {
             <div id="tMore"></div>
             <input id="tType" type="text" autocomplete="off" autocapitalize="words" spellcheck="false">
             <button id="tNameBtn">TYPE YOUR NAME</button>
-            <div id="tRotate">Turn your phone sideways!</div>`;
+            <div id="tRotate">Turn your phone sideways!</div>
+            <div id="tTip"></div>`;
         document.body.appendChild(ui);
 
         // the "..." panel: every other key the game ever uses
@@ -85,6 +87,8 @@ const Touch = {
             if (b.id === 'tMoreBtn') { this.setMore(!this.moreOpen); return; }
             if (b.id === 'tMoreClose') { this.setMore(false); return; }
             if (b.id === 'tNameBtn') { this.typeName(); return; }
+            if (b.id === 'tFull') return;           // (full screen happens when the finger LIFTS: phones only allow it then)
+            if (b.id === 'tTipClose') { this.ui.querySelector('#tTip').classList.remove('on'); return; }
             const k = b.dataset.k;
             if (k == null) return;
             this.press(k);
@@ -98,6 +102,14 @@ const Touch = {
             ui.querySelectorAll('button.down').forEach((b) => { if (!this.held[b.dataset.k]) b.classList.remove('down'); });
         };
         ui.addEventListener('pointerup', up);
+        ui.addEventListener('pointerup', (e) => { if (e.target.closest && e.target.closest('#tFull')) this.fullscreen(true); });
+        // the very first tap goes full screen by itself (where the phone allows it)
+        const firstTap = (e) => {
+            if (e.pointerType !== 'touch') return;
+            window.removeEventListener('pointerup', firstTap, true);
+            if (!(e.target.closest && e.target.closest('#tFull'))) this.fullscreen(false);
+        };
+        window.addEventListener('pointerup', firstTap, true);
         ui.addEventListener('pointercancel', up);
 
         // the joystick + quick taps (anything that ISN'T a button)
@@ -121,6 +133,33 @@ const Touch = {
 
         setInterval(() => this.refresh(), 200);
         this.refresh();
+    },
+
+    // ---------- FULL SCREEN ----------
+    // Android: the real Fullscreen API (and lock it sideways).
+    // iPhone: Safari won't do full screen for web pages... unless you add the game to your HOME SCREEN.
+    standalone() { return !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches)); },
+    isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement) || this.standalone(); },
+    canFull() { const el = document.documentElement; return !!(el.requestFullscreen || el.webkitRequestFullscreen); },
+    fullscreen(fromButton) {
+        if (this.isFull()) return;
+        const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+            try {
+                const p = req.call(el, { navigationUI: 'hide' });
+                const lock = () => { try { const o = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (o && o.catch) o.catch(() => {}); } catch (_) { } };
+                if (p && p.then) p.then(lock, () => { if (fromButton) this.homeScreenTip(); }); else lock();
+            } catch (_) { if (fromButton) this.homeScreenTip(); }
+        } else if (fromButton) this.homeScreenTip();
+    },
+    homeScreenTip() {
+        const tip = this.ui.querySelector('#tTip');
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        tip.innerHTML = (ios
+            ? 'This phone won\'t do full screen inside the browser. But here\'s the trick:<br><br>Tap <b>Share</b> (the square with the arrow), then <b>Add to Home Screen</b>.<br>Open <b>Fire Dog</b> from your home screen, and the whole screen is the game!'
+            : 'This browser won\'t do full screen.<br><br>Try the browser menu (&#8942;), then <b>Add to Home screen</b> (or <b>Install app</b>). Open it from there for the whole screen!')
+            + '<br><button id="tTipClose">OK!</button>';
+        tip.classList.add('on');
     },
 
     setMore(open) {
@@ -227,7 +266,8 @@ const Touch = {
         if (!naming && document.activeElement === this.input) this.input.blur();
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
-        ui.querySelector('[data-k="n"]').style.display = pr.seen && (pr.seen.hushMap || pr.sportsMap || pr.seen.caveFinale) ? '' : 'none';
+        ui.querySelector('[data-k="n"]').style.display = pr.name ? '' : 'none';      // (everybody has Granny's map)
+        ui.querySelector('#tFull').classList.toggle('hide', this.isFull());
         ui.querySelector('[data-k="e"]').style.display = allies.length ? '' : 'none';
     },
 };
