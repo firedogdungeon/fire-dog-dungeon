@@ -136,6 +136,18 @@ function drawPerson(ctx, x, y, look, o = {}) {
         }
     }
     if (look.hat !== 'hood') drawHairStyle(ctx, x, hy, look, away);
+    if (look.earrings) {
+        // big hoop earrings (drawn over the hair so you can see them), each with a little ball dangling off it
+        const sway = Math.sin((o.walkT || 0) * 9) * (o.moving ? 1.2 : 0.4);
+        for (const side of [-1, 1]) {
+            const ex = x + side * 12.5 + sway, ey = hy + 8;
+            ctx.strokeStyle = shadeColor(look.earrings, -35); ctx.lineWidth = 2.8;
+            ctx.beginPath(); ctx.arc(ex, ey, 3.3, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = look.earrings; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(ex, ey, 3.3, 0, Math.PI * 2); ctx.stroke();
+            if (look.earringBead) { circle(ctx, ex, ey + 5.3, 2.2, look.earringBead); circle(ctx, ex - 0.7, ey + 4.7, 0.8, '#ffffff'); }
+        }
+    }
     drawHat(ctx, x, hy, look, away);
 }
 
