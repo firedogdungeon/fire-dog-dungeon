@@ -79,6 +79,15 @@ const SETTINGS = {
     nettieHealth: 32,
     bigLouHealth: 42,
     bongoHealth: 50,
+    stitchesHealth: 45,
+    fishHealth: 40,          // FISH (lives in the Wide Open's east river)
+    squawkHealth: 26,        // SQUAWK, Fish's roommate
+    crybabyHealth: 38,       // CRYBABY (behind Harbor Town)
+    crybabyReward: 60,
+    weirdHeadHealth: 42,     // WEIRD HEAD (in a Clockville wall)
+    weirdHeadReward: 300,    // (paid by the Clockville Soccer Tax Fund)     // STITCHES, the ghost mini-boss in the Wide Open (TOUGH)
+    stitchesReward: 100,    // coins he gives you when his last stitch pops
+    stitchesSolidTime: 4.5, // seconds he stays SOLID after Jupiter's Moonbeam hits him
     reaperHealth: 30,       // THE GRIM REAPER (side quest in the Wide Open)
     reaperSolidTime: 5,     // seconds he stays SOLID after you flip an hourglass        // KING BONGO at the Resort       // THE KRAKEN at the bottom of the reef (snorkeling side quest)
     robotGloomHealth: 40,   // ROBOT GLOOM on the Back Way (it's a fake!)

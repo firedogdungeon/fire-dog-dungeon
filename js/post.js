@@ -153,6 +153,7 @@ const PostOffices = {
             Dialog.start([...STORY.dustinLetter, ...lines], () => { pr.seen[L.story] = true; if (L.soup || L.story === 'grannyNoteMountain') { pr.soup = Math.max(pr.soup, 3); Sound.play('heart'); } game.save(); });
             return;
         }
+        if (deliverHolpidNote(game, 'dustin')) return;
         const k = dustinStage(pr);
         if (!pr.seen[k] && (k !== 'dustinB1' || where === 'wideopen')) { Dialog.start(STORY[k], () => { pr.seen[k] = true; game.save(); }); return; }
         if (pr.seen.carePackage && pr.soup < 3) { Dialog.start(STORY.dustinSoup, () => { pr.soup = 3; game.save(); Sound.play('heart'); }); return; }
@@ -169,6 +170,7 @@ const PostOffices = {
             Dialog.start([...hi, ...STORY[c + 'Letter'], ...lines], () => { pr.seen[L.story] = true; if (L.soup || L.story === 'grannyNoteMountain') { pr.soup = Math.max(pr.soup, 3); Sound.play('heart'); } game.save(); });
             return;
         }
+        if (deliverHolpidNote(game, c, hi)) return;
         if (pr.seen.carePackage && pr.soup < 3) { Dialog.start([...hi, ...STORY[c + 'Soup']], () => { pr.soup = 3; game.save(); Sound.play('heart'); }); return; }
         Dialog.start(hi.length ? hi : STORY[c + 'None'], () => game.save());
     },
@@ -203,7 +205,7 @@ const PostOffices = {
         rrect(ctx, x + 6, y + h - 18, 18, 26, 5, '#2f80ed'); ctx.fillStyle = '#1d4a8a'; ctx.fillRect(x + 9, y + h - 12, 12, 3);
         // the little P.O. Box 9 glows when there's mail waiting
         const pr = game.progress;
-        if (WorldMap.newLetter(pr) || (pr.seen.carePackage && pr.soup < 3)) {
+        if (postWaiting(pr)) {
             const g = 0.5 + Math.sin(time * 5) * 0.4;
             rrect(ctx, x + w - 32, y + 50, 22, 18, 3, `rgba(255,224,102,${g})`);
             outlinedText(ctx, '9', x + w - 21, y + 59, 11, '#5a3a1a');
@@ -213,7 +215,220 @@ const PostOffices = {
         const c = po.clerk, sp = SPEAKERS[po.P.clerk];
         drawPerson(ctx, c.x, c.y, sp.look, { facing: Math.PI / 2 });
         const pr = game.progress;
-        if (WorldMap.newLetter(pr)) outlinedText(ctx, '!', c.x, c.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
+        if (WorldMap.newLetter(pr) || nextHolpidNote(pr)) outlinedText(ctx, '!', c.x, c.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
         else if (!pr.seen[po.P.clerk + 'Hi']) outlinedText(ctx, '?', c.x, c.y - 62, 20, '#ffffff');
+    },
+};
+
+// ============================================================
+//  THE GREY ENVELOPES
+//
+//  Every so often there's something else waiting in Box 9: a plain
+//  grey envelope. No stamp. No name. Inside, one drawing of the same
+//  creature (a different way every time), and one word underneath:
+//  "Holpid". Who's sending them? Nobody signs them. There's a little
+//  purple smudge in the corner... (Nobody ever SAYS the word out loud.)
+// ============================================================
+const HOLPID_NOTES = [
+    { id: 'spark',  when: (pr) => pr.seen.carePackage, lines: [
+        ['narrator', 'Inside: a drawing of one tiny spark. Under it, one word, in purple-black ink.'],
+        ['lizard', 'Somebody mailed us a DOT.'],
+        ['dana', 'No stamp. Nobody mails anything without a stamp. Somebody walked this in here.'],
+        ['hero', 'Who would send us a spark?'],
+        ['dog', '*sniffs the paper* ...*low growl*'] ] },
+    { id: 'candle', when: (pr) => pr.done.mountain, lines: [
+        ['narrator', 'Another grey envelope. Same ink. Same one word.'],
+        ['lizard', 'It has EYES now. I liked it better when it was a dot.'],
+        ['dana', 'Somebody knows which post office we\'re going to walk into. Before we do.'] ] },
+    { id: 'raf',    when: (pr) => pr.done.clockville, lines: [
+        ['narrator', 'Another one. This drawing is... a lot.'],
+        ['jupiter', 'Whoever drew this has SEEN it. You don\'t make up a face like that.'],
+        ['lizard', 'Why does it have so many eyes on its LEGS?'],
+        ['dana', 'Someone wants us scared.'],
+        ['lizard', 'Well, it\'s WORKING.'] ] },
+    { id: 'real',   when: (pr) => pr.done.harbor, lines: [
+        ['narrator', 'Another grey envelope. This one is drawn so carefully you can almost feel the heat coming off the page.'],
+        ['jupiter', 'They\'re getting better at drawing.'],
+        ['dana', 'Or they\'re getting closer to whatever that is.'],
+        ['hero', '*folds it up* ...Let\'s keep moving.'] ] },
+    { id: 'giant',  when: (pr) => pr.done.resort, lines: [
+        ['narrator', 'Another one. A tiny town at the bottom of the page. A little dog in the street. And above them... that.'],
+        ['dog', '*whimper*'],
+        ['hero', 'Leave him out of this.'],
+        ['lizard', 'I\'m going to hang this one upside down. Then it\'s just a weird hat.'] ] },
+    { id: 'dog',    when: (pr) => pr.done.hush, lines: [
+        ['narrator', 'Another grey envelope. Just fire, this time. But the fire is sitting like... a dog.'],
+        ['doc', 'The paper is warm. STILL warm. Days after it was mailed.'],
+        ['jupiter', 'That\'s magic.'],
+        ['doc', '...Or a very good envelope.'],
+        ['lizard', 'Wait. Is that... Sparky?'],
+        ['dana', 'It\'s fire. Fire makes all kinds of shapes.'],
+        ['dog', '*looks at the drawing for a long, long time*'] ] },
+    { id: 'calm',   when: (pr) => pr.seen.lakeCamp, lines: [
+        ['narrator', 'One more grey envelope. The drawing inside is... asleep.'],
+        ['jupiter', 'Huh. It\'s not scary at all.'],
+        ['dana', 'That\'s what makes it scary.'],
+        ['narrator', 'You fold it up and put it with the others.'] ] },
+];
+function nextHolpidNote(pr) {
+    if (!pr || pr.done.capital) return null;
+    const got = pr.holpidNotes || [];
+    return HOLPID_NOTES.find((n) => !got.includes(n.id) && n.when(pr)) || null;
+}
+// is anything waiting in Box 9? (a letter from Granny, a grey envelope, or soup)
+function postWaiting(pr) { return !!(pr && (WorldMap.newLetter(pr) || nextHolpidNote(pr) || (pr.seen.carePackage && pr.soup < 3))); }
+// hand over the next grey envelope (who = whoever's behind the counter: they just shrug)
+function deliverHolpidNote(game, who, hi = []) {
+    const pr = game.progress, N = nextHolpidNote(pr);
+    if (!N) return false;
+    const inParty = (w) => ['hero', 'dog', 'narrator'].includes(w) || pr.party.includes(w);
+    const open = [[who, pick(['...And this. No stamp. No name. It was just... in your box this morning.', 'This was in Box 9 too. No stamp on it. Don\'t ask me how it got there.', 'Oh, and this. Grey envelope. Nobody saw who left it.'])]];
+    const lines = [...hi, ...open, ...N.lines.filter(([w]) => inParty(w))];
+    const from = hi.length + 1;                      // (the envelope when they hand it over, then the drawing inside)
+    game.notePic = (ctx, time) => { if (Dialog.i >= from - 1) drawHolpidNote(ctx, time, N.id, Dialog.i < from); };
+    Dialog.start(lines, () => {
+        game.notePic = null;
+        pr.holpidNotes = [...(pr.holpidNotes || []), N.id];
+        game.save();
+    });
+    return true;
+}
+
+// ---- the drawings ----
+function drawHolpidNote(ctx, time, id, envelope) {
+    const W = VIEW_W, cx = W / 2;
+    ctx.fillStyle = 'rgba(8,4,12,0.78)'; ctx.fillRect(0, 0, W, VIEW_H);
+    if (envelope) {                                   // just the envelope: plain grey, no stamp, a purple smudge on the flap
+        ctx.save(); ctx.translate(cx, 230); ctx.rotate(-0.04);
+        rrect(ctx, -170, -100, 340, 200, 6, '#8a8a90');
+        ctx.fillStyle = '#7a7a80'; ctx.beginPath(); ctx.moveTo(-170, -100); ctx.lineTo(0, 20); ctx.lineTo(170, -100); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 2; ctx.stroke();
+        holpidSmudge(ctx, 0, 14, 1.2);
+        ctx.restore();
+        return;
+    }
+    ctx.save(); ctx.translate(cx, 214); ctx.rotate(-0.025);
+    rrect(ctx, -176, -196, 352, 392, 4, '#efe9dc');                  // the paper
+    ctx.fillStyle = 'rgba(120,100,70,0.08)'; ctx.fillRect(-176, -196, 352, 6);
+    const box = { x: -146, y: -170, w: 292, h: 290 };
+    ctx.save(); ctx.beginPath(); ctx.rect(box.x, box.y, box.w, box.h); ctx.clip();
+    HOLPID_ART[id](ctx, box, time);
+    ctx.restore();
+    // the one word, in shaky purple-black ink
+    ctx.save(); ctx.translate(0, 162); ctx.rotate(0.03);
+    ctx.font = 'italic bold 40px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#2a1a3a'; ctx.fillText('Holpid', 0, 0);
+    ctx.restore();
+    holpidSmudge(ctx, 142, 168, 0.8);
+    ctx.restore();
+}
+function holpidSmudge(ctx, x, y, s) {               // a faint purple thumbprint
+    for (let i = 0; i < 5; i++) { ctx.strokeStyle = `rgba(110,60,160,${0.28 - i * 0.04})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(x, y, (4 + i * 3) * s, (6 + i * 3.6) * s, 0.3, 0, Math.PI * 2); ctx.stroke(); }
+}
+function holpidImg(k) { return typeof HOLPID_IMG !== 'undefined' && HOLPID_IMG[k] && HOLPID_IMG[k].complete && HOLPID_IMG[k].naturalWidth > 0 ? HOLPID_IMG[k] : null; }
+// fill the box with Raf's drawing (keeping its shape). k = 'angry' | 'calm'
+function holpidFit(ctx, box, k, scale = 1, dy = 0) {
+    const im = holpidImg(k);
+    if (!im) return false;
+    const h = box.h * 0.96 * scale, w = h * HOLPID_ASPECT;
+    ctx.drawImage(im, box.x + box.w / 2 - w / 2, box.y + box.h - h + dy, w, h);
+    return true;
+}
+// one flame tongue (for the "real" one and the dog-shaped one)
+function holpidTongue(ctx, x, y, w, h, lean, a) {
+    const g = ctx.createLinearGradient(x, y, x, y - h);
+    g.addColorStop(0, `rgba(255,240,180,${a})`); g.addColorStop(0.35, `rgba(255,160,40,${a})`); g.addColorStop(0.75, `rgba(220,50,20,${a * 0.8})`); g.addColorStop(1, 'rgba(120,20,10,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(x - w / 2, y);
+    ctx.quadraticCurveTo(x - w / 2 + lean * 0.3, y - h * 0.6, x + lean, y - h);
+    ctx.quadraticCurveTo(x + w / 2 + lean * 0.3, y - h * 0.6, x + w / 2, y);
+    ctx.closePath(); ctx.fill();
+}
+const HOLPID_ART = {
+    // 1. one tiny spark, all alone on a big empty page
+    spark(ctx, b, t) {
+        const x = b.x + b.w / 2, y = b.y + b.h / 2 + 10;
+        ctx.strokeStyle = '#e87a1a'; ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 8); ctx.lineTo(x + Math.cos(a) * (i % 2 ? 13 : 17), y + Math.sin(a) * (i % 2 ? 13 : 17)); ctx.stroke(); }
+        circle(ctx, x, y, 6, '#f2a42a'); circle(ctx, x, y, 3, '#ffe27a');
+    },
+    // 2. a candle flame... with eyes, and a frown
+    candle(ctx, b, t) {
+        const x = b.x + b.w / 2, base = b.y + b.h - 10;
+        rrect(ctx, x - 22, base - 120, 44, 120, 4, '#f6f0d8'); ctx.strokeStyle = '#6a5a40'; ctx.lineWidth = 2; ctx.strokeRect(x - 22, base - 120, 44, 120);
+        ctx.fillStyle = '#f6f0d8'; ctx.beginPath(); ctx.ellipse(x - 10, base - 110, 6, 14, 0, 0, 7); ctx.fill(); ctx.stroke();      // a drip
+        ctx.strokeStyle = '#2a2a2a'; ctx.beginPath(); ctx.moveTo(x, base - 120); ctx.lineTo(x, base - 132); ctx.stroke();
+        const fy = base - 130;
+        ctx.fillStyle = '#f2a42a'; ctx.beginPath(); ctx.moveTo(x, fy - 120); ctx.quadraticCurveTo(x + 52, fy - 40, x + 30, fy - 4); ctx.quadraticCurveTo(x, fy + 10, x - 30, fy - 4); ctx.quadraticCurveTo(x - 52, fy - 40, x, fy - 120); ctx.fill();
+        ctx.fillStyle = '#ffe27a'; ctx.beginPath(); ctx.ellipse(x, fy - 30, 16, 26, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#2a1a3a'; ctx.beginPath(); ctx.ellipse(x - 12, fy - 52, 5, 7, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 12, fy - 52, 5, 7, 0, 0, 7); ctx.fill();
+        ctx.strokeStyle = '#2a1a3a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(x - 20, fy - 66); ctx.lineTo(x - 6, fy - 60); ctx.moveTo(x + 20, fy - 66); ctx.lineTo(x + 6, fy - 60); ctx.stroke();   // angry eyebrows
+        ctx.beginPath(); ctx.arc(x, fy - 22, 9, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();                                                         // frown
+    },
+    // 3. EXACTLY how Raf drew him
+    raf(ctx, b, t) { if (!holpidFit(ctx, b, 'angry')) HOLPID_ART.real(ctx, b, t); },
+    // 4. a "realistic" fire monster: smoke, layers of flame, two white-hot eyes
+    real(ctx, b, t) {
+        const sm = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); sm.addColorStop(0, '#1b1612'); sm.addColorStop(1, '#3a2418');
+        ctx.fillStyle = sm; ctx.fillRect(b.x, b.y, b.w, b.h);
+        const cx = b.x + b.w / 2, base = b.y + b.h;
+        let s = 7; const R = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 46; i++) {
+            const k = R(), x = cx + (k - 0.5) * 230 * (1 - R() * 0.3), h = 120 + R() * 170 - Math.abs(k - 0.5) * 160;
+            holpidTongue(ctx, x, base + 10, 30 + R() * 50, h, (R() - 0.5) * 50 + Math.sin(t * 3 + i) * 8, 0.35);
+        }
+        ctx.globalCompositeOperation = 'source-over';
+        // shoulders + head: darker, smouldering
+        ctx.fillStyle = 'rgba(60,15,8,0.55)'; ctx.beginPath(); ctx.ellipse(cx, base - 150, 70, 60, 0, 0, 7); ctx.fill();
+        for (const sd of [-1, 1]) {
+            ctx.globalCompositeOperation = 'lighter'; circle(ctx, cx + sd * 26, base - 158, 18, 'rgba(255,240,200,0.35)'); ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#fffbe8'; ctx.beginPath(); ctx.ellipse(cx + sd * 26, base - 158, 13, 5, sd * -0.35, 0, 7); ctx.fill();
+        }
+        for (let i = 0; i < 14; i++) { const q = (t * 0.3 + i / 14) % 1; circle(ctx, cx + Math.sin(i * 7) * 120, base - q * b.h, 1.5, `rgba(255,190,90,${1 - q})`); }   // embers
+    },
+    // 5. HUGE, over a tiny town (and a tiny dog in the street)
+    giant(ctx, b, t) {
+        const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, '#c0582a'); g.addColorStop(1, '#ffb070');
+        ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.save(); ctx.globalAlpha = 0.85;
+        if (!holpidFit(ctx, b, 'angry', 1.5, 150)) HOLPID_ART.real(ctx, b, t);
+        ctx.restore();
+        const gy = b.y + b.h - 26;
+        ctx.fillStyle = '#1b1210';
+        for (let i = 0; i < 9; i++) { const x = b.x + 6 + i * 32, h = 14 + (i * 7) % 12; ctx.fillRect(x, gy - h, 24, h + 26); ctx.beginPath(); ctx.moveTo(x - 2, gy - h); ctx.lineTo(x + 12, gy - h - 10); ctx.lineTo(x + 26, gy - h); ctx.fill(); }
+        ctx.fillRect(b.x, gy + 8, b.w, 20);
+        // the little dog in the street (just a few lines)
+        const dx = b.x + b.w / 2 + 6, dy = gy + 6;
+        ctx.fillStyle = '#efe9dc'; ctx.fillRect(dx - 7, dy - 6, 14, 6); circle(ctx, dx + 8, dy - 8, 4, '#efe9dc'); ctx.fillRect(dx - 6, dy, 2, 4); ctx.fillRect(dx + 4, dy, 2, 4);
+    },
+    // 6. fire... sitting like a dog
+    dog(ctx, b, t) {
+        const cx = b.x + b.w / 2 - 10, base = b.y + b.h - 6;
+        ctx.save();
+        ctx.beginPath();                              // a sitting dog: back, head, ear, snout, chest, front legs
+        ctx.moveTo(cx - 90, base); ctx.quadraticCurveTo(cx - 110, base - 90, cx - 50, base - 140);
+        ctx.quadraticCurveTo(cx - 20, base - 170, cx + 10, base - 190); ctx.lineTo(cx + 4, base - 232); ctx.lineTo(cx + 34, base - 206);
+        ctx.quadraticCurveTo(cx + 60, base - 214, cx + 92, base - 196); ctx.quadraticCurveTo(cx + 96, base - 180, cx + 60, base - 172);
+        ctx.quadraticCurveTo(cx + 54, base - 120, cx + 50, base - 60); ctx.lineTo(cx + 54, base); ctx.closePath();
+        ctx.clip();
+        const g = ctx.createLinearGradient(0, base, 0, base - 240); g.addColorStop(0, '#ffe9a0'); g.addColorStop(0.4, '#ff9a2a'); g.addColorStop(1, '#c0301a');
+        ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 16; i++) holpidTongue(ctx, cx - 90 + i * 12, base + 6, 26, 80 + (i * 37) % 90 + Math.sin(t * 4 + i) * 10, Math.sin(t * 2 + i) * 10, 0.3);
+        ctx.restore();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 7; i++) holpidTongue(ctx, cx - 60 + i * 20, base - 150 + Math.abs(i - 3) * 14, 14, 30 + Math.sin(t * 5 + i) * 6, 4, 0.35);    // little flames off its back
+        ctx.globalCompositeOperation = 'source-over';
+    },
+    // 7. calm. Eyes closed. Asleep.
+    calm(ctx, b, t) {
+        const g = ctx.createRadialGradient(b.x + b.w / 2, b.y + b.h * 0.6, 10, b.x + b.w / 2, b.y + b.h * 0.6, b.w * 0.7);
+        g.addColorStop(0, 'rgba(255,200,120,0.35)'); g.addColorStop(1, 'rgba(255,200,120,0)');
+        ctx.fillStyle = g; ctx.fillRect(b.x, b.y, b.w, b.h);
+        if (!holpidFit(ctx, b, 'calm', 0.92)) HOLPID_ART.candle(ctx, b, t);
+        ctx.fillStyle = '#2a1a3a'; ctx.font = 'italic bold 18px Georgia, serif'; ctx.textAlign = 'center';      // a few little inked z's
+        ctx.fillText('z', b.x + b.w - 70, b.y + 60); ctx.font = 'italic bold 24px Georgia, serif'; ctx.fillText('z', b.x + b.w - 50, b.y + 40); ctx.font = 'italic bold 32px Georgia, serif'; ctx.fillText('Z', b.x + b.w - 26, b.y + 18);
     },
 };

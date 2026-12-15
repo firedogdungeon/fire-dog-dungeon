@@ -298,25 +298,12 @@ const CLOCK_THEME = {
         rrect(ctx, x - 28, y - 2, 56, 16, 3, '#8a7e70');                 // the stand
         ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x - 28, y + 10, 56, 4);
         outlinedText(ctx, 'ME!', x, y + 6, 10, '#ffe066');
-        rrect(ctx, x - 10, y - 14, 20, 14, 3, '#b8892a');                  // neck
+        // the head: RAF'S DRAWING of Clockrete, in GOLD (img/raf_clock_gold.png)
+        drawRafArt(ctx, 'clock_gold', x, y - 1, 0.082, 300, 1140);
         const hy = y - 44;
-        const g = ctx.createRadialGradient(x - 10, hy - 12, 4, x, hy, 36);
-        g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#e0b43c'); g.addColorStop(1, '#9a6c14');
-        circle(ctx, x - 29, hy + 2, 7, '#c9982c'); circle(ctx, x + 29, hy + 2, 7, '#c9982c');   // ears
-        ellipse(ctx, x, hy, 28, 32, g);                                     // the big shiny head
-        circle(ctx, x - 25, hy - 12, 8, '#d9a838'); circle(ctx, x + 25, hy - 12, 8, '#d9a838');  // fluffy side hair
-        ctx.fillStyle = '#7a5410';
-        ctx.fillRect(x - 19, hy - 14, 13, 4); ctx.fillRect(x + 6, hy - 14, 13, 4);   // bushy eyebrows
-        circle(ctx, x - 11, hy - 5, 3, '#7a5410'); circle(ctx, x + 11, hy - 5, 3, '#7a5410');
-        ctx.strokeStyle = '#fff3b0'; ctx.lineWidth = 2;                     // a fancy monocle
-        ctx.beginPath(); ctx.arc(x + 11, hy - 5, 7, 0, Math.PI * 2); ctx.stroke();
-        ellipse(ctx, x, hy + 5, 5, 7, '#c9982c');                           // nose
-        ellipse(ctx, x - 9, hy + 14, 11, 5, '#a87a1c'); ellipse(ctx, x + 9, hy + 14, 11, 5, '#a87a1c');  // BIG mustache
-        ctx.strokeStyle = '#7a5410'; ctx.lineWidth = 2;                     // a smug little smile
-        ctx.beginPath(); ctx.arc(x, hy + 17, 7, 0.25 * Math.PI, 0.75 * Math.PI); ctx.stroke();
         const tw = 0.5 + Math.sin(time * 3) * 0.5;                          // *ting!*
         ctx.fillStyle = `rgba(255,255,255,${tw})`;
-        ctx.save(); ctx.translate(x + 17, hy - 22); ctx.rotate(time);
+        ctx.save(); ctx.translate(x + 17, hy - 34); ctx.rotate(time);
         ctx.fillRect(-7, -1, 14, 2); ctx.fillRect(-1, -7, 2, 14); ctx.restore();
     },
 

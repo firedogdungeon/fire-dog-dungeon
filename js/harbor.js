@@ -700,6 +700,89 @@ function houseboatFade(ctx, f) {
     const t0 = f.t0 === undefined ? (f.t0 = game.time) : f.t0, k = game.time - t0;
     if (k < 1.6) { ctx.fillStyle = `rgba(0,0,0,${k < 0.5 ? 1 : 1 - (k - 0.5) / 1.1})`; ctx.fillRect(0, 0, VIEW_W, 450); }
 }
+// ---- back on the pier, soaking wet: Barnacle hears about her boat (purple nose!) and Sparky melts her ----
+function drawDockReturn(ctx, time) {
+    const W = VIEW_W, H = 450, pr = game.progress;
+    const line = Dialog.lines[Dialog.i] ? Dialog.lines[Dialog.i].text : '';
+    const mad = /NOODLE\.\.\. ate|redder|GRANDMOTHER/.test(line), sad = /ears go flat|tiniest whimper/.test(line), soft = /purple\.\.\. to pink|soggy pup|came back/.test(line);
+    // the pier at night, the burning sky over the water
+    const sky = ctx.createLinearGradient(0, 0, 0, 250); sky.addColorStop(0, '#2a0e0a'); sky.addColorStop(1, '#a8441c');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 250);
+    ctx.fillStyle = '#1b2a34'; ctx.fillRect(0, 230, W, 40);
+    for (let i = 0; i < 8; i++) ellipse(ctx, (i * 140 + time * 20) % (W + 100) - 50, 250, 50, 3, 'rgba(255,170,90,0.25)');
+    ctx.fillStyle = '#5a3a22'; ctx.fillRect(0, 262, W, H - 262);                                // the pier planks
+    ctx.fillStyle = '#4a2e18'; for (let x = 0; x < W; x += 60) ctx.fillRect(x, 262, 3, H - 262);
+    // everybody, dripping
+    const who = ['hero', ...['dana', 'jupiter'].filter((w) => pr.party.includes(w))];
+    who.forEach((w, n) => { const x = 110 + n * 110; cutPerson(ctx, w, x, 400, 2.1); for (let k = 0; k < 3; k++) { const q = (time * 1.2 + k / 3 + n * 0.3) % 1; circle(ctx, x - 20 + k * 20, 330 + q * 70, 3, `rgba(170,220,255,${1 - q})`); } });
+    if (pr.party.includes('lizard')) cutLizard(ctx, 110 + who.length * 110, 396, 2.0, time);
+    const dogX = soft ? 600 : 180, dogY = 412;
+    cutDog(ctx, dogX, dogY, 1.8, time, { facing: soft ? 0 : 0 });
+    for (let k = 0; k < 2; k++) { const q = (time + k / 2) % 1; circle(ctx, dogX + k * 16, dogY - 20 + q * 30, 3, `rgba(170,220,255,${1 - q})`); }
+    // Cap'n Barnacle, lantern in hand
+    const bx = 690;
+    cutPerson(ctx, 'barnacle', bx, 404, 2.5, Math.PI);
+    ctx.globalCompositeOperation = 'lighter'; circle(ctx, bx - 50, 330, 50, 'rgba(255,200,110,0.15)'); ctx.globalCompositeOperation = 'source-over';
+    rrect(ctx, bx - 60, 318, 20, 26, 4, '#ffd27a');
+    if (mad) for (let k = 0; k < 4; k++) { const q = (time * 1.5 + k / 4) % 1; ctx.globalAlpha = 1 - q; circle(ctx, bx - 20 + k * 14, 270 - q * 60, 8 + q * 10, '#e8e8e8'); ctx.globalAlpha = 1; }   // steam!
+    // the close-up
+    if (mad || soft) barnacleFace(ctx, 830, 120, time, mad, /redder|GRANDMOTHER/.test(line));
+    if (sad) sadSparkyFace(ctx, 830, 120, time);
+    houseboatFade(ctx, drawDockReturn);
+}
+// a big close-up of Barnacle's face. mad = red face; purple = the NOSE goes purple
+function barnacleFace(ctx, x, y, time, mad, purple) {
+    const shake = mad && purple ? Math.sin(time * 40) * 3 : 0;
+    ctx.save(); ctx.translate(x + shake, y);
+    circle(ctx, 0, 0, 98, 'rgba(0,0,0,0.5)'); circle(ctx, 0, 0, 92, '#f2e6d0');
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.ellipse(0, 20, 70, 80, 0, 0, Math.PI * 2); ctx.fill();          // her red hair
+    circle(ctx, 0, 14, 52, mad ? '#e8805a' : '#d9a066');                                                            // face (red when mad)
+    if (!mad) { circle(ctx, -30, 28, 10, 'rgba(255,120,120,0.35)'); circle(ctx, 30, 28, 10, 'rgba(255,120,120,0.35)'); }   // rosy cheeks
+    // eyes + eyebrows
+    circle(ctx, -18, 4, 6, '#1b1b2f'); circle(ctx, 18, 4, 6, '#1b1b2f');
+    ctx.strokeStyle = '#7a2a1a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
+    if (mad) { ctx.moveTo(-32, -16); ctx.lineTo(-8, -6); ctx.moveTo(32, -16); ctx.lineTo(8, -6); }
+    else { ctx.moveTo(-30, -10); ctx.quadraticCurveTo(-18, -16, -6, -10); ctx.moveTo(30, -10); ctx.quadraticCurveTo(18, -16, 6, -10); }
+    ctx.stroke();
+    // THE NOSE
+    const nose = purple ? '#8e44ff' : mad ? '#d0603a' : '#ff9a9a';
+    circle(ctx, 0, 20, purple ? 17 + Math.sin(time * 8) * 2 : 9, nose);
+    if (purple) circle(ctx, -4, 16, 3, 'rgba(255,255,255,0.5)');
+    // mouth
+    ctx.strokeStyle = '#5a1a10'; ctx.lineWidth = 4; ctx.beginPath();
+    if (mad) { ctx.moveTo(-18, 46); ctx.lineTo(-6, 40); ctx.lineTo(6, 46); ctx.lineTo(18, 40); }
+    else ctx.arc(0, 36, 14, 0.2, Math.PI - 0.2);
+    ctx.stroke();
+    // her captain's hat with the anchor
+    rrect(ctx, -62, -62, 124, 34, 10, '#1f2a4a'); rrect(ctx, -72, -32, 144, 12, 6, '#141c34');
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(0, -36); ctx.moveTo(-8, -50); ctx.lineTo(8, -50); ctx.arc(0, -42, 8, 0.3, Math.PI - 0.3); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+}
+// a big close-up of Sparky looking up, ears flat, eyes shiny
+function sadSparkyFace(ctx, x, y, time) {
+    ctx.save(); ctx.translate(x, y);
+    circle(ctx, 0, 0, 98, 'rgba(0,0,0,0.5)'); circle(ctx, 0, 0, 92, '#2a3a4a');
+    ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.clip();
+    const wob = Math.sin(time * 6) * 2;
+    ctx.fillStyle = '#8a3b14';                                                                                      // ears: flat and droopy
+    ctx.beginPath(); ctx.ellipse(-52, 30, 16, 40, 0.25, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(52, 30, 16, 40, -0.25, 0, Math.PI * 2); ctx.fill();
+    circle(ctx, 0, 14, 54, '#d2691e');
+    ellipse(ctx, 0, 40, 28, 20, '#f0b080');                                                                         // muzzle
+    circle(ctx, 0, 30, 8, '#2b1d12');                                                                               // nose
+    for (const sd of [-1, 1]) {                                                                                     // big shiny eyes
+        circle(ctx, sd * 20, 4 + wob * 0.3, 12, '#1b1b2f'); circle(ctx, sd * 16, 0 + wob * 0.3, 4, '#ffffff'); circle(ctx, sd * 23, 9, 2, '#ffffff');
+        ellipse(ctx, sd * 20, 17, 9, 3, 'rgba(160,220,255,0.7)');                                                    // wobbly tears welling up
+    }
+    ctx.strokeStyle = '#5a2a0a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-32, -14); ctx.lineTo(-10, -20); ctx.moveTo(32, -14); ctx.lineTo(10, -20); ctx.stroke();   // worried eyebrows
+    ctx.beginPath(); ctx.arc(0, 56, 8, Math.PI + 0.4, -0.4); ctx.stroke();                                          // little frown
+    rrect(ctx, -40, 64, 80, 10, 4, '#2f80ed'); circle(ctx, 0, 74, 5, '#ffd23f');                                     // his collar
+    ctx.restore();
+    ctx.restore();
+}
 function drawHouseboatNight(ctx, time) {
     houseboatCabin(ctx, time, false);
     const line = Dialog.lines[Dialog.i] ? Dialog.lines[Dialog.i].text : '';
@@ -920,7 +1003,7 @@ const HARBOR_AREA = {
             if (Input.hit('enter')) {
                 if (!pr.seen.barnacleMet) Dialog.start(STORY.rowboatNotYet);
                 else if (!pr.seen.rowedIn) Dialog.start(STORY.rowboatGo, () => { game.save(); Row.start(game); });
-                else Dialog.start(STORY.rowboatAgain, () => { game.save(); game.enterArea('warehouse'); });
+                else Dialog.start(pr.seen.rowedOut ? STORY.rowboatPatched : STORY.rowboatAgain, () => { game.save(); game.enterArea('warehouse'); });
             }
         }
     },
@@ -980,7 +1063,9 @@ const HARBOR_AREA = {
     aftermath(game) {
         const pr = game.progress;
         game.cinematic = true;
+        game.cutPic = drawDockReturn; drawDockReturn.t0 = undefined;
         Dialog.start(STORY.harborCheer, () => {
+            game.cutPic = null;
             Dialog.start(STORY.harborBadNews, () => {
                 pr.done.harbor = true;
                 game.save();
@@ -1040,35 +1125,58 @@ const WARE_THEME = {
     groundChars: '.=',
     drawTile(ctx, L, t, tx, ty, px, py, time, gateHint) {
         const v = tileHash(tx, ty);
+        // an OLD wooden warehouse: plank walls, big beams, oil lanterns, creaky floorboards
         if (t === '#') {
-            ctx.fillStyle = '#2a2c33'; ctx.fillRect(px, py, TILE, TILE);
+            ctx.fillStyle = '#2a1a10'; ctx.fillRect(px, py, TILE, TILE);                              // the top of the wall (dark old timber)
+            ctx.fillStyle = 'rgba(255,255,255,0.04)'; ctx.fillRect(px + (v % 3) * 16, py, 2, TILE);
             if (!'#'.includes(L.tile(tx, ty + 1)) && ty < L.h - 1) {
-                ctx.fillStyle = '#4a4e5a'; ctx.fillRect(px, py + 14, TILE, TILE - 14);
-                ctx.fillStyle = '#6a6e7a'; ctx.fillRect(px, py + 22, TILE, 4);          // a pipe
-                if (v % 4 === 0) { ctx.fillStyle = '#c0392b'; ctx.fillRect(px + 18, py + 30, 12, 10); outlinedText(ctx, '!', px + 24, py + 35, 9, '#ffffff'); }
+                // the wall face: tall weathered boards, nailed up
+                for (let i = 0; i < 4; i++) {
+                    ctx.fillStyle = ['#6a4426', '#5e3c22', '#72492a', '#644024'][(v + i) % 4];
+                    ctx.fillRect(px + i * 12, py + 8, 12, TILE - 8);
+                    ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px + i * 12 + 11, py + 8, 1, TILE - 8);   // the gap between boards
+                    ctx.fillStyle = '#2a1a10'; ctx.fillRect(px + i * 12 + 5, py + 14, 2, 2); ctx.fillRect(px + i * 12 + 5, py + TILE - 8, 2, 2);   // nails
+                    if ((v + i) % 5 === 0) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(px + i * 12 + 6, py + 30, 2, 4, 0, 0, 7); ctx.fill(); }   // a knot in the wood
+                }
+                ctx.fillStyle = '#3a2414'; ctx.fillRect(px, py + 6, TILE, 5);                           // a big cross beam along the top
+                ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(px, py + TILE - 4, TILE, 4);
+                if (v % 7 === 0) {                                                                       // an old oil lantern on a hook
+                    ctx.globalCompositeOperation = 'lighter'; circle(ctx, px + 24, py + 30, 26, 'rgba(255,180,80,0.12)'); ctx.globalCompositeOperation = 'source-over';
+                    ctx.fillStyle = '#1b1b1b'; ctx.fillRect(px + 23, py + 12, 2, 8);
+                    rrect(ctx, px + 18, py + 20, 12, 16, 3, '#2b2b2b'); rrect(ctx, px + 20, py + 22, 8, 12, 2, `rgba(255,200,110,${0.8 + Math.sin(time * 6 + v) * 0.15})`);
+                } else if (v % 7 === 3) {                                                                // a coil of rope on a peg
+                    ctx.strokeStyle = '#c9a66b'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 24, py + 30, 9, 0, 7); ctx.stroke(); ctx.beginPath(); ctx.arc(px + 24, py + 30, 5, 0, 7); ctx.stroke();
+                }
             }
             return;
         }
-        ctx.fillStyle = ['#55585e', '#52555b', '#585b61'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(px, py, TILE, 2); ctx.fillRect(px, py, 2, TILE);
+        // floorboards: long planks running side to side, with the odd dark knot
+        ctx.fillStyle = ['#7a5434', '#74502f', '#805a38'][v % 3]; ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (let i = 1; i < 4; i++) ctx.fillRect(px, py + i * 12, TILE, 1);
+        ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(px + ((v >> 2) % 4) * 12, py + 12 * (v % 4), 1, 12);
+        ctx.fillStyle = 'rgba(255,230,190,0.06)'; ctx.fillRect(px, py + 12 * ((v >> 3) % 4) + 1, TILE, 2);
+        if (v % 9 === 0) { ctx.fillStyle = 'rgba(40,20,10,0.4)'; ctx.beginPath(); ctx.ellipse(px + 30, py + 18, 4, 2, 0, 0, 7); ctx.fill(); }
         if (v % 6 === 0) { ctx.save(); ctx.translate(px + 24, py + 24); ctx.rotate(v); ctx.fillStyle = '#efe4c8'; ctx.fillRect(-6, -4, 12, 8); ctx.restore(); }   // fake letters EVERYWHERE
         if (L.tile(tx, ty - 1) === '#') { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(px, py, TILE, 10); }
         if (t === 'd') {      // a desk with a typewriter and a big stack of fake letters
-            rrect(ctx, px, py + 8, TILE, 32, 3, '#5a4632');
+            rrect(ctx, px, py + 8, TILE, 32, 3, '#3e2614'); ctx.fillStyle = '#5a3a20'; ctx.fillRect(px + 2, py + 9, TILE - 4, 4);   // an old roll-top desk
             rrect(ctx, px + 10, py + 2, 26, 14, 3, '#2b2b33');
             ctx.fillStyle = '#efe4c8'; ctx.fillRect(px + 14, py - 6, 18, 10);
             for (let i = 0; i < 4; i++) { ctx.fillStyle = '#efe4c8'; ctx.fillRect(px + 38 - i, py + 18 - i * 3, 8, 3); }
         }
-        if (t === 'p') {      // a printing press, clanking away
-            rrect(ctx, px + 2, py - 18, 44, 62, 4, '#3a3d46');
+        if (t === 'p') {      // an old cast-iron printing press with a big wooden frame, clanking away
+            rrect(ctx, px, py - 20, 48, 66, 4, '#5a3a22');
+            rrect(ctx, px + 4, py - 16, 40, 58, 3, '#2b2b2f');
+            ctx.fillStyle = '#c9a227'; ctx.fillRect(px + 4, py - 16, 40, 3);                     // a brass trim
             const turn = time * 4;
-            circle(ctx, px + 24, py + 4, 13, '#6a6e7a'); ctx.strokeStyle = '#2a2c33'; ctx.lineWidth = 3;
+            circle(ctx, px + 24, py + 4, 13, '#4a4a50'); ctx.strokeStyle = '#1b1b1f'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.moveTo(px + 24 + Math.cos(turn) * 12, py + 4 + Math.sin(turn) * 12); ctx.lineTo(px + 24 - Math.cos(turn) * 12, py + 4 - Math.sin(turn) * 12); ctx.stroke();
             ctx.fillStyle = '#efe4c8'; ctx.fillRect(px + 12, py + 26 + (time * 30) % 10, 24, 6);
         }
         if (t === '=') {      // the conveyor belt
-            ctx.fillStyle = '#2b2b33'; ctx.fillRect(px, py + 8, TILE, 32);
-            ctx.fillStyle = '#4a4a55'; for (let i = 0; i < 4; i++) ctx.fillRect(px + ((time * 90 + i * 12) % TILE), py + 10, 3, 28);
+            ctx.fillStyle = '#4a3a2a'; ctx.fillRect(px, py + 8, TILE, 32);          // a canvas belt on wooden rollers
+            ctx.fillStyle = '#2a1a10'; ctx.fillRect(px, py + 6, TILE, 3); ctx.fillRect(px, py + 39, TILE, 3);
+            ctx.fillStyle = '#6a5640'; for (let i = 0; i < 4; i++) ctx.fillRect(px + ((time * 90 + i * 12) % TILE), py + 10, 3, 28);
             if (v % 2 === 0) { ctx.fillStyle = '#efe4c8'; ctx.fillRect(px + ((time * 90 + v) % TILE), py + 18, 12, 9); }
         }
         if (t === 'b') {      // a sack of letters
@@ -1207,30 +1315,31 @@ class RumorMill extends Monster {
         }
     }
     draw(ctx, time) {
-        const x = this.x, y = this.y, shake = this.awake ? Math.sin(time * 40) * 1.5 : 0;
-        ellipse(ctx, x, y + 58, 90, 16, 'rgba(0,0,0,0.35)');
-        // the body
-        rrect(ctx, x - 84 + shake, y - 40, 168, 96, 10, '#4a3a5a');
-        rrect(ctx, x - 76 + shake, y - 32, 152, 30, 6, '#3a2a4a');
-        outlinedText(ctx, 'THE RUMOR MILL', x + shake, y - 17, 15, '#d8b4ff');
-        // spinning gears
-        for (const [gx, gr, sp] of [[-52, 20, 2], [0, 26, -1.5], [52, 20, 2.5]]) {
-            const cx = x + gx + shake, cy = y + 24, a = time * sp * (this.awake ? 1 : 0.1);
-            circle(ctx, cx, cy, gr, '#8a7a9a');
-            ctx.fillStyle = '#8a7a9a';
-            for (let i = 0; i < 8; i++) { const q = a + (i / 8) * Math.PI * 2; ctx.save(); ctx.translate(cx + Math.cos(q) * gr, cy + Math.sin(q) * gr); ctx.rotate(q); ctx.fillRect(-4, -4, 8, 8); ctx.restore(); }
-            circle(ctx, cx, cy, gr * 0.35, '#3a2a4a');
+        // RAF'S DRAWING (js/raf_art.js): a long machine on curly wheel-legs. The box on top is the
+        // PRINTER (that's where all the rumors come out), with a striped tower and a grumpy face up the
+        // middle. The big curving part on the left is the POWER SOURCE / COMPUTER that runs it all.
+        const x = this.x, y = this.y, sh = this.awake ? Math.sin(time * 40) * 1.5 : 0;
+        const u = 0.205, P = (px, py) => [x + sh + (px - 640) * u, y + 62 + (py - 1010) * u];     // paper pixels -> game
+        ellipse(ctx, x, y + 64, 125, 16, 'rgba(0,0,0,0.35)');
+        drawRafArt(ctx, 'rumor', x + sh, y + 62, u, 640, 1010);
+        // the power source: a glowing core humming in the computer part
+        const [cx, cy] = P(200, 595), hum = this.awake ? 0.55 + Math.sin(time * 9) * 0.25 : 0.25;
+        ctx.globalCompositeOperation = 'lighter';
+        circle(ctx, cx, cy, 13 + Math.sin(time * 9) * 2, `rgba(216,180,255,${hum})`); circle(ctx, cx, cy, 5, `rgba(255,240,255,${hum})`);
+        for (let i = 0; i < 4; i++) { const [lx, ly] = P(120 + i * 38, 520 + i * 22); circle(ctx, lx, ly, 2.4, Math.floor(time * 4 + i) % 2 ? 'rgba(255,224,102,0.9)' : 'rgba(216,180,255,0.5)'); }   // blinky computer lights
+        ctx.globalCompositeOperation = 'source-over';
+        outlinedText(ctx, 'THE RUMOR MILL', x + sh, y - 168, 13, '#d8b4ff');
+        // paper printing out of the top box, flying EVERYWHERE
+        if (this.awake) for (let i = 0; i < 9; i++) {
+            const k = (time * 0.9 + i / 9) % 1, [sx, sy] = P(540 + (i * 61) % 500, 268);
+            const px = sx + Math.sin(i * 2.3) * 120 * k, py = sy - 8 - k * 130 + k * k * 40;
+            ctx.save(); ctx.translate(px, py); ctx.rotate(k * 5 + i); ctx.globalAlpha = 1 - k;
+            ctx.fillStyle = '#efe4c8'; ctx.fillRect(-8, -10, 16, 20); ctx.fillStyle = '#8a7a6a'; ctx.fillRect(-5, -6, 10, 2); ctx.fillRect(-5, -1, 10, 2); ctx.fillRect(-5, 4, 7, 2);
+            ctx.restore();
         }
-        // the giant megaphone horn on top (it points at YOU)
-        ctx.save(); ctx.translate(x + shake, y - 44); ctx.rotate(this.aim);
-        ctx.fillStyle = '#c9a24a';
-        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(70, -34); ctx.lineTo(70, 34); ctx.lineTo(0, 10); ctx.fill();
-        ellipse(ctx, 70, 0, 8, 34, '#2b1d12');
-        ctx.restore();
-        // paper spewing out
-        if (this.awake) for (let i = 0; i < 3; i++) { const s = (time * 1.4 + i / 3) % 1; ctx.save(); ctx.translate(x - 70 + s * 20, y - 40 - s * 60); ctx.rotate(s * 6); ctx.fillStyle = '#efe4c8'; ctx.fillRect(-7, -5, 14, 10); ctx.restore(); }
-        // two Shades turning the cranks
-        for (const side of [-1, 1]) drawPerson(ctx, x + side * 100, y + 20, SHADE_LOOK, { facing: side > 0 ? Math.PI : 0, glowEyes: true, lift: Math.sin(time * 6 + side) * 3 });
+        ctx.globalAlpha = 1;
+        // two Shades turning cranks, one at each end
+        for (const side of [-1, 1]) drawPerson(ctx, x + side * 150, y + 30, SHADE_LOOK, { facing: side > 0 ? Math.PI : 0, glowEyes: true, lift: Math.sin(time * 6 + side) * 3 });
         this.drawFlash(ctx, 84, 50);
     }
 }
@@ -1238,7 +1347,7 @@ class RumorMill extends Monster {
 const WARE_AREA = {
     node: 'exit',
     map: 'tunnels',
-    look: 'hq',
+    look: 'old',          // (an old wooden warehouse: no flashing alarm lights)
 
     setup(game) {
         const L = game.level = new Level(WARE_1, WARE_THEME);
@@ -1254,6 +1363,7 @@ const WARE_AREA = {
 
     onEnter(game) {
         const pr = game.progress;
+        if (pr.done.warehouse && !pr.done.harbor && !pr.seen.rowedOut) { game.showBanner('WAREHOUSE 9', 'Back to the rowboat: the SEA DOOR (bottom)', 3); return; }
         if (pr.done.warehouse) { game.showBanner('WAREHOUSE 9', 'Quiet now. Just a LOT of paper.', 2.5); return; }
         if (!pr.seen.wareArrive) { pr.seen.wareArrive = true; game.save(); Dialog.start(STORY.wareArrive, () => game.showBanner('WAREHOUSE 9', 'Stop the typists to open the back room!', 3)); }
         else game.showBanner('WAREHOUSE 9', 'Stop the typists to open the back room!', 2.5);
@@ -1305,6 +1415,12 @@ const WARE_AREA = {
         }
         if (L.tileAt(p.x, p.y + 10) === 'X') {
             if (!game.bossDefeated && !pr.done.warehouse && game.bossFight) return;
+            // the way back: out the sea door in the rowboat (the front door is crawling with Shades)
+            if (pr.done.warehouse && !pr.done.harbor && !pr.seen.rowedOut) {
+                p.y -= 24; game.cinematic = true;
+                Dialog.start(STORY.rowOutGo, () => { game.cinematic = false; game.save(); Row.start(game, 'out'); });
+                return;
+            }
             game.save(); game.enterArea('harbor', 'warehouse'); return;
         }
     },

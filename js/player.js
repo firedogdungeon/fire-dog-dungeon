@@ -91,7 +91,8 @@ class Player {
             } else {
                 this.swingTime = w.swingTime;
                 this.swingCD = w.cooldown;
-                Sound.play(w === WEAPONS.hammer || w.heavy ? 'heavy' : 'swing');
+                Sound.play(w === WEAPONS.hammer || w.heavy ? 'heavy' : w.tech ? 'zap' : 'swing');
+                if (w.wave) timecutterWave(game, this);
             }
         }
         if (this.swingTime > 0) {
@@ -206,7 +207,7 @@ class Player {
             const eased = 1 - (1 - prog) * (1 - prog);
             a = this.swingAngle - w.arc / 2 + w.arc * eased;
             // the "swoosh"
-            ctx.strokeStyle = w.flames ? 'rgba(255,160,60,0.6)' : 'rgba(255,255,255,0.55)';
+            ctx.strokeStyle = w.flames ? 'rgba(255,160,60,0.6)' : w.tech ? 'rgba(40,170,255,0.85)' : 'rgba(255,255,255,0.55)';
             ctx.lineWidth = w.shake ? 14 : 9;
             ctx.lineCap = 'round';
             ctx.beginPath();

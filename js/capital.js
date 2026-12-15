@@ -155,12 +155,12 @@ function drawMegaCopCut(ctx, time) {
     ctx.fillStyle = '#121018'; ctx.fillRect(0, 0, W, 450);
     for (let i = 0; i < 8; i++) { ctx.fillStyle = '#1b1822'; ctx.fillRect(i * 130, 0, 40, 450); }
     // 9 Trillion: HUGE, dark, unfinished. A hole where its heart should be.
-    drawRobot(ctx, 640, 420, 1.9, { evil: true, color: '#1b1b22', hatch: true, eyes: '#3a2a4a' }, time);
+    drawNineTrillion(ctx, 740, 430, 1.15, { hatch: true, eyes: '#3a2a4a' }, time, -1);
     // cables from its chest... to MEGA-COP's
     ctx.strokeStyle = '#3a3a44'; ctx.lineWidth = 6;
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(640, 260 + i * 8); ctx.quadraticCurveTo(450, 380 + i * 10, 300, 330 + i * 6); ctx.stroke(); }
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(740, 290 + i * 8); ctx.quadraticCurveTo(450, 380 + i * 10, 300, 330 + i * 6); ctx.stroke(); }
     const pulse = (time * 0.7) % 1;
-    ctx.globalCompositeOperation = 'lighter'; circle(ctx, 300 + (640 - 300) * pulse, 330 - Math.sin(pulse * Math.PI) * 60, 6, 'rgba(255,140,40,0.8)'); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter'; circle(ctx, 300 + (740 - 300) * pulse, 330 - Math.sin(pulse * Math.PI) * 60, 6, 'rgba(255,140,40,0.8)'); ctx.globalCompositeOperation = 'source-over';
     // MEGA-COP, lying on the table
     rrect(ctx, 120, 360, 360, 30, 6, '#4a4a54');
     ctx.save(); ctx.translate(300, 350); ctx.rotate(-Math.PI / 2);
@@ -363,7 +363,6 @@ const FACTORY_THEME = {
         }
         // the cables from every clamp up to the table
         if ((t === 'n' || t === 'm') && L.tile(tx - 1, ty) !== t && L.tile(tx, ty - 1) !== t) {
-            if (t === 'n') drawRobot(ctx, px + 3.5 * TILE, py + 6 * TILE, 1.45, { evil: true, color: '#1b1b22', hatch: !game.nineAwake, core: game.nineAwake ? 0.8 : 0, eyes: game.nineAwake ? '#c77dff' : '#2a2a34' }, time);
             if (t === 'm') {
                 rrect(ctx, px - 6, py + 30, 5 * TILE + 12, 36, 6, '#4a4a54');
                 if (!game.megaFreed) { ctx.save(); ctx.translate(px + 2.5 * TILE, py + 34); ctx.rotate(-Math.PI / 2); drawRobot(ctx, 0, 0, 0.55, { core: 0.3 + Math.sin(time * 2) * 0.1, eyes: '#4a7aa0' }, time); ctx.restore(); }
@@ -474,6 +473,9 @@ const FACTORY_AREA = {
         });
     },
     drawGround(ctx, game) {
+        // 9 TRILLION, asleep in the middle of the hall (drawn here, not with the floor tiles, so it never pops in and out)
+        const L = game.level, n = L._nine !== undefined ? L._nine : (L._nine = findTiles(L, 'n')[0] || null);
+        if (n) drawNineTrillion(ctx, (n.tx + 3.5) * TILE, (n.ty + 6) * TILE, 1.0, { hatch: !game.nineAwake, core: game.nineAwake ? 0.8 : 0, eyes: game.nineAwake ? '#c77dff' : '#2a2a34' }, game.time, -1);
         if (game.megaSeen) return;
         for (const [x, y] of [[5, 17.5], [9, 17.5], [13, 17.5], [17, 17.5], [21, 17], [24, 17], [28, 17], [32, 17]]) drawGroundArrow(ctx, x * TILE, y * TILE, 0, game.time, '127,211,255');
     },
@@ -619,6 +621,44 @@ class MechPlayer extends Player {
     }
 }
 
+// ------------------------------------------------------------
+// HOW 9 TRILLION LOOKS (Raf's drawing): a giant four-legged walker.
+// A long ribbed back, four striped legs with claw feet, THREE towers
+// on top (the middle one is its face), and a big barbed lance on the
+// front. Dark steel, purple lights.
+//   (x, y) = where its feet touch the ground.   dir = 1 faces right, -1 left
+//   o: core (0-1), eyes (color), step (-1..1 walking), tilt, hatch (unfinished)
+function drawNineTrillion(ctx, x, y, s, o = {}, time = 0, dir = 1) {
+    // RAF'S DRAWING of 9 Trillion (js/raf_art.js), in the game's dark metal. His picture faces LEFT,
+    // so it flips to face whichever way the boss is facing (dir 1 = right).
+    const eye = o.eyes || '#c77dff', hatch = o.hatch, step = o.step || 0;
+    ellipse(ctx, x, y + 4 * s, 130 * s, 20 * s, 'rgba(0,0,0,0.4)');
+    ctx.save();
+    ctx.translate(x, y - Math.abs(step) * 5 * s); ctx.rotate(o.tilt || 0);
+    const u = 0.162 * s;
+    ctx.scale(-dir * u, u); ctx.translate(-760, -1890);            // (now we're in Raf's paper pixels, feet at the bottom)
+    if (!drawRafArt(ctx, 'nine', 0, 0, 1, 0, 0)) { ctx.restore(); return; }
+    // his three crossed rods are the MISSILES: red noses on the ends
+    for (const [tx, ty, bx, by] of [[40, 905, 370, 975], [40, 1145, 350, 1165], [25, 1490, 370, 1370]]) {
+        const a = Math.atan2(ty - by, tx - bx);
+        ctx.save(); ctx.translate(tx, ty); ctx.rotate(a);
+        ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-6, -26); ctx.lineTo(60, 0); ctx.lineTo(-6, 26); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ff6f5e'; ctx.fillRect(-6, -26, 14, 52);
+        ctx.restore();
+    }
+    // the eyes (Raf's little marks on the middle tower) glow purple... unless it's asleep
+    ctx.globalCompositeOperation = 'lighter';
+    for (const [ex, ey] of [[1002, 490], [1032, 486]]) {
+        if (!hatch) circle(ctx, ex, ey, 34 + Math.sin(time * 6) * 4, eye + '55');
+        circle(ctx, ex, ey, 15, hatch ? '#3a2a4a' : eye);
+    }
+    // the core: the little dome between the towers
+    const c = hatch ? 0 : (o.core || 0.25);
+    if (c > 0) { circle(ctx, 840, 718, 46 + Math.sin(time * 20) * 6, `rgba(200,120,255,${0.45 * c})`); circle(ctx, 840, 718, 20, `rgba(230,200,255,${0.6 * c})`); }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+}
+
 // PROJECT 9 TRILLION - half-powered, and VERY angry about it
 //   STOMP    - a big red ring. Get out!
 //   MISSILES - red circles on the ground. Don't stand in them.
@@ -661,8 +701,8 @@ class NineTrillion extends Monster {
             case 'laserWarn': if (this.timer <= 0) { this.state = 'laser'; this.timer = 1.6; Sound.play('laser'); } break;
             case 'laser': {
                 this.beamA += this.beamDir * dt * 1.5;
-                const len = rayLength(game.level, this.x, this.y - 100, this.beamA, 700), end = { x: this.x + Math.cos(this.beamA) * len, y: this.y - 100 + Math.sin(this.beamA) * len };
-                if (distToSegment(p, { x: this.x, y: this.y - 100 }, end) < p.r + 8) p.hurt(2, this.x, this.y, game);
+                const len = rayLength(game.level, this.x, this.y - 204, this.beamA, 700), end = { x: this.x + Math.cos(this.beamA) * len, y: this.y - 204 + Math.sin(this.beamA) * len };
+                if (distToSegment(p, { x: this.x, y: this.y - 204 }, end) < p.r + 8) p.hurt(2, this.x, this.y, game);
                 if (this.timer <= 0) { this.state = 'walk'; this.cd = rand(1.4, 2) * fast; }
                 break;
             }
@@ -675,13 +715,13 @@ class NineTrillion extends Monster {
     }
     draw(ctx, time) {
         if (this.state === 'laserWarn' || this.state === 'laser') {
-            const len = this.state === 'laser' ? rayLength(game.level, this.x, this.y - 100, this.beamA, 700) : 700;
+            const len = this.state === 'laser' ? rayLength(game.level, this.x, this.y - 204, this.beamA, 700) : 700;
             ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = this.state === 'laser' ? 'rgba(200,120,255,0.9)' : `rgba(200,120,255,${0.15 + Math.sin(time * 25) * 0.1})`; ctx.lineWidth = this.state === 'laser' ? 16 : 3; ctx.lineCap = 'round';
-            ctx.beginPath(); ctx.moveTo(this.x, this.y - 100); ctx.lineTo(this.x + Math.cos(this.beamA) * len, this.y - 100 + Math.sin(this.beamA) * len); ctx.stroke(); ctx.restore();
+            ctx.beginPath(); ctx.moveTo(this.x, this.y - 204); ctx.lineTo(this.x + Math.cos(this.beamA) * len, this.y - 204 + Math.sin(this.beamA) * len); ctx.stroke(); ctx.restore();
         }
-        drawRobot(ctx, this.x, this.y + 20, 1.25, { evil: true, color: '#1b1b22', core: this.broken ? 0 : 0.5 + Math.sin(time * 8) * 0.3, eyes: this.broken ? '#2a2a34' : '#c77dff', step: this.state === 'walk' ? Math.sin(this.walkT * 4) : 0, tilt: this.broken ? 0.25 : 0 }, time);
-        if (!this.broken) outlinedText(ctx, '9 TRILLION', this.x, this.y - 245, 13, '#c77dff');
-        if (this.state === 'stompWarn' || this.state === 'laserWarn') outlinedText(ctx, '!', this.x, this.y - 230, 34, '#ff5e3a');
+        drawNineTrillion(ctx, this.x, this.y + 20, 0.9, { core: this.broken ? 0 : 0.5 + Math.sin(time * 8) * 0.3, eyes: this.broken ? '#2a2a34' : '#c77dff', step: this.state === 'walk' ? Math.sin(this.walkT * 4) : 0, tilt: this.broken ? 0.18 : 0 }, time, Math.cos(this.facing) < 0 ? -1 : 1);
+        if (!this.broken) outlinedText(ctx, '9 TRILLION', this.x, this.y - 292, 13, '#c77dff');
+        if (this.state === 'stompWarn' || this.state === 'laserWarn') outlinedText(ctx, '!', this.x, this.y - 314, 34, '#ff5e3a');
         this.drawFlash(ctx, 60, 90);
     }
 }

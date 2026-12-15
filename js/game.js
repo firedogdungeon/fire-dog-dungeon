@@ -39,6 +39,7 @@ function freshProgress() {
         rested: 0,            // 1 = you slept at an inn: +1 bonus heart until you get toasted
         wideCheck: null,      // your checkpoint in the Wide Open ('camp' or 'inn')
         mountCheck: null,     // your checkpoint on the mountain ('spring', 'hollow' or 'base')
+        carryHobbes: false,   // carrying Calvin's cat Hobbes? (Clockville)
         carryBunny: false,    // carrying Benny's bunny Fluffernutter? (she rides on Sparky too!)
         skiBest: 0,           // your best time on the Fire-Ski Run (in seconds)
         mushrooms: 0,         // mushrooms you picked (cook 3 at a campfire = 1 Homemade Soup)
@@ -174,7 +175,7 @@ const game = {
     rememberSpot() {
         const pr = this.progress;
         if (this.state === 'ski') { pr.resume = { area: 'mountain', entry: 'summit' }; return; }
-        if (this.state === 'row') { pr.resume = { area: 'harbor', entry: 'warehouse' }; return; }
+        if (this.state === 'row') { pr.resume = Row.mode === 'out' ? { area: 'warehouse', entry: null } : { area: 'harbor', entry: 'warehouse' }; return; }
         if (this.state === 'putt') { pr.resume = { area: 'resort', entry: 'coast' }; return; }
         if (this.state === 'kayak') { pr.resume = { area: 'resort', entry: 'beach' }; return; }
         if (this.state === 'rootrun') { pr.resume = { area: 'granny', entry: 'home' }; return; }
@@ -218,7 +219,7 @@ const game = {
         this.progress.mapId = this.area.map || 'surface';
         this.enemies = []; this.pickups = []; this.shots = []; this.npcs = [];
         this.hazards = null; this.checkpoint = null; this.banner = null; this.prompt = null;
-        this.cinematic = false;
+        this.cinematic = false; this.bossFight = false; this.weirdFight = false; this.weird = null; this.boss2 = null;
         this.campCheckpoint = null; this.scare = null; this.bribes = 0;
         this.jupiterRevived = false;     // Jupiter's WAKE-UP SPELL works once per place
         this.docRevived = false;         // ...and so does Doc's WAKE-UP TONIC
@@ -761,6 +762,7 @@ const game = {
             default:       this.drawWorld(); break;
         }
         if (this.state === 'play' && !this.cutPic && !this.truthPic) { const mp = momentForLine(); if (mp) mp(ctx, this.time); }      // SHOW IT HAPPENING
+        if (this.notePic && Dialog.active) this.notePic(ctx, t);                // a grey envelope from Box 9 (post.js)
         if (!Dialog.active) Panel.draw(ctx, t);
         Dialog.draw(ctx, t);
         Choice.draw(ctx, t);
@@ -812,7 +814,7 @@ const game = {
         else if (A.look === 'hq') this.drawAlarm();
         else if (A.look === 'jail') this.drawJailLights();
         else this.drawVignette();
-        const inCut = this.cutaway || ((this.cutPic || this.truthPic || momentForLine()) && Dialog.active);
+        const inCut = this.cutaway || ((this.cutPic || this.truthPic || this.notePic || momentForLine()) && Dialog.active);
         if (!this.flashback && !inCut) {          // (no buttons and health bars during a flashback or a picture scene)
             if (!A.noHud) this.drawHUD();               // (some places draw their OWN, like when you drive MEGA-COP)
             if (A.drawHud) A.drawHud(ctx, this);

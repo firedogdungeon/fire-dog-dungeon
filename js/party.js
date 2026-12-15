@@ -393,6 +393,7 @@ class JupiterAlly extends Ally {
             FloatText.add(this.x, this.y - 50, say, '#ffb3f0', 20);
             Sound.play('squeak');
             for (const e of hits) { e.stunT = (e.isBoss || e.isMiniBoss) ? 1 : 2.5; sparkleBurst(e.x, e.y - 20, pick(cols), 8); }
+            game.spellHit = 'beam'; for (const e of hits) if (e instanceof StitchesBoss) e.takeHit(T.beamDamage, a, 100, game); game.spellHit = false;     // (even a misfire is kind magic: it stings a ghost)
             for (let i = 0; i < 40; i++) {
                 const k = Math.random() * 520;
                 Particles.add({ x: this.x + Math.cos(a) * k, y: this.y - 10 + Math.sin(a) * k, vx: rand(-60, 60), vy: rand(-90, 10), life: 1.2, size: 5, color: pick(cols), drag: 1 });
@@ -401,7 +402,7 @@ class JupiterAlly extends Ally {
             this.misfireCols = null;
             FloatText.add(this.x, this.y - 50, 'MOONBEAM!', '#d8b4ff', 22);
             Sound.play('laser');
-            for (const e of hits) e.takeHit(T.beamDamage, a, 260, game);
+            game.spellHit = 'beam'; for (const e of hits) e.takeHit(T.beamDamage, a, 260, game); game.spellHit = false;
         }
     }
 

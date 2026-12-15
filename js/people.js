@@ -15,6 +15,13 @@ function drawPerson(ctx, x, y, look, o = {}) {
     if (look.grown && !o._grown) {          // a grown-up: the same person, just bigger
         ctx.save(); ctx.translate(x, y + 13); ctx.scale(1.18, 1.18); drawPerson(ctx, 0, -13, look, { ...o, _grown: true }); ctx.restore(); return;
     }
+    if (look.art && rafArtReady(look.art)) {         // drawn straight from one of RAF'S DRAWINGS (js/raf_art.js)
+        const st = o.moving ? Math.abs(Math.sin((o.walkT || 0) * 14)) : 0;
+        if (!o.noShadow) ellipse(ctx, x, y + 13, 15, 5, 'rgba(0,0,0,0.35)');
+        const [w, h] = RAF_ART_SIZE[look.art], u = (look.artH || 64) / h;
+        drawRafArt(ctx, look.art, x, y + 13 - st * 2 + (o.lift || 0), u, w / 2, h);
+        return;
+    }
     const facing = o.facing === undefined ? Math.PI / 2 : o.facing;
     const step = o.moving ? Math.sin((o.walkT || 0) * 14) : 0;
     const bob = -Math.abs(step) * 2 + (o.lift || 0);
@@ -88,6 +95,10 @@ function drawPerson(ctx, x, y, look, o = {}) {
             ctx.fillStyle = '#222';
             for (let i = 0; i < 3; i++) ctx.fillRect(x - 10, by + 3 + i * 4.5, 20, 2);
             break;
+        case 'stripes2':      // a striped shirt: Extra-color stripes on the Outfit color
+            ctx.fillStyle = accent;
+            for (let i = 0; i < 3; i++) ctx.fillRect(x - 10, by + 2 + i * 5, 20, 2.4);
+            break;
         case 'apron':
             rrect(ctx, x - 7, by + 2, 14, 15, 3, '#f2efe6');
             break;
@@ -105,6 +116,7 @@ function drawPerson(ctx, x, y, look, o = {}) {
     const hy = y - 20 + bob;
     if (look.hat === 'hood' && !away) circle(ctx, x, hy + 1, 14, shadeColor(shirt, -20));
     if (look.hairStyle === 'ponytail' && !away) ellipse(ctx, x + 12, hy + 5, 4, 8, look.hair);
+    if (look.bigEars) { for (const sd of [-1, 1]) { circle(ctx, x + sd * 11.5, hy + 1, 5, shadeColor(look.skin, -18)); circle(ctx, x + sd * 11.5, hy + 1, 3.6, look.skin); circle(ctx, x + sd * 11.8, hy + 1.5, 1.6, shadeColor(look.skin, -40)); } }
     circle(ctx, x, hy, 11, look.skin);
     if (!away) {
         const ex = fx * 3.5, ey = Math.max(0, fy) * 2;
@@ -126,6 +138,7 @@ function drawPerson(ctx, x, y, look, o = {}) {
         }
         if (look.sunglasses) { rrect(ctx, x - 8 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); rrect(ctx, x + 1 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); }
         if (look.beard) { ctx.fillStyle = look.beard; ctx.beginPath(); ctx.moveTo(x - 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.quadraticCurveTo(x - 9 + ex, hy + 15 + ey, x + ex, hy + 16 + ey); ctx.quadraticCurveTo(x + 9 + ex, hy + 15 + ey, x + 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.quadraticCurveTo(x + ex, hy + 9 + ey, x - 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.fill(); rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.beard); }
+        if (look.shout) { ellipse(ctx, x + ex, hy + 8.5 + ey, 4.2, 3, '#3a1414'); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3 + ex, hy + 6.2 + ey, 6, 1.2); ellipse(ctx, x + ex, hy + 10 + ey, 2.2, 1.2, '#e86a7a'); }
         if (look.mustache) rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.mustache);
         if (look.mask) {
             ctx.fillStyle = look.mask;
@@ -183,6 +196,22 @@ function drawHairStyle(ctx, x, hy, look, away) {
         ctx.beginPath(); ctx.moveTo(x + 3, hy - 12); ctx.lineTo(x + 15, hy - 29); ctx.stroke();
         circle(ctx, x - 14, hy - 30, 1.8, '#e04a6a'); circle(ctx, x + 15, hy - 29, 1.8, '#e04a6a');
         circle(ctx, x + 11, hy - 23, 3.6, '#e04a6a'); circle(ctx, x + 10, hy - 24, 1.2, '#ff8fa8');
+        return;
+    }
+    if (s === 'spiky') {
+        // a wild crown of SPIKES all the way round (Mr. Clockrete, as Raf drew him)
+        const lo = shadeColor(look.hair, -25);
+        const spikes = [[-13, 2, -20, -6], [-12, -5, -17, -17], [-8, -9, -9, -25], [-2, -11, -1, -28], [4, -10, 8, -27], [9, -8, 15, -21], [12, -3, 21, -10], [13, 3, 20, 0]];
+        for (const pass of [0, 1]) {
+            ctx.fillStyle = pass ? look.hair : lo;
+            for (const [bx, byy, tx2, ty2] of spikes) {
+                const g = pass ? 0 : 1.2;
+                ctx.beginPath(); ctx.moveTo(x + bx - 4 - g, hy + byy + 2); ctx.lineTo(x + tx2 * (1 + g * 0.04), hy + ty2 - g); ctx.lineTo(x + bx + 4 + g, hy + byy - 1); ctx.closePath(); ctx.fill();
+            }
+        }
+        ctx.fillStyle = look.hair;
+        ctx.beginPath(); ctx.arc(x, hy - 1, 12, Math.PI, 0); ctx.fill();
+        if (away) circle(ctx, x, hy + 1, 11, look.hair);
         return;
     }
     if (s === 'mohawk') {
@@ -350,7 +379,9 @@ class Shot {
         } else {
             for (const e of game.enemies) {
                 if (!isHostile(e) || dist(this, e) > e.r + this.r) continue;
+                game.spellHit = this.kind === 'orb' && this.color === '#d8b4ff' ? 'orb' : false;      // (Jupiter's sparkle spells)
                 e.takeHit(this.damage, this.angle, 120, game);
+                game.spellHit = false;
                 this.dead = true;
                 sparkleBurst(this.x, this.y, this.color, 5);
                 break;
@@ -358,8 +389,46 @@ class Shot {
         }
     }
     draw(ctx) {
+        if (this.kind === 'tear') {      // a POISON TEAR (Crybaby): a green drop, falling the way it flies
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle - Math.PI / 2);
+            ctx.globalCompositeOperation = 'lighter'; circle(ctx, 0, 0, 11, 'rgba(140,255,90,0.25)'); ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#7ee05a'; ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(7, 2, 0, 7); ctx.quadraticCurveTo(-7, 2, 0, -11); ctx.fill();
+            circle(ctx, -2, 0, 2, '#d8ffc0'); ctx.restore(); return;
+        }
+        if (this.kind === 'tooth') {     // a big flat tooth (Weird Head spits them!)
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.t * 12);
+            rrect(ctx, -6, -8, 12, 16, 3, '#fff6dc'); ctx.strokeStyle = '#2b1d12'; ctx.lineWidth = 1.5; ctx.strokeRect(-6, -8, 12, 16); ctx.restore(); return;
+        }
+        if (this.kind === 'feather') {   // one of Squawk's feathers, thrown like a dart
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+            ctx.fillStyle = '#f2a93b'; ctx.beginPath(); ctx.ellipse(0, 0, 13, 4, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#4a2410'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(13, 0); ctx.stroke(); ctx.restore(); return;
+        }
+        if (this.kind === 'spike') {     // a fin spike (Fish)
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+            ctx.fillStyle = '#2a6a7a'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-10, -6); ctx.lineTo(-6, 0); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#9be0d0'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore(); return;
+        }
         if (this.kind === 'word') {      // a big shouted word flying at you
             outlinedText(ctx, this.text, this.x, this.y, 18 + Math.sin(this.t * 14) * 2, '#ffe066');
+            return;
+        }
+        if (this.kind === 'cutwave') {   // the Timecutter's wave of blue light: a glowing crescent
+            const k = Math.min(1, this.life / 0.2);
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+            ctx.strokeStyle = `rgba(30,150,255,${0.8 * k})`; ctx.lineWidth = 12; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.arc(-14, 0, 22, -1.1, 1.1); ctx.stroke();
+            ctx.strokeStyle = `rgba(255,255,255,${0.9 * k})`; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(-14, 0, 22, -0.9, 0.9); ctx.stroke();
+            ctx.restore();
+            return;
+        }
+        if (this.kind === 'needle') {    // a big sewing needle (Stitches!), trailing a bit of thread
+            ctx.save(); ctx.translate(this.x, this.y); ctx.rotate(this.angle);
+            ctx.strokeStyle = '#b48cff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-24, Math.sin(this.t * 20) * 5, -34, 0); ctx.stroke();
+            ctx.fillStyle = '#dfe6ee'; ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-12, -2.5); ctx.lineTo(-12, 2.5); ctx.closePath(); ctx.fill();
+            ctx.strokeStyle = '#6a7488'; ctx.lineWidth = 1; ctx.strokeRect(-11, -1.5, 5, 3);
+            ctx.restore();
             return;
         }
         if (this.kind === 'slime') {     // a glob of green slime

@@ -1315,7 +1315,7 @@ const HOME_THEME = {
         if (t === 'g' && v % 9 === 0) { circle(ctx, px + 14, py + 18, 3, pick2(v, ['#ffffff', '#ffe066', '#ff8fa3'])); }
         if (t === '=') { ctx.fillStyle = '#c9b89a'; ctx.fillRect(px, py, TILE, TILE); if (v % 4 === 0) { ctx.fillStyle = '#b8a888'; ctx.fillRect(px + 8, py + 10, 10, 6); } }
         if (t === 'p') { ctx.fillStyle = '#a07a52'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#8a6a44'; for (let i = 0; i < 4; i++) ctx.fillRect(px, py + i * 12, TILE, 2); }
-        if (t === 'o') { circle(ctx, px + 24, py + 24, 18, '#5a5a64'); circle(ctx, px + 24, py + 24, 12, '#3a3a44'); ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 24, py + 24, 18, 0, 7); ctx.stroke(); }   // an open hatch
+        if (t === 'o') { circle(ctx, px + 24, py + 24, 18, '#5a5a64'); circle(ctx, px + 24, py + 24, 12, '#3a3a44'); ctx.strokeStyle = '#8a8a94'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(px + 24, py + 24, 18, 0, 7); ctx.stroke(); if (game.progress.done.ending) outlinedText(ctx, '↓ WIDE OPEN', px + 24, py - 6, 10, '#b6ff9e'); }   // an open hatch (after the ending: the way back down)
         if (t === 'q' || t === 'w') { ctx.fillStyle = '#d8d0c0'; ctx.fillRect(px, py, TILE, TILE); ctx.strokeStyle = '#c0b8a8'; ctx.lineWidth = 2; ctx.strokeRect(px + 1, py + 1, TILE / 2 - 2, TILE / 2 - 2); ctx.strokeRect(px + TILE / 2 + 1, py + TILE / 2 + 1, TILE / 2 - 2, TILE / 2 - 2); }
         if (t === 'w') {          // the town fountain (running again!)
             circle(ctx, px + 24, py + 26, 23, '#a8a090'); circle(ctx, px + 24, py + 26, 18, '#5ab4e6');
@@ -1443,6 +1443,7 @@ const HOME_AREA = {
             if (m.kind === 'n') { game.nora = new NPC(m.x, m.y, 'bunnygirl'); game.npcs.push(game.nora); }
             if (HOME_FOLKS[m.kind]) { const F = HOME_FOLKS[m.kind], n = new NPC(m.x, m.y, F[0]); n.lines = pr.done.ending ? F[2] : F[1]; n.home = { x: m.x, y: m.y }; game.npcs.push(n); game.folks.push(n); if (m.kind === 'E' || m.kind === 'I') n.wander = true; if (m.kind === '2') { game.dustin = n; n.route = []; n.r = 26; n.draw = function (ctx, time) { drawMailTruck(ctx, this.x, this.y, Math.cos(this.facing) < 0 ? -1 : 1, time, this.moving, this.look); }; } if (m.kind === '7') game.chalkSpot = { x: m.x + TILE * 0.5, y: m.y + TILE }; if (m.kind === '9') game.bowlSpot = { x: m.x + TILE * 0.9, y: m.y + 8 }; }
         }
+        game.hatches = findTiles(L, 'o').map((h) => ({ x: (h.tx + 0.5) * TILE, y: (h.ty + 0.5) * TILE }));
         game.mailboxes = findTiles(L, 'x').map((m) => ({ x: (m.tx + 0.5) * TILE, y: (m.ty + 0.5) * TILE, mine: m.tx === 19 && m.ty === 5, up: (m.tx + m.ty) % 3 === 0 }));
         game.myMailbox = game.mailboxes.find((m) => m.mine); game.myMailbox.up = true;
         game.mailRoute = [...game.mailboxes].sort((a, b) => a.y - b.y || a.x - b.x); game.mailStop = 0; game.flyMail = null;
@@ -1516,6 +1517,16 @@ const HOME_AREA = {
         }
         if (game.drone) game.drone.t += dt;
         if (game.mower) { const m = game.mower; if (dist(m, p) > 45) { m.x += m.dir * 40 * dt; if (m.x > 42 * TILE || m.x < 2 * TILE) m.dir *= -1; } }
+        if (pr.done.ending) {
+            // the open HATCHES: climb back down to the Wide Open (the whole world is still there to explore)
+            for (const h of game.hatches || []) {
+                if (dist(p, h) > 70) continue;
+                game.prompt = { x: h.x, y: h.y - 46, text: 'ENTER = climb down to the Wide Open' };
+                if (Input.hit('enter')) { game.save(); Sound.play('whoosh'); game.enterArea('wideopen', 'camp'); game.showBanner('THE WIDE OPEN', 'Explore anywhere! (T = back up home)', 3.5); }
+                return;
+            }
+            if (Input.hit('t') && !game.cinematic && !Dialog.active) { game.save(); Sound.play('whoosh'); game.enterArea('wideopen', 'camp'); game.showBanner('FAST TRAVEL', 'The Wide Open! (T = back up home)', 3); return; }
+        }
         for (const n of game.folks) if (dist(n, p) < 80) { game.prompt = { x: n.x, y: n.y - 52, text: 'ENTER = talk' }; if (Input.hit('enter')) { n.walkTo = null; n.moving = false; Dialog.start(n.lines); } return; }
         if (game.myMailbox && dist(p, game.myMailbox) < 75) { game.prompt = { x: game.myMailbox.x, y: game.myMailbox.y - 50, text: 'ENTER = check your mail' }; if (Input.hit('enter')) Dialog.start(pr.done.ending ? HOME_MAILBOX.after : HOME_MAILBOX.before); return; }
         if (dist(p, game.board) < 85) { game.prompt = { x: game.board.x, y: game.board.y - 50, text: 'ENTER = look at the drawings' }; if (Input.hit('enter')) Dialog.start(pr.done.ending ? HOME_BOARD.after : HOME_BOARD.before); return; }
@@ -1597,7 +1608,7 @@ const HOME_AREA = {
     cameraTarget(game) { const L = game.level, p = game.player; return { x: clamp(p.x - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(p.y - VIEW_H / 2, 0, L.h * TILE - VIEW_H) }; },
     goal(game) {
         const pr = game.progress;
-        if (pr.done.ending) return 'Home. (Thanks for playing!)';
+        if (pr.done.ending) return 'Home! Explore anywhere: an open HATCH (or T) goes down to the Wide Open';
         return pr.seen.grannyHome ? 'GO HOME (up the street) and get some sleep' : 'Find GRANNY (by the hatch)';
     },
     drawHud(ctx, game) { if (!game.progress.seen.grannyHome && game.granny && !game.cinematic) drawPointer(ctx, game, game.granny, 'Granny', '#ffb3f0'); },
@@ -1614,10 +1625,22 @@ const Credits = {
             ['THE PARTY', 22, '#9be7ff'], [`${game.progress.name}, the hero`, 18], [`${SETTINGS.dogName}, the fire dog (who took the long way)`, 18], ['Officer Dana', 18], [`${SETTINGS.lizardName}, the slimiest friend`, 18], ['Jupiter, sorceress (graduated)', 18], ['Doc, scientist (and maybe a little magic)', 18], ['President Grandly, gymnast', 18], ['', 20],
             ['AND', 22, '#9be7ff'], ['MEGA-COP 9000 (it was always burning)', 18], ['MINICOP 9000', 18], ['Granny, and Nora, and Clover', 18], ['Mossbeard ......... (he\'s still saying hi)', 18], ['Cap\'n Barnacle, Mr. Clockrete, Rosie, Marisol', 18], ['Chief Brickley, Warden Knuckles, Vice President Vale', 18], ['and Gideon, learning to help', 18], ['', 20],
             ['A GAME BY', 22, '#9be7ff'], ['RAFI', 34, '#ffe066'], ['with assistance from Nora and Dad', 18], ['', 20],
-            ['THANKS FOR PLAYING!', 30, '#ffb347'], ['', 10], ['ENTER = back home (old Sparky is waiting)', 16, '#b6ff9e'],
+            ['THANKS FOR PLAYING!', 30, '#ffb347'], ['', 10], ['ENTER = what now? (keep exploring, or start a new game)', 16, '#b6ff9e'],
         ];
     },
-    update(dt, game) { this.t += dt; if (this.t > 4 && Input.hit('enter', ' ')) { game.enterArea('home'); } },
+    update(dt, game) { this.t += dt; if (this.t > 4 && Input.hit('enter', ' ')) this.whatNow(game); },
+    // YOU BEAT THE GAME! Keep exploring the whole open world... or start over from the beginning.
+    whatNow(game) {
+        const explore = () => { game.enterArea('home'); game.showBanner('KEEP EXPLORING!', 'Climb down an open HATCH (or press T) to get to the Wide Open.', 5); };
+        Choice.open('YOU BEAT THE GAME! What now?', [
+            { label: 'KEEP EXPLORING (the whole world is still out there!)', fn: explore },
+            { label: 'START A NEW GAME', fn: () => Choice.open('Start over from the very beginning? (This finished game gets erased.)', [
+                { label: 'No, keep exploring', fn: explore },
+                { label: 'YES, start a new game', fn: () => game.newGame() },
+            ]) },
+        ]);
+        Sound.play('select');
+    },
     draw(ctx, game) {
         ctx.fillStyle = '#0a0a18'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
         for (let i = 0; i < 80; i++) circle(ctx, (i * 137) % VIEW_W, (i * 251) % VIEW_H, (i % 3) * 0.6 + 0.6, `rgba(255,255,255,${0.4 + Math.sin(this.t * 2 + i) * 0.3})`);

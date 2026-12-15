@@ -290,7 +290,7 @@ const WIDE_THEME = {
         outlinedText(ctx, 'POST OFFICE', px + 72, py + 12, 12, '#ffd23f');
         // the wall of P.O. boxes
         rrect(ctx, px + 10, py + 38, 56, 58, 3, '#3a2a1a');
-        const pr = game.progress, waiting = pr && (WorldMap.newLetter(pr) || (pr.seen.carePackage && pr.soup < 3));
+        const pr = game.progress, waiting = postWaiting(pr);
         for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
             const bx = px + 13 + c * 17.5, by = py + 41 + r * 13.5, ours = r === 2 && c === 2;      // (Box 9!)
             rrect(ctx, bx, by, 15, 11, 2, ours ? '#e8c050' : '#a8844a');
@@ -780,6 +780,7 @@ const WIDE_AREA = {
         if (key === 'hush') return { x: 117.5 * TILE, y: 22.5 * TILE };
         if (key === 'club') return { x: 112 * TILE, y: 31.5 * TILE };
         if (key === 'lake') return { x: (LAKE_LAND[0] + 0.5) * TILE, y: (LAKE_LAND[1] + 0.5) * TILE };
+        if (key === 'stitches') return { x: (STITCH_HOLE[0] + 0.5) * TILE, y: (STITCH_HOLE[1] + 1.7) * TILE };
         if (key === 'reaper') return { x: (REAPER_CRACK[0] + 0.5) * TILE, y: (REAPER_CRACK[1] + 1.8) * TILE };
         return null;
     },
@@ -823,7 +824,7 @@ const WIDE_AREA = {
             if (who) {
                 const n = new NPC(m.x, m.y, who); game.npcs.push(n);
                 if (who === 'pell') {
-                    n.mark = () => !!WorldMap.newLetter(game.progress) || (game.progress.seen.carePackage && game.progress.soup < 3);   // a letter (or soup) is waiting!
+                    n.mark = () => postWaiting(game.progress);   // a letter (or soup) is waiting!
                     // after the mountain, Dustin's route ends HERE (at the post office)
                     if (pr.seen.clockRumor) { const d = new NPC(89.5 * TILE, 33.5 * TILE, 'dustin'); d.mark = () => !game.progress.seen[this.dustinStage(game.progress)]; game.npcs.push(d); }
                 }
@@ -949,7 +950,7 @@ const WIDE_AREA = {
             if (pr.seen.lakeCamp && !pr.done.granny) { WorldMap.rushToGranny(game); return; }      // SAVE GRANNY!
             pr.mapId = 'surface'; pr.mapNode = 'home';
             game.goToMap();
-            game.showBanner('FAST TRAVEL', 'The Underground Home! (T = back to the Wide Open)', 3);
+            game.showBanner('FAST TRAVEL', pr.done.ending ? 'Home! (T = back to the Wide Open)' : 'The Underground Home! (T = back to the Wide Open)', 3);
             return;
         }
         this.handleTalk(game);
@@ -982,6 +983,16 @@ const WIDE_AREA = {
             if (pr.posters.includes(s.id) || !near({ x: s.x, y: s.y + TILE * 0.6 }, 70)) continue;
             game.prompt = { x: s.x, y: s.y + 50, text: 'ENTER = tear down the poster!' };
             if (Input.hit('enter')) this.tearPoster(game, s);
+            return;
+        }
+        // the SEWN-SHUT hole up in the north-west nook (Stitches...)
+        const sh = { x: (STITCH_HOLE[0] + 0.5) * TILE, y: (STITCH_HOLE[1] + 0.8) * TILE };
+        if (near(sh, 75)) {
+            game.prompt = { x: sh.x, y: sh.y + 110, text: pr.done.stitches ? 'ENTER = visit Stitches' : 'ENTER = cut the stitches and squeeze in...' };
+            if (Input.hit('enter')) {
+                if (!pr.seen.stitchDoor) { pr.seen.stitchDoor = true; game.save(); Dialog.start(STORY.stitchDoor, () => { Sound.play('yoink'); game.enterArea('stitches'); }); }
+                else { game.save(); game.enterArea('stitches'); }
+            }
             return;
         }
         // the COLD crack in the far corner of the forest (the Grim Reaper...)
@@ -1140,6 +1151,7 @@ const WIDE_AREA = {
                 Dialog.start([...STORY.pellLetter, ...lines], () => { pr.seen[L.story] = true; if (L.soup || L.story === 'grannyNoteMountain') { pr.soup = Math.max(pr.soup, 3); Sound.play('heart'); } game.save(); });
                 return;
             }
+            if (deliverHolpidNote(game, 'pell')) return;
             if (pr.seen.carePackage && pr.soup < 3) { Dialog.start(STORY.pellSoup, () => { pr.soup = 3; game.save(); Sound.play('heart'); }); return; }
         }
         switch (n.who) {
@@ -1419,6 +1431,7 @@ const WIDE_AREA = {
     drawAbove(ctx, game) {
         // the Pallino Club's door (plain wood, a little sliding slot, a red & green ball painted VERY small)
         { const x = 113 * TILE, y = 31 * TILE; rrect(ctx, x + 4, y + 2, TILE - 8, TILE - 2, 4, '#5a3a24'); ctx.fillStyle = '#2a1a10'; ctx.fillRect(x + 14, y + 12, 20, 5); circle(ctx, x + 34, y + 30, 2.5, '#c9a24a'); circle(ctx, x + 18, y + 38, 2.5, '#d83a3a'); circle(ctx, x + 26, y + 38, 2.5, '#2f9a46'); }
+        drawStitchHole(ctx, game);
         // the Grim Reaper's crack: a dark split in the wall, with cold purple light leaking out
         const cx = (REAPER_CRACK[0] + 0.5) * TILE, cy = (REAPER_CRACK[1] + 0.5) * TILE;
         if (Math.abs(cx - game.player.x) < 700 && Math.abs(cy - game.player.y) < 500) {

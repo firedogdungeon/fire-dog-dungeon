@@ -6,11 +6,14 @@
 //
 //   JOYSTICK:   put your thumb down ANYWHERE (not on a button) and drag.
 //               A joystick pops up right under your thumb (= WASD + arrows).
+//               Slide past the edge and it follows your thumb. 8 directions,
+//               with a little "stickiness" so diagonals don't flicker.
 //   RIGHT side: ATTACK (space), OK/TALK (enter), FIRE (f),
 //               SPECIAL (q), plus a button for each friend's power.
 //   TOP:        pause, swap weapon, soup, friends, map, travel,
 //               and "..." for every other key in the game.
 //   A quick TAP (no drag) anywhere = ENTER (next line of talking).
+//   HOLD ATTACK = keeps swinging.  Buttons buzz a tiny bit (Android).
 //
 //  The controls only show up once you touch the screen, so
 //  keyboard players never see them.
@@ -38,6 +41,8 @@ const Touch = {
     },
     release(k) { Input.keys[k] = false; },
     tapKey(k) { this.press(k); setTimeout(() => this.release(k), 90); },
+    buzz(ms = 8) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) { } },
+
 
     // ---------- build the buttons ----------
     show() {
@@ -49,7 +54,7 @@ const Touch = {
         ui.id = 'touchUI';
         ui.innerHTML = `
             <div id="tStickBase"><div id="tStickKnob"></div></div>
-            <div id="tStickHint">JOYSTICK: put your thumb down<br>ANYWHERE and slide it!</div>
+            <div id="tStickHint">JOYSTICK: touch anywhere and slide</div>
             <div id="tSafe" style="position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left)"></div>
             <div id="tTop">
                 <button id="tFull" title="Full screen">&#x26F6; FULL</button>
@@ -81,8 +86,7 @@ const Touch = {
             <div id="tRotate">Turn your phone sideways!</div>
             <div id="tTip"></div>`;
         document.body.appendChild(ui);
-        try { this.stickUses = +localStorage.getItem('fdd_stickUses') || 0; } catch (_) { }
-        if (this.stickUses >= 8) ui.querySelector('#tStickHint').classList.add('off');   // (you know where it is by now!)
+        this.stickUses = 0;        // (the hint shows for your first 15 joystick uses EVERY time you open the game)
 
         // the "..." panel: every other key the game ever uses
         const more = ui.querySelector('#tMore');
@@ -109,6 +113,8 @@ const Touch = {
             if (k == null) return;
             this.press(k);
             this.held[k] = e.pointerId;
+            if (k === ' ') this.atkT = performance.now();
+            this.buzz();
             b.classList.add('down');
             try { b.setPointerCapture(e.pointerId); } catch (_) { }
             if (this.moreOpen && b.closest('#tMore')) setTimeout(() => this.setMore(false), 120);
@@ -151,7 +157,13 @@ const Touch = {
         inp.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); done(); } });
         inp.addEventListener('keyup', (e) => e.stopPropagation());
 
-        setInterval(() => this.refresh(), 200);
+        setInterval(() => this.refresh(), 120);
+        // HOLD ATTACK = keep swinging (each swing as soon as your weapon is ready)
+        setInterval(() => {
+            if (this.held[' '] === undefined || typeof game === 'undefined') return;
+            const w = game.player && game.player.weapon, gap = Math.max(200, ((w && w.cooldown) || 0.3) * 1000 + 30);
+            if (performance.now() - (this.atkT || 0) >= gap) { this.atkT = performance.now(); Input.pressed[' '] = true; }
+        }, 40);
         this.refresh();
         // look for a newer version of the game now, every few minutes, and whenever you come back to it
         this.checkUpdate();
@@ -265,7 +277,7 @@ const Touch = {
         btn.classList.add('on'); btn.textContent = 'UPDATING...';
         try { if (typeof game !== 'undefined' && game.hasSave && !['title', 'intro', 'picker'].includes(game.state)) game.save(); } catch (_) { }
         // grab fresh copies of every file (so the phone doesn't use its old saved ones), then restart
-        const files = ['index.html', 'manifest.json', ...[...document.scripts].map((sc) => sc.getAttribute('src')).filter(Boolean)];
+        const files = ['index.html', 'manifest.json', ...(typeof RAF_ART_FILES !== 'undefined' ? RAF_ART_FILES : []), ...[...document.scripts].map((sc) => sc.getAttribute('src')).filter(Boolean)];
         try { await Promise.all(files.map((f) => fetch(f, { cache: 'reload' }).catch(() => {}))); } catch (_) { }
         location.reload();
     },
@@ -308,7 +320,7 @@ const Touch = {
         e.preventDefault();
         Sound.init();
         if (!this.stick) {          // the joystick pops up wherever your thumb goes down (anywhere but a button)
-            this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false };
+            this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false, sector: null };
             const base = this.ui.querySelector('#tStickBase');
             base.style.left = e.clientX + 'px'; base.style.top = e.clientY + 'px';
             base.classList.add('on');
@@ -325,7 +337,6 @@ const Touch = {
             e.preventDefault();
             s.x = e.clientX; s.y = e.clientY;
             if (Math.hypot(s.x - s.x0, s.y - s.y0) > 12) s.moved = true;
-            this.drawKnob();
             this.aim();
             return;
         }
@@ -341,8 +352,8 @@ const Touch = {
             this.stick = null;
             this.setDirs([]);
             this.ui.querySelector('#tStickBase').classList.remove('on');
-            if (s.moved) { this.stickUses = (this.stickUses || 0) + 1; try { localStorage.setItem('fdd_stickUses', this.stickUses); } catch (_) { } }
-            if ((this.stickUses || 0) < 8) this.ui.querySelector('#tStickHint').classList.remove('off');
+            if (s.moved) this.stickUses = (this.stickUses || 0) + 1;
+            if ((this.stickUses || 0) < 15) this.ui.querySelector('#tStickHint').classList.remove('off');
             return;
         }
         const t = this.taps[e.pointerId];
@@ -354,16 +365,28 @@ const Touch = {
 
     // turn the joystick into direction keys (8 ways)
     aim() {
-        const s = this.stick, dx = s.x - s.x0, dy = s.y - s.y0, len = Math.hypot(dx, dy);
-        const dirs = [];
-        if (len > 14) {
-            const nx = dx / len, ny = dy / len;
-            if (nx < -0.38) dirs.push('a', 'arrowleft');
-            if (nx > 0.38) dirs.push('d', 'arrowright');
-            if (ny < -0.38) dirs.push('w', 'arrowup');
-            if (ny > 0.38) dirs.push('s', 'arrowdown');
+        const s = this.stick, R = 52;
+        // dragged way past the edge? The joystick FOLLOWS your thumb (no need to come back).
+        let dx = s.x - s.x0, dy = s.y - s.y0, len = Math.hypot(dx, dy);
+        if (len > R * 1.25) {
+            const k = (len - R * 1.25) / len; s.x0 += dx * k; s.y0 += dy * k;
+            const base = this.ui.querySelector('#tStickBase'); base.style.left = s.x0 + 'px'; base.style.top = s.y0 + 'px';
+            dx = s.x - s.x0; dy = s.y - s.y0; len = Math.hypot(dx, dy);
         }
-        this.setDirs(dirs);
+        // dead zone (with a little give: start at 16px, stop under 10px)
+        if (len < (s.sector == null ? 16 : 10)) { s.sector = null; this.setDirs([]); this.drawKnob(); return; }
+        // 8 directions. Stay in the one you're in until you've clearly moved to the next (no flicker).
+        const a = Math.atan2(dy, dx), step = Math.PI / 4;
+        let sec = ((Math.round(a / step) % 8) + 8) % 8;
+        if (s.sector != null && sec !== s.sector) {
+            const center = s.sector * step, off = Math.abs(Math.atan2(Math.sin(a - center), Math.cos(a - center)));
+            if (off < step / 2 + 0.17) sec = s.sector;
+        }
+        s.sector = sec;
+        const DIRS = [['d', 'arrowright'], ['d', 'arrowright', 's', 'arrowdown'], ['s', 'arrowdown'], ['a', 'arrowleft', 's', 'arrowdown'],
+            ['a', 'arrowleft'], ['a', 'arrowleft', 'w', 'arrowup'], ['w', 'arrowup'], ['d', 'arrowright', 'w', 'arrowup']];
+        this.setDirs(DIRS[sec]);
+        this.drawKnob();
     },
     setDirs(dirs) {
         for (const k of this.dirKeys) if (!dirs.includes(k)) this.release(k);
@@ -408,6 +431,11 @@ const Touch = {
         if (!onTitle) ui.querySelector('#tSure').classList.remove('on');      // (everybody has Granny's map)
         ui.querySelector('#tFull').classList.toggle('hide', this.isFull());
         ui.querySelector('[data-k="e"]').style.display = allies.length ? '' : 'none';
+        const playing = game.state === 'play';
+        ui.querySelector('#tOk').classList.toggle('hot', playing && (!!game.prompt || (typeof Dialog !== 'undefined' && Dialog.active)));
+        ui.querySelector('#tSpec').classList.toggle('ready', playing && !!game.player && game.player.special >= 100);
+        ui.querySelector('#tFire').style.display = !playing || (game.dog && !game.dog.away) ? '' : 'none';
+        ui.classList.toggle('talking', typeof Dialog !== 'undefined' && Dialog.active);
     },
 };
 Touch.init();
