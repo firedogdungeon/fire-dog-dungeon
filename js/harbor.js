@@ -736,28 +736,51 @@ function barnacleFace(ctx, x, y, time, mad, purple) {
     ctx.save(); ctx.translate(x + shake, y);
     circle(ctx, 0, 0, 98, 'rgba(0,0,0,0.5)'); circle(ctx, 0, 0, 92, '#f2e6d0');
     ctx.save(); ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.ellipse(0, 20, 70, 80, 0, 0, Math.PI * 2); ctx.fill();          // her red hair
-    circle(ctx, 0, 14, 52, mad ? '#e8805a' : '#d9a066');                                                            // face (red when mad)
-    if (!mad) { circle(ctx, -30, 28, 10, 'rgba(255,120,120,0.35)'); circle(ctx, 30, 28, 10, 'rgba(255,120,120,0.35)'); }   // rosy cheeks
-    // eyes + eyebrows
-    circle(ctx, -18, 4, 6, '#1b1b2f'); circle(ctx, 18, 4, 6, '#1b1b2f');
-    ctx.strokeStyle = '#7a2a1a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath();
-    if (mad) { ctx.moveTo(-32, -16); ctx.lineTo(-8, -6); ctx.moveTo(32, -16); ctx.lineTo(8, -6); }
-    else { ctx.moveTo(-30, -10); ctx.quadraticCurveTo(-18, -16, -6, -10); ctx.moveTo(30, -10); ctx.quadraticCurveTo(18, -16, 6, -10); }
+    // her long red hair, flowing down past her shoulders in big waves
+    ctx.fillStyle = '#c0392b';
+    ctx.beginPath(); ctx.moveTo(-60, -20);
+    ctx.bezierCurveTo(-100, 40, -60, 70, -90, 110); ctx.lineTo(90, 110); ctx.bezierCurveTo(60, 70, 100, 40, 60, -20);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a82e22'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sd * 66, 60, 14, 34, sd * 0.2, 0, Math.PI * 2); ctx.fill(); }   // curls
+    ctx.fillStyle = '#2b2b4a'; ctx.fillRect(-40, 72, 80, 30);                                                         // her coat collar
+    circle(ctx, 0, 14, 50, mad ? '#e8805a' : '#d9a066');                                                            // face (red when mad)
+    // side-swept bangs
+    ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.moveTo(-50, -10); ctx.quadraticCurveTo(-10, -30, 40, -14); ctx.quadraticCurveTo(10, -2, -44, 14); ctx.closePath(); ctx.fill();
+    if (!mad) { circle(ctx, -28, 30, 10, 'rgba(255,120,120,0.4)'); circle(ctx, 28, 30, 10, 'rgba(255,120,120,0.4)'); }   // rosy cheeks
+    // gold hoop earrings
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * 50, 30, 7, 0, Math.PI * 2); ctx.stroke(); }
+    // eyes with eyelashes
+    for (const sd of [-1, 1]) {
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(sd * 18, 6, 9, 6, 0, 0, Math.PI * 2); ctx.fill();
+        circle(ctx, sd * 18, 6, 4.5, '#2a5a3a'); circle(ctx, sd * 18, 6, 2, '#1b1b2f');
+        ctx.strokeStyle = '#1b1b2f'; ctx.lineWidth = 2.5; ctx.beginPath();
+        for (let i = 0; i < 3; i++) { const lx = sd * (12 + i * 6); ctx.moveTo(lx, 1); ctx.lineTo(lx + sd * 3, -5); }
+        ctx.stroke();
+    }
+    // eyebrows (thin, arched; slanted DOWN when she's mad)
+    ctx.strokeStyle = '#8a2a1a'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.beginPath();
+    if (mad) { ctx.moveTo(-30, -14); ctx.lineTo(-8, -6); ctx.moveTo(30, -14); ctx.lineTo(8, -6); }
+    else { ctx.moveTo(-28, -8); ctx.quadraticCurveTo(-18, -15, -8, -9); ctx.moveTo(28, -8); ctx.quadraticCurveTo(18, -15, 8, -9); }
     ctx.stroke();
     // THE NOSE
     const nose = purple ? '#8e44ff' : mad ? '#d0603a' : '#ff9a9a';
-    circle(ctx, 0, 20, purple ? 17 + Math.sin(time * 8) * 2 : 9, nose);
-    if (purple) circle(ctx, -4, 16, 3, 'rgba(255,255,255,0.5)');
-    // mouth
-    ctx.strokeStyle = '#5a1a10'; ctx.lineWidth = 4; ctx.beginPath();
-    if (mad) { ctx.moveTo(-18, 46); ctx.lineTo(-6, 40); ctx.lineTo(6, 46); ctx.lineTo(18, 40); }
-    else ctx.arc(0, 36, 14, 0.2, Math.PI - 0.2);
-    ctx.stroke();
+    circle(ctx, 0, 22, purple ? 15 + Math.sin(time * 8) * 2 : 7, nose);
+    if (purple) circle(ctx, -4, 17, 3, 'rgba(255,255,255,0.5)');
+    // lips
+    ctx.fillStyle = '#c0304a';
+    if (mad) { ctx.beginPath(); ctx.ellipse(0, 44, 13, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#5a1020'; ctx.beginPath(); ctx.ellipse(0, 44, 8, 4, 0, 0, Math.PI * 2); ctx.fill(); }   // shouting
+    else { ctx.beginPath(); ctx.moveTo(-14, 38); ctx.quadraticCurveTo(0, 52, 14, 38); ctx.quadraticCurveTo(0, 44, -14, 38); ctx.fill(); }   // a smile
     // her captain's hat with the anchor
-    rrect(ctx, -62, -62, 124, 34, 10, '#1f2a4a'); rrect(ctx, -72, -32, 144, 12, 6, '#141c34');
-    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -56); ctx.lineTo(0, -36); ctx.moveTo(-8, -50); ctx.lineTo(8, -50); ctx.arc(0, -42, 8, 0.3, Math.PI - 0.3); ctx.stroke();
+    rrect(ctx, -60, -66, 120, 34, 10, '#1f2a4a'); rrect(ctx, -70, -36, 140, 12, 6, '#141c34');
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -60); ctx.lineTo(0, -40); ctx.moveTo(-8, -54); ctx.lineTo(8, -54); ctx.arc(0, -46, 8, 0.3, Math.PI - 0.3); ctx.stroke();
     ctx.restore();
+    // PURPLE SMOKE puffing out of her ears
+    if (purple) for (const sd of [-1, 1]) for (let i = 0; i < 6; i++) {
+        const q = (time * 1.2 + i / 6) % 1;
+        ctx.globalAlpha = 0.85 * (1 - q);
+        circle(ctx, sd * (54 + q * 70) + Math.sin(time * 4 + i) * 6, 14 - q * 90, 8 + q * 18, i % 2 ? '#b07aff' : '#8e44ff');
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
 }
 // a big close-up of Sparky looking up, ears flat, eyes shiny

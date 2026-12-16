@@ -645,7 +645,7 @@ const STORY = {
         ['dog', 'WOOF! (Mushroom soup!)'],
     ],
     jailAfter: [
-        ['narrator', 'You sneak out through the sewers, and all the way back down the old tunnel to the Underground Home. Granny Tunnels will know what to do!'],
+        ['narrator', 'You sneak out through the sewers and head down the old tunnel toward the Underground Home. Granny Tunnels will know what to do!'],
     ],
 
     // ---- GRANNY: in public, she has to pretend... ----
@@ -657,7 +657,8 @@ const STORY = {
         ['hero', 'Granny...?'],
         ['granny', 'Go on. SHOO. I don\'t talk to outlaws.'],
         ['dana', '...Wow. Okay.'],
-        ['narrator', 'Granny turns her back on you. But as she does, a tiny piece of paper falls out of her pocket...'],
+        ['narrator', 'Granny turns her back on you. But right before she does... she gives you the tiniest WINK.'],
+        ['narrator', 'And a little piece of paper falls out of her pocket...'],
         ['narrator', 'It says: "OUT BACK. TONIGHT. BRING THE DOG. -G"'],
         ['hero', '...Granny, you sneaky genius.'],
     ],

@@ -129,7 +129,7 @@ const PostOffices = {
         if (!po) return [];
         const out = [{ y: po.y - 1, draw: (ctx, time) => this.drawBuilding(ctx, po, time, game) },
             { y: po.clerk.y, draw: (ctx, time) => this.drawClerk(ctx, po, time, game) }];
-        if (po.dustin && DUSTIN_LOOK) out.push({ y: po.dustin.y, draw: (ctx, time) => drawMailTruck(ctx, po.dustin.x, po.dustin.y, -1, time, false, DUSTIN_LOOK) });
+        if (po.dustin && DUSTIN_LOOK) out.push({ y: po.dustin.y, draw: (ctx, time) => { drawMailTruck(ctx, po.dustin.x, po.dustin.y, -1, time, false, DUSTIN_LOOK); if (nextHolpidNote(game.progress)) outlinedText(ctx, '!', po.dustin.x, po.dustin.y - 70 + Math.sin(time * 5) * 4, 26, '#c8c8d0'); } });
         return out;
     },
     update(game) {
@@ -170,7 +170,6 @@ const PostOffices = {
             Dialog.start([...hi, ...STORY[c + 'Letter'], ...lines], () => { pr.seen[L.story] = true; if (L.soup || L.story === 'grannyNoteMountain') { pr.soup = Math.max(pr.soup, 3); Sound.play('heart'); } game.save(); });
             return;
         }
-        if (deliverHolpidNote(game, c, hi)) return;
         if (pr.seen.carePackage && pr.soup < 3) { Dialog.start([...hi, ...STORY[c + 'Soup']], () => { pr.soup = 3; game.save(); Sound.play('heart'); }); return; }
         Dialog.start(hi.length ? hi : STORY[c + 'None'], () => game.save());
     },
@@ -215,7 +214,7 @@ const PostOffices = {
         const c = po.clerk, sp = SPEAKERS[po.P.clerk];
         drawPerson(ctx, c.x, c.y, sp.look, { facing: Math.PI / 2 });
         const pr = game.progress;
-        if (WorldMap.newLetter(pr) || nextHolpidNote(pr)) outlinedText(ctx, '!', c.x, c.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
+        if (WorldMap.newLetter(pr)) outlinedText(ctx, '!', c.x, c.y - 64 + Math.sin(time * 5) * 4, 26, '#ffe066');
         else if (!pr.seen[po.P.clerk + 'Hi']) outlinedText(ctx, '?', c.x, c.y - 62, 20, '#ffffff');
     },
 };
@@ -223,20 +222,21 @@ const PostOffices = {
 // ============================================================
 //  THE GREY ENVELOPES
 //
-//  Every so often there's something else waiting in Box 9: a plain
-//  grey envelope. No stamp. No name. Inside, one drawing of the same
+//  Every so often DUSTIN (the mail carrier) has something else for you:
+//  a plain grey envelope. He doesn't know where it came from. It was just in his bag.
+//  One per talk. No stamp. No name. Inside, one drawing of the same
 //  creature (a different way every time), and one word underneath:
 //  "Holpid". Who's sending them? Nobody signs them. There's a little
 //  purple smudge in the corner... (Nobody ever SAYS the word out loud.)
 // ============================================================
 const HOLPID_NOTES = [
-    { id: 'spark',  when: (pr) => pr.seen.carePackage, lines: [
+    { id: 'spark',  when: (pr) => pr.seen.clockRumor, lines: [
         ['narrator', 'Inside: a drawing of one tiny spark. Under it, one word, in purple-black ink.'],
         ['lizard', 'Somebody mailed us a DOT.'],
-        ['dana', 'No stamp. Nobody mails anything without a stamp. Somebody walked this in here.'],
+        ['dana', 'No stamp. Nobody mails anything without a stamp. Somebody slipped it into his bag.'],
         ['hero', 'Who would send us a spark?'],
         ['dog', '*sniffs the paper* ...*low growl*'] ] },
-    { id: 'candle', when: (pr) => pr.done.mountain, lines: [
+    { id: 'candle', when: (pr) => pr.seen.clockRumor && (pr.holpidNotes || []).includes('spark'), lines: [
         ['narrator', 'Another grey envelope. Same ink. Same one word.'],
         ['lizard', 'It has EYES now. I liked it better when it was a dot.'],
         ['dana', 'Somebody knows which post office we\'re going to walk into. Before we do.'] ] },
@@ -275,14 +275,14 @@ function nextHolpidNote(pr) {
     const got = pr.holpidNotes || [];
     return HOLPID_NOTES.find((n) => !got.includes(n.id) && n.when(pr)) || null;
 }
-// is anything waiting in Box 9? (a letter from Granny, a grey envelope, or soup)
-function postWaiting(pr) { return !!(pr && (WorldMap.newLetter(pr) || nextHolpidNote(pr) || (pr.seen.carePackage && pr.soup < 3))); }
+// is anything waiting in Box 9? (a letter from Granny, or soup.) The grey envelopes come from DUSTIN.
+function postWaiting(pr) { return !!(pr && (WorldMap.newLetter(pr) || (pr.seen.carePackage && pr.soup < 3))); }
 // hand over the next grey envelope (who = whoever's behind the counter: they just shrug)
 function deliverHolpidNote(game, who, hi = []) {
     const pr = game.progress, N = nextHolpidNote(pr);
     if (!N) return false;
     const inParty = (w) => ['hero', 'dog', 'narrator'].includes(w) || pr.party.includes(w);
-    const open = [[who, pick(['...And this. No stamp. No name. It was just... in your box this morning.', 'This was in Box 9 too. No stamp on it. Don\'t ask me how it got there.', 'Oh, and this. Grey envelope. Nobody saw who left it.'])]];
+    const open = [[who, pick(['Oh! And this. Grey envelope. No stamp, no name... I didn\'t pick it up anywhere. It was just in my bag.', 'Another one of THESE. Was in my bag when I opened it this morning. I\'ve checked every pocket. No idea how they get in there.', 'Grey envelope again. Bottom of my bag. I don\'t remember putting it there. I never do.'])]];
     const lines = [...hi, ...open, ...N.lines.filter(([w]) => inParty(w))];
     const from = hi.length + 1;                      // (the envelope when they hand it over, then the drawing inside)
     game.notePic = (ctx, time) => { if (Dialog.i >= from - 1) drawHolpidNote(ctx, time, N.id, Dialog.i < from); };

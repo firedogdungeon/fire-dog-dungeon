@@ -16,7 +16,7 @@
 // Coordinates below are in "paper pixels" (the size of the cut-out from the photo),
 // so the numbers match the drawing itself.
 // ============================================================
-const RAF_ART_SIZE = { nine: [1512, 1910], rumor: [1270, 1040], sword: [790, 1220], clock: [600, 1140], clock_gold: [600, 1140], fish: [620, 400], squawk: [315, 360], crybaby: [480, 624], weird: [440, 640] };
+const RAF_ART_SIZE = { nine: [1512, 1910], rumor: [1270, 1040], sword: [790, 1220], clock: [600, 1140], clock_gold: [600, 1140], fish: [620, 400], squawk: [315, 360], crybaby: [480, 624], crybaby_snow: [480, 624], crybaby_clock: [480, 624], crybaby_resort: [480, 624], crybaby_hush: [480, 624], weird: [440, 640] };
 const RAF_ART_FILES = Object.keys(RAF_ART_SIZE).map((n) => `img/raf_${n}.png`);
 const RAF_ART = {};
 if (typeof Image !== 'undefined') for (const n in RAF_ART_SIZE) { const im = new Image(); im.src = `img/raf_${n}.png`; RAF_ART[n] = im; }

@@ -229,7 +229,8 @@ const SHELTER_AREA = {
     arrive(game) {
         const pr = game.progress;
         // in front of everybody, Granny has to pretend she doesn't like outlaws... (then, that night: out back)
-        if (pr.done.jail && !pr.seen.grannyShun) { Dialog.start(STORY.grannyShun, () => { pr.seen.grannyShun = true; game.save(); this.grannyMeetup(game); }); return; }
+        if (pr.done.jail && !pr.seen.grannyShun && !pr.done.oldtunnel && AREAS.oldtunnel) { game.enterArea('oldtunnel'); return; }     // (King Croakus is sitting in the tunnel home!)
+        if (pr.done.jail && !pr.seen.grannyShun) { if (typeof drawGrannyWink !== 'undefined') game.notePic = drawGrannyWink; Dialog.start(STORY.grannyShun, () => { game.notePic = null; pr.seen.grannyShun = true; game.save(); this.grannyMeetup(game); }); return; }
         if (pr.seen.grannyShun && !pr.seen.carePackage) { this.grannyMeetup(game); return; }      // (older saves)
         // (saves from before there was a Granny's Map: she left one on your cot)
         if (!pr.seen.grannyMapGift) { pr.seen.grannyMapGift = true; game.save(); Dialog.start(STORY.shelterMapGift, () => this.arrive(game)); return; }

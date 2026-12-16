@@ -826,7 +826,7 @@ const WIDE_AREA = {
                 if (who === 'pell') {
                     n.mark = () => postWaiting(game.progress);   // a letter (or soup) is waiting!
                     // after the mountain, Dustin's route ends HERE (at the post office)
-                    if (pr.seen.clockRumor) { const d = new NPC(89.5 * TILE, 33.5 * TILE, 'dustin'); d.mark = () => !game.progress.seen[this.dustinStage(game.progress)]; game.npcs.push(d); }
+                    if (pr.seen.clockRumor) { const d = new NPC(89.5 * TILE, 33.5 * TILE, 'dustin'); d.mark = () => !game.progress.seen[this.dustinStage(game.progress)] || !!nextHolpidNote(game.progress); game.npcs.push(d); }
                 }
                 continue;
             }
@@ -1151,7 +1151,6 @@ const WIDE_AREA = {
                 Dialog.start([...STORY.pellLetter, ...lines], () => { pr.seen[L.story] = true; if (L.soup || L.story === 'grannyNoteMountain') { pr.soup = Math.max(pr.soup, 3); Sound.play('heart'); } game.save(); });
                 return;
             }
-            if (deliverHolpidNote(game, 'pell')) return;
             if (pr.seen.carePackage && pr.soup < 3) { Dialog.start(STORY.pellSoup, () => { pr.soup = 3; game.save(); Sound.play('heart'); }); return; }
         }
         switch (n.who) {
