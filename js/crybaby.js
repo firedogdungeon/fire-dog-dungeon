@@ -72,6 +72,7 @@ class CrybabyBoss extends Monster {
     canBeHit() { return this.awake && !this.calm; }
     canTouch() { return this.awake && !this.calm && this.state !== 'stompUp'; }
     die(game) {
+        for (const e of game.enemies) if (e.fromCry && !e.dead) { e.dead = true; poof(e.x, e.y, 0.8); }     // the Blorks hop off home
         this.calm = true; this.hp = 0; this.state = 'sleepy'; this.tears = []; this.ring = null; this.rattle = null;
         Sound.play('freed'); poof(this.x, this.y - 60, 1.4, ['#9fc8ff', '#ffd6e0', '#ffffff']);
         FloatText.add(this.x, this.y - 150, '...*sniff*...', '#9fc8ff', 18);
@@ -93,6 +94,10 @@ class CrybabyBoss extends Monster {
             T.t += dt;
             if (T.t >= T.dur) {
                 T.done = true; Sound.play('drip');
+                if (T.blork && game.enemies.filter((e) => e.fromCry && !e.dead).length < 3) {     // a BLORK splats out of the tear!
+                    const b = new Blork(T.x, T.y, true); b.fromCry = true; b.aggro = true; b.countsForGate = false; b.cd = rand(1, 2);
+                    game.enemies.push(b); FloatText.add(T.x, T.y - 30, 'BLORK!', '#7be07a', 16);
+                }
                 for (let i = 0; i < 8; i++) Particles.add({ x: T.x, y: T.y, vx: rand(-140, 140), vy: rand(-160, -30), life: 0.5, size: 3, color: this.K.tear, drag: 1.5 });
                 if (dist(T, p) < 34) p.hurt(1, T.x, T.y, game);
                 this.puddles.push({ x: T.x, y: T.y, r: 34, life: this.mad ? 6 : 4.5, tick: 0.4 });
@@ -139,7 +144,7 @@ class CrybabyBoss extends Monster {
                     const n = this.mad ? 6 : 4;
                     for (let i = 0; i < n; i++) {
                         const L = game.level.arena, tx = i === 0 ? p.x : clamp(p.x + rand(-170, 170), L.x1 + 20, L.x2 - 20), ty = i === 0 ? p.y : clamp(p.y + rand(-130, 130), L.y1 + 20, L.y2 - 20);
-                        this.tears.push({ sx: this.x + this.face * 20, sy: this.y - 140, x: tx, y: ty, t: 0, dur: rand(0.8, 1.1) });
+                        this.tears.push({ sx: this.x + this.face * 20, sy: this.y - 140, x: tx, y: ty, t: 0, dur: rand(0.8, 1.1), blork: i === 1 });
                     }
                     Sound.play('sneeze'); this.volleys--;
                     if (this.volleys > 0) this.timer = 0.55; else { this.state = 'walk'; this.cd = rand(1.6, 2.4) * (this.mad ? 0.75 : 1); }
@@ -298,7 +303,7 @@ const CRY_AREA = {
     },
     drawGround(ctx, game) {
         if (!game.bossFight) outlinedText(ctx, '\u2193 back to Harbor Town', 14.5 * TILE, 15.3 * TILE, 14, '#ffe066');
-        if (game.boss) game.boss.drawGround(ctx, game.time);
+        for (const e of game.enemies) if (e instanceof Blork) e.drawGround(ctx, game.time); if (game.boss) game.boss.drawGround(ctx, game.time);
     },
     cameraTarget(game) { const L = game.level, p = game.player, B = game.boss, cy = B ? (p.y + B.y - 120) / 2 : p.y; return { x: clamp(p.x - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(cy - VIEW_H / 2, 0, L.h * TILE - VIEW_H) }; },
     goal(game) {
@@ -460,7 +465,7 @@ function makeCryArea(K) {
         },
         drawGround(ctx, game) {
             if (!game.bossFight) outlinedText(ctx, '↓ back to town', 14.5 * TILE, 15.3 * TILE, 14, '#ffe066');
-            if (game.boss) game.boss.drawGround(ctx, game.time);
+            for (const e of game.enemies) if (e instanceof Blork) e.drawGround(ctx, game.time); if (game.boss) game.boss.drawGround(ctx, game.time);
         },
         cameraTarget(game) { const L = game.level, p = game.player, B = game.boss, cy = B ? (p.y + B.y - 120) / 2 : p.y; return { x: clamp(p.x - VIEW_W / 2, 0, L.w * TILE - VIEW_W), y: clamp(cy - VIEW_H / 2, 0, L.h * TILE - VIEW_H) }; },
         goal(game) {
