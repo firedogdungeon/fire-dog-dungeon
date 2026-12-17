@@ -18,7 +18,7 @@
 //    (cave tiles work like the Wide Open)   H burrow house  k stall  L lantern  f campfire
 //    X  the ladder up to Clockville   U  the ladder up to HARBOR TOWN
 //    z  where the shadow walls pop up during the fight
-//    1-4 bunker folks   5 Mo (the Snack Shack)   !  the Crossing   @ where Gloom stands
+//    1-4 bunker folks   5 Mo (the Snack Shack)   !  the Crossing   @ where Gloom stands   v  a BLORK
 const LOW_1 = [
     '########################################################################',
     '########################################################################',
@@ -33,11 +33,11 @@ const LOW_1 = [
     '####.HHH........HHH...####.........#######..................############',
     '####.HHH...............##............####...................############',
     '###..HHH..L........2.......q...........z.....................###########',
-    '###......1..................g.......s..z.....................z.........#',
+    '###......1..................g..v....s..z.....................z.........#',
     '##X....................................z.....................z...m....U#',
     '##X..P...........f...............y.....z..........!..........z........U#',
     '###.......................m...$........z.....................z.........#',
-    '###.....4....5......L.............q....z.....................###########',
+    '###.....4....5......L.......v.....q....z.....................###########',
     '###.........k.k.........##.........######....................###########',
     '####.HHH................#################...................############',
     '####.HHH...............##################.................$#############',
@@ -321,6 +321,7 @@ const LOW_AREA = {
             if (m.kind === 'g') e = new Glooblet(m.x, m.y);
             if (m.kind === 'y') e = new Zipwing(m.x, m.y);
             if (m.kind === 's') e = new SlimeSpitter(m.x, m.y);
+            if (m.kind === 'v') e = new Blork(m.x, m.y);      // BLORKS (Raf's)
             if (e) { e.home = { x: m.x, y: m.y }; e.countsForGate = false; game.enemies.push(e); }
         }
         game.pickups.push(...L.pickupSpawns.map((p) => makePickup(p.type, p.x, p.y, true)));
@@ -476,7 +477,7 @@ const LOW_AREA = {
         game.showBanner('THE TEAM IS BACK TOGETHER', 'Harbor Town is up the ladder to the EAST', 3.5);
     },
 
-    drawGround(ctx, game) { if (game.danaBoss) game.danaBoss.drawGround(ctx, game.time); },
+    drawGround(ctx, game) { for (const e of game.enemies) if (e instanceof Blork) e.drawGround(ctx, game.time); if (game.danaBoss) game.danaBoss.drawGround(ctx, game.time); },
     drawAbove(ctx, game) {
         const S = game.snackScene;
         if (!S) return;

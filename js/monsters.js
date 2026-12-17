@@ -293,3 +293,111 @@ class Tadpolly extends Monster {
         this.drawFlash(ctx, 10, 10);
     }
 }
+
+// ------------------------------------------------------------
+// BLORK (Raf named them! the goop guy on the game's icon): a big drippy blob of
+// green goop. Yells BLORK! when it spots you. Oozes after you, leaves STICKY goo behind (it slows you down),
+// and every so often goes GLORP! and lunges. Bonk him and he goes OOF!
+// Beat him and he SPLITS into two little Blorks.
+class Blork extends Monster {
+    constructor(x, y, small = false) {
+        super(x, y);
+        this.small = small;
+        this.r = small ? 13 : 24; this.hp = this.maxHp = small ? 1 : 5;
+        this.knockResist = small ? 1 : 0.5; this.coinDrop = small ? [0, 1] : [2, 4];
+        this.state = 'ooze'; this.timer = 0; this.cd = rand(1.6, 3); this.ouch = 0; this.trailT = 0; this.stickyMsg = 0;
+        this.puddles = []; this.lookA = 0;
+    }
+    takeHit(dmg, angle, knock, game) {
+        if (!this.canBeHit()) return;
+        this.ouch = 0.45; Sound.play('drip');
+        FloatText.add(this.x, this.y - this.r * 2 - 8, this.small ? 'oof!' : 'OOF!', '#b6ff9e', this.small ? 12 : 16);
+        if (this.state === 'windup') { this.state = 'ooze'; this.cd = rand(1.2, 2); }   // bonking him interrupts the GLORP
+        super.takeHit(dmg, angle, knock, game);
+    }
+    die(game) {
+        if (!this.small) {          // SPLIT!
+            for (const s of [-1, 1]) {
+                const g = new Blork(this.x + s * 18, this.y + 4, true);
+                g.aggro = true; g.countsForGate = false; g.home = this.home; g.kx = s * 220; g.cd = rand(0.8, 1.6);
+                game.enemies.push(g);
+            }
+            FloatText.add(this.x, this.y - 60, 'SPLIT!', '#7be07a', 18);
+        }
+        super.die(game);
+    }
+    update(dt, game) {
+        const p = game.player;
+        this.ouch -= dt; this.stickyMsg -= dt;
+        // the sticky goo he leaves behind
+        for (const u of this.puddles) u.life -= dt;
+        this.puddles = this.puddles.filter((u) => u.life > 0);
+        if (p && p.hp > 0 && this.puddles.some((u) => dist(u, p) < u.r)) {
+            p.slowT = Math.max(p.slowT || 0, 0.25);
+            if (this.stickyMsg <= 0) { this.stickyMsg = 2.5; FloatText.add(p.x, p.y - 40, 'STICKY!', '#7be07a', 13); }
+        }
+        const was = this.aggro;
+        this.noticePlayer(game, 300);
+        if (!was && this.aggro) { FloatText.add(this.x, this.y - this.r * 2 - 10, this.small ? 'blork!' : 'BLORK!', '#7be07a', this.small ? 13 : 20); Sound.play('croak'); }
+        this.lookA = angleTo(this, p);
+        this.timer -= dt;
+        const sp = this.small ? 95 : 55;
+        if (!this.aggro) {          // just wobbling around at home
+            if (this.timer <= 0) { const a = rand(0, Math.PI * 2); this.vx = Math.cos(a) * 25; this.vy = Math.sin(a) * 25; this.timer = rand(1, 2.5); }
+        } else if (this.state === 'ooze') {
+            this.vx = Math.cos(this.lookA) * sp; this.vy = Math.sin(this.lookA) * sp;
+            this.cd -= dt;
+            if (this.cd <= 0 && dist(this, p) < 260) { this.state = 'windup'; this.timer = this.small ? 0.45 : 0.7; this.vx = this.vy = 0; }
+        } else if (this.state === 'windup') {
+            this.vx = this.vy = 0;
+            if (this.timer <= 0) {
+                this.state = 'glorp'; this.timer = 0.35; Sound.play('jump');
+                this.vx = Math.cos(this.lookA) * (this.small ? 320 : 380); this.vy = Math.sin(this.lookA) * (this.small ? 320 : 380);
+                FloatText.add(this.x, this.y - this.r * 2 - 10, 'GLORP!', '#7be07a', this.small ? 12 : 18);
+            }
+        } else if (this.state === 'glorp') {
+            if (this.timer <= 0) { this.state = 'ooze'; this.cd = rand(2, 3.5); }
+        }
+        // drip a trail of goo as he goes
+        this.trailT -= dt;
+        if (this.trailT <= 0 && (Math.abs(this.vx) + Math.abs(this.vy) > 20)) {
+            this.trailT = this.small ? 0.7 : 0.45;
+            this.puddles.push({ x: this.x, y: this.y + this.r * 0.4, r: this.small ? 12 : 20, life: this.small ? 2 : 3.5, max: this.small ? 2 : 3.5 });
+        }
+        this.physics(dt, game);
+    }
+    drawGround(ctx, time) {
+        for (const u of this.puddles) {
+            const k = Math.min(1, u.life / 0.6);
+            ctx.globalAlpha = 0.55 * k; ellipse(ctx, u.x, u.y, u.r, u.r * 0.45, '#3f9a3a');
+            ctx.globalAlpha = 0.7 * k; ellipse(ctx, u.x - u.r * 0.2, u.y - 2, u.r * 0.4, u.r * 0.15, '#9cf07a');
+            ctx.globalAlpha = 1;
+        }
+    }
+    draw(ctx, time) {
+        const s = this.r / 24, hurt = this.ouch > 0;
+        const wob = this.state === 'windup' ? Math.sin(time * 40) * 0.1 : Math.sin(this.t * 4) * 0.05;
+        const sx = (this.state === 'glorp' ? 0.85 : 1 + wob) * s, sy = (this.state === 'glorp' ? 1.15 : this.state === 'windup' ? 0.85 : 1 - wob) * s;
+        ellipse(ctx, this.x, this.y + 12 * s, 26 * s, 6 * s, 'rgba(0,0,0,0.3)');
+        ctx.save(); ctx.translate(this.x, this.y); ctx.scale(sx, sy);
+        // the drippy body
+        ctx.fillStyle = '#4fb848'; ctx.beginPath(); ctx.moveTo(-26, 10);
+        ctx.bezierCurveTo(-28, -18, -14, -32, 0, -32); ctx.bezierCurveTo(14, -32, 28, -18, 26, 10);
+        ctx.quadraticCurveTo(22, 16, 18, 10); ctx.quadraticCurveTo(12, 19, 6, 10); ctx.quadraticCurveTo(0, 15, -6, 10); ctx.quadraticCurveTo(-13, 18, -18, 10); ctx.quadraticCurveTo(-22, 15, -26, 10);
+        ctx.fill(); ctx.strokeStyle = '#1f5a1a'; ctx.lineWidth = 2.5; ctx.stroke();
+        ellipse(ctx, -10, -21, 7, 4, 'rgba(255,255,255,0.45)');                                   // shiny spot
+        ctx.strokeStyle = '#1b1b2f'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        if (hurt) {                // > <  OOF!
+            ctx.beginPath(); ctx.moveTo(-15, -15); ctx.lineTo(-8, -11); ctx.lineTo(-15, -7); ctx.moveTo(15, -15); ctx.lineTo(8, -11); ctx.lineTo(15, -7); ctx.stroke();
+            ellipse(ctx, 0, 1, 6, 7, '#1b3a18'); ellipse(ctx, 0, 4, 3.5, 3, '#e05a6a');
+        } else {                   // big goofy eyes, watching you
+            const lx = Math.cos(this.lookA) * 2.5, ly = Math.sin(this.lookA) * 2.5;
+            for (const e of [-1, 1]) { circle(ctx, e * 10, -12, 6.5, '#ffffff'); circle(ctx, e * 10 + lx, -12 + ly, 3.2, '#1b1b2f'); }
+            if (this.state === 'windup') ellipse(ctx, 0, 2, 7, 5, '#1b3a18');                      // about to GLORP
+            else { ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -1, 7, 0.3, Math.PI - 0.3); ctx.stroke(); }   // a goofy grin
+        }
+        ctx.restore();
+        if (this.state === 'windup') outlinedText(ctx, '!', this.x, this.y - this.r * 2 - 10, 20, '#ff5e3a');
+        this.drawFlash(ctx, this.r, this.r);
+    }
+}
