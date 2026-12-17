@@ -1,6 +1,6 @@
 {
   "name": "Fire Dog Dungeon",
-  "short_name": "Fire Dog",
+  "short_name": "Fire Dog Dungeon",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "landscape",
