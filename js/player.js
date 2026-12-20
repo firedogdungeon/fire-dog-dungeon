@@ -8,6 +8,7 @@
 const DEFAULT_LOOK = {
     skin: '#f2c18d',
     hair: '#6b3e1f',
+    mouth: 'smile',       // 'smile', 'grin', 'smirk', 'tongue', 'o', 'flat'
     hairStyle: 'spiky',   // 'spiky', 'short', 'long', 'curly', 'mohawk', 'ponytail', 'bald'
     outfit: 'tee',        // 'tee', 'hoodie', 'jacket', 'armor', 'cape'
     shirt: '#2f80ed',

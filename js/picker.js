@@ -18,12 +18,14 @@ const PICKER_ROWS = [
     { key: 'shirt',     label: 'Outfit color', options: PICKER_COLORS },
     { key: 'accent',    label: 'Extra color', options: PICKER_COLORS },
     { key: 'pants',     label: 'Pants',       options: ['#2d3a4a', '#1b1b1b', '#5b4636', '#3c5a3c', '#7a1f1f', '#2f80ed', '#888888', '#f5f5f5'] },
+    { key: 'mouth',     label: 'Mouth',       options: ['smile', 'grin', 'smirk', 'tongue', 'o', 'flat'] },
     { key: 'hat',       label: 'Hat',         options: ['none', 'beanie', 'headband', 'crown'] },
     { key: 'done',      label: 'LET\'S GO!' },
 ];
 const PICKER_NAMES = {
     spiky: 'Spiky', short: 'Short', long: 'Long', curly: 'Curly', mohawk: 'Mohawk', ponytail: 'Ponytail', bald: 'Bald',
     tee: 'T-shirt', tee2: '2-Color Tee', hoodie: 'Hoodie', jacket: 'Jacket', armor: 'Armor', cape: 'Hero Cape',
+    smile: 'Smile', grin: 'Big Grin', smirk: 'Smirk', tongue: 'Silly Tongue', o: 'Surprised', flat: 'Serious',
     none: 'No hat', beanie: 'Beanie', headband: 'Headband', crown: 'Crown',
 };
 

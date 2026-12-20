@@ -19,6 +19,11 @@ function drawMouth(ctx, x, y, w, kind = 'smile', color = '#5a2a2a') {
     ctx.beginPath();
     if (kind === 'smile') { ctx.arc(x, y - w * 0.55, w, 0.35 * Math.PI - 0.1, 0.65 * Math.PI + 0.1); ctx.stroke(); }
     else if (kind === 'frown') { ctx.arc(x, y + w * 0.75, w, 1.3 * Math.PI, 1.7 * Math.PI); ctx.stroke(); }
+    else if (kind === 'smirk') { ctx.moveTo(x - w * 0.7, y + w * 0.1); ctx.quadraticCurveTo(x + w * 0.2, y + w * 0.35, x + w * 0.85, y - w * 0.4); ctx.stroke(); }
+    else if (kind === 'tongue') {
+        ctx.arc(x, y - w * 0.55, w, 0.3 * Math.PI, 0.7 * Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(x + w * 0.25, y + w * 0.55, w * 0.42, w * 0.55, 0, 0, Math.PI * 2); ctx.fillStyle = '#ff6f8a'; ctx.fill();
+    }
     else if (kind === 'flat') { ctx.moveTo(x - w * 0.6, y); ctx.lineTo(x + w * 0.6, y); ctx.stroke(); }
     else if (kind === 'o') { ctx.ellipse(x, y, w * 0.38, w * 0.48, 0, 0, Math.PI * 2); ctx.fill(); }
     else if (kind === 'grin') {
