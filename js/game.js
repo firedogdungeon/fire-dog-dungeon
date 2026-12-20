@@ -213,6 +213,7 @@ const game = {
     enterArea(id, entry) {
         if (this.endingSpot() && !['rooftop', 'crack', 'timecrack', 'past', 'corewalk', 'home'].includes(id)) { this.resumeEnding(); return; }
         this.entry = entry || null;
+        this.coinGrab = null; this.coinGrabDone = false;
         this.areaId = id;
         this.area = AREAS[id];
         this.progress.mapNode = this.area.node;
@@ -298,10 +299,39 @@ const game = {
         return 'rooftop';             // (the roof: last campfire, then the helicopter)
     },
 
+    // coins still lying on the floor when a place is beaten? You get 5 SECONDS to grab them,
+    // then whatever's left flies to you by itself (see updateCoinGrab). Nobody loses coins!
+    coinsLeft() { return this.pickups.filter((k) => !k.taken && k.type === 'coin').length; },
     areaComplete() {
+        if (this.coinGrab) return;                               // (already counting down)
+        if (!this.coinGrabDone && this.coinsLeft()) { this.startCoinGrab(() => this.areaComplete()); return; }
+        this.coinGrabDone = false;
         this.state = 'areaWin';
         this.winT = 0;
         this.save();
+    },
+
+    startCoinGrab(then, secs = 5) {
+        this.coinGrab = { t: secs, then, sucked: false };
+    },
+    updateCoinGrab(dt) {
+        const G = this.coinGrab;
+        G.t -= dt;
+        const left = this.coinsLeft();
+        if (left && G.t <= 1.1 && !G.sucked) { G.sucked = true; Sound.play('coin'); FloatText.add(this.player.x, this.player.y - 50, 'COIN MAGNET!', '#ffe066', 18); }
+        if (!left && G.t > 0.7) G.t = 0.7;                       // got them all? on we go
+        if (G.t <= 0) {
+            // anything still stuck behind a wall: straight into your pocket
+            for (const k of this.pickups) if (!k.taken && k.type === 'coin') { k.taken = true; this.progress.coins++; }
+            this.coinGrab = null; this.coinGrabDone = true;
+            G.then();
+        }
+    },
+    drawCoinGrab(ctx) {
+        const G = this.coinGrab;
+        if (!G || G.t <= 0) return;
+        const n = Math.ceil(G.t), left = this.coinsLeft();
+        outlinedText(ctx, left ? `GRAB YOUR COINS!  ${n}` : 'GOT THEM ALL!', VIEW_W / 2, 120, 30, left ? '#ffe066' : '#b6ff9e');
     },
 
     finishArea() {
@@ -489,6 +519,7 @@ const game = {
         if (this.focus && !Dialog.active) this.focus = null;     // (the arrival is over: back to following you)
         this.updateHeat(dt);
         const p = this.player;
+        if (typeof Aim !== 'undefined') Aim.tick();             // holding your finger / mouse = keep swinging that way
         p.update(dt, this);
         this.dog.update(dt, this);
         for (const a of this.allies) a.update(dt, this);
@@ -520,6 +551,7 @@ const game = {
         }
         this.enemies = this.enemies.filter((e) => !e.dead);
         this.updatePickups(dt);
+        if (this.coinGrab) this.updateCoinGrab(dt);
         Particles.update(dt);
         FloatText.update(dt);
         this.area.update(this, dt);
@@ -556,7 +588,9 @@ const game = {
             const friendHurt = this.progress.partyHealth && partyFriends(this).some((f) => f.hp < f.maxHp);
             const wanted = k.type !== 'heart' || p.hp < p.maxHp || friendHurt;   // (mushrooms are always wanted)  // hearts stay put if everyone is already full
             const d = dist(k, p);
-            if (wanted && k.t > 0.4 && d < 110) {                 // pickups fly to you like a magnet
+            const sucked = this.coinGrab && this.coinGrab.sucked && k.type === 'coin';
+            if (sucked) { const a = angleTo(k, p); k.vx = Math.cos(a) * 700; k.vy = Math.sin(a) * 700; k.t = Math.max(k.t, 0.3); }
+            else if (wanted && k.t > 0.4 && d < 110) {                 // pickups fly to you like a magnet
                 const a = angleTo(k, p);
                 k.vx = Math.cos(a) * 420; k.vy = Math.sin(a) * 420;
             }
@@ -816,6 +850,8 @@ const game = {
         else this.drawVignette();
         const inCut = this.cutaway || ((this.cutPic || this.truthPic || this.notePic || momentForLine()) && Dialog.active);
         if (!this.flashback && !inCut) {          // (no buttons and health bars during a flashback or a picture scene)
+            if (this.coinGrab) this.drawCoinGrab(ctx);
+            if (typeof Aim !== 'undefined') Aim.draw(ctx, this.time);
             if (!A.noHud) this.drawHUD();               // (some places draw their OWN, like when you drive MEGA-COP)
             if (A.drawHud) A.drawHud(ctx, this);
         }

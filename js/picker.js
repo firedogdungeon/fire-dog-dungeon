@@ -51,8 +51,37 @@ const Picker = {
         Sound.play('ready');
     },
 
+    // ---------- TAP / CLICK right on the screen (phones + mouse) ----------
+    // x, y are in game-screen pixels (960 x 640). Tap a color to pick it,
+    // tap the left/right half of a choice to flip through it, LET'S GO! to finish.
+    // (A tap ANYWHERE ELSE does nothing: no more skipping past by accident!)
+    X0: 440, Y0: 104, ROW_H: 42,
+    tap(x, y) {
+        if (x >= 110 && x <= 330 && y >= 546 && y <= 590) { this.randomize(); return; }       // RANDOM button
+        if (x < this.X0 - 14 || x > VIEW_W - 6) return;
+        const i = Math.round((y - this.Y0) / this.ROW_H);
+        if (i < 0 || i >= PICKER_ROWS.length || Math.abs(y - (this.Y0 + i * this.ROW_H)) > 20) return;
+        const row = PICKER_ROWS[i], vx = this.X0 + 160;
+        if (row.key === 'done') {
+            if (x < this.X0 + 110 || x > this.X0 + 350) { this.row = i; return; }
+            if (!this.name.trim()) { this.row = 0; Sound.play('nope'); this.nagT = 2; if (typeof Touch !== 'undefined' && Touch.on) Touch.input.focus(); return; }
+            Sound.play('gate');
+            this.onDone({ ...this.look }, this.name.trim());
+            return;
+        }
+        this.row = i;
+        if (row.key === 'name') { if (typeof Touch !== 'undefined' && Touch.on) Touch.input.focus(); Sound.play('select'); return; }
+        if (this.look[row.key] && this.look[row.key][0] === '#') {
+            const j = clamp(Math.floor((x - vx + 3) / 26), 0, row.options.length - 1);
+            if (x < vx - 16) { Sound.play('select'); return; }
+            this.look[row.key] = row.options[j];
+            Sound.play('select');
+        } else this.change(x < vx + 110 ? -1 : 1);
+    },
+
     update(dt) {
         this.t += dt;
+        this.nagT = Math.max(0, (this.nagT || 0) - dt);
         const onName = PICKER_ROWS[this.row].key === 'name';
         const n = PICKER_ROWS.length;
         if (Input.hit('arrowup') || (!onName && Input.hit('w'))) { this.row = (this.row - 1 + n) % n; Sound.play('select'); }
@@ -94,7 +123,7 @@ const Picker = {
         outlinedText(ctx, this.name || '???', 220, 480, 28, '#ffffff');
 
         // ---- the rows of choices ----
-        const x0 = 440, y0 = 104, rowH = 42;
+        const x0 = this.X0, y0 = this.Y0, rowH = this.ROW_H;
         PICKER_ROWS.forEach((row, i) => {
             const y = y0 + i * rowH;
             const sel = i === this.row;
@@ -127,9 +156,17 @@ const Picker = {
             }
         });
 
+        // the RANDOM button (tap/click it, or press R)
+        rrect(ctx, 110, 548, 220, 40, 12, '#5a3a8a');
+        outlinedText(ctx, 'RANDOM LOOK!', 220, 569, 18, '#ffffff');
+
         const onName = PICKER_ROWS[this.row].key === 'name';
-        const help = onName ? 'Type your name, then press ENTER'
-                            : 'UP/DOWN = pick a row     LEFT/RIGHT = change it     R = random     ENTER = done!';
-        outlinedText(ctx, help, VIEW_W / 2, VIEW_H - 40, 16, '#d8d0e8');
+        const phone = typeof Touch !== 'undefined' && Touch.on;
+        let help = phone ? 'Tap a color, or tap \u25c0 \u25b6 to change things.   Tap LET\'S GO! when you look awesome.'
+                         : onName ? 'Type your name, then press ENTER'
+                                  : 'UP/DOWN = pick a row     LEFT/RIGHT = change it     R = random     ENTER = done!';
+        if (phone && !this.name) help = 'First: tap the orange box and type your name!';
+        if (this.nagT > 0) help = 'You need a NAME first! Type it in the box at the top.';
+        outlinedText(ctx, help, VIEW_W / 2, VIEW_H - 30, 16, this.nagT > 0 ? '#ff8fa3' : '#d8d0e8');
     },
 };

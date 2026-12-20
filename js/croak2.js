@@ -146,7 +146,12 @@ AREAS.oldtunnel = {
             game.bossDefeated = true; game.bossFight = false; L.doorLocked = false;
             for (const e of game.enemies) if (!e.dead) { e.dead = true; poof(e.x, e.y, 0.6); }
             Sound.play('win');
-            game.cinematic = true; game.winTimer = 1.6;
+            game.winTimer = 1;
+        }
+        // 5 seconds to grab Croakus's coins, THEN the recording plays
+        if (game.bossDefeated && !game.cinematic && game.winTimer > 0 && !game.coinGrab) {
+            game.winTimer -= dt;
+            if (game.winTimer <= 0) game.startCoinGrab(() => { game.cinematic = true; game.winTimer = 0.4; });
         }
         if (game.bossDefeated && game.cinematic && game.winTimer > 0) {
             game.winTimer -= dt;

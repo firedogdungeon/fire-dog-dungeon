@@ -12,7 +12,11 @@
 //               SPECIAL (q), plus a button for each friend's power.
 //   TOP:        pause, swap weapon, soup, friends, map, travel,
 //               and "..." for every other key in the game.
-//   A quick TAP (no drag) anywhere = ENTER (next line of talking).
+//   A quick TAP (no drag) anywhere = ENTER (next line of talking),
+//               or, while you're just exploring, a swing in FRONT of you.
+//   HOLD your finger still (or hold the MOUSE button) = your hero swings
+//               toward that spot, over and over: behind you, beside you, anywhere!
+//   On the "WHO ARE YOU?" screen you just tap what you want.
 //   HOLD ATTACK = keeps swinging.  Buttons buzz a tiny bit (Android).
 //
 //  The controls only show up once you touch the screen, so
@@ -159,6 +163,7 @@ const Touch = {
 
         setInterval(() => this.refresh(), 120);
         // HOLD ATTACK = keep swinging (each swing as soon as your weapon is ready)
+        setInterval(() => this.checkHolds(), 50);
         setInterval(() => {
             if (this.held[' '] === undefined || typeof game === 'undefined') return;
             const w = game.player && game.player.weapon, gap = Math.max(200, ((w && w.cooldown) || 0.3) * 1000 + 30);
@@ -310,6 +315,9 @@ const Touch = {
         const st = this.input.style;
         st.left = (r.left + (600 + 130) * k) + 'px';     // (the name field: x 600..860, y 104 on the 960x640 screen)
         st.top = (r.top + 104 * k) + 'px';
+        // exactly as big as the Name row, so it never covers the Skin colors underneath
+        st.width = Math.round(270 * k) + 'px'; st.height = Math.round(36 * k) + 'px';
+        st.fontSize = Math.max(12, Math.round(20 * k)) + 'px'; st.borderWidth = '2px'; st.borderRadius = Math.round(8 * k) + 'px';
     },
 
     // is this finger on a button (or the more panel)?
@@ -319,6 +327,8 @@ const Touch = {
         if (e.pointerType === 'mouse' || this.onUI(e)) return;
         e.preventDefault();
         Sound.init();
+        const picking = typeof game !== 'undefined' && game.state === 'picker';
+        if (picking) { this.taps[e.pointerId] = { x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: false }; return; }
         if (!this.stick) {          // the joystick pops up wherever your thumb goes down (anywhere but a button)
             this.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, t0: performance.now(), moved: false, sector: null };
             const base = this.ui.querySelector('#tStickBase');
@@ -332,10 +342,12 @@ const Touch = {
     },
 
     move(e) {
+        if (Aim.on && Aim.id === e.pointerId) { e.preventDefault(); Aim.at(e.clientX, e.clientY); return; }
         const s = this.stick;
         if (s && e.pointerId === s.id) {
             e.preventDefault();
             s.x = e.clientX; s.y = e.clientY;
+            if (s.aimed) return;
             if (Math.hypot(s.x - s.x0, s.y - s.y0) > 12) s.moved = true;
             this.aim();
             return;
@@ -346,9 +358,10 @@ const Touch = {
 
     up(e) {
         const s = this.stick;
+        if (Aim.id === e.pointerId) Aim.stop();
         if (s && e.pointerId === s.id) {
-            // a quick tap (no drag) also counts as OK
-            if (!s.moved && performance.now() - s.t0 < 300) this.tapKey('enter');
+            // a quick tap (no drag) = OK... or a swing in front of you
+            if (!s.moved && !s.aimed && performance.now() - s.t0 < 300) this.quickTap();
             this.stick = null;
             this.setDirs([]);
             this.ui.querySelector('#tStickBase').classList.remove('on');
@@ -358,8 +371,37 @@ const Touch = {
         }
         const t = this.taps[e.pointerId];
         if (t) {
-            if (!t.moved && performance.now() - t.t0 < 350) this.tapKey('enter');
+            if (!t.moved && !t.aimed && performance.now() - t.t0 < 350) {
+                if (typeof game !== 'undefined' && game.state === 'picker') { const v = this.toView(e.clientX, e.clientY); Picker.tap(v.x, v.y); }
+                else this.quickTap();
+            }
             delete this.taps[e.pointerId];
+        }
+    },
+
+    // a quick tap: talking / menus / anything else = OK.  Just walking around = swing in front of you.
+    quickTap() {
+        if (Aim.canAttack() && !game.prompt) { Input.pressed[' '] = true; Sound.init(); return; }
+        this.tapKey('enter');
+    },
+    // phone/mouse spot -> game-screen pixels (960 x 640)
+    toView(cx, cy) {
+        const r = document.getElementById('game').getBoundingClientRect();
+        return { x: (cx - r.left) * VIEW_W / r.width, y: (cy - r.top) * VIEW_H / r.height };
+    },
+    // a finger held STILL turns into aiming (checked a few times a second)
+    checkHolds() {
+        if (Aim.on || !Aim.canAttack()) return;
+        const now = performance.now(), s = this.stick;
+        if (s && !s.moved && !s.aimed && now - s.t0 > 350) {
+            s.aimed = true;
+            this.ui.querySelector('#tStickBase').classList.remove('on');
+            Aim.start(s.id, s.x, s.y);
+            return;
+        }
+        for (const id in this.taps) {
+            const t = this.taps[id];
+            if (!t.moved && !t.aimed && now - t.t0 > 250) { t.aimed = true; Aim.start(+id, t.x0, t.y0); return; }
         }
     },
 
@@ -438,4 +480,77 @@ const Touch = {
         ui.classList.toggle('talking', typeof Dialog !== 'undefined' && Dialog.active);
     },
 };
+
+// ============================================================
+//  AIM - hold your finger (or the mouse button) somewhere and your
+//  hero swings TOWARD that spot, again and again, as fast as the
+//  weapon allows. Let go = back to normal (swinging in front of you).
+//  (player.js asks Aim which way to swing.)
+// ============================================================
+const Aim = {
+    on: false, id: null, vx: 0, vy: 0, atkT: 0,
+    canAttack() {
+        return typeof game !== 'undefined' && game.state === 'play' && !!game.player && !game.cinematic
+            && !(typeof Dialog !== 'undefined' && Dialog.active) && !(typeof Choice !== 'undefined' && Choice.active);
+    },
+    start(id, cx, cy) { this.on = true; this.id = id; this.at(cx, cy); this.atkT = 0; Sound.init(); },
+    at(cx, cy) { const v = Touch.toView(cx, cy); this.vx = v.x; this.vy = v.y; },
+    stop() { this.on = false; this.id = null; },
+    // where the hero should swing (world angle), or null to swing in front like always
+    angleFor(p) {
+        if (!this.on || typeof game === 'undefined' || !game.cam) return null;
+        return Math.atan2(this.vy + game.cam.y - (p.y - 6), this.vx + game.cam.x - p.x);
+    },
+    tick() {
+        if (!this.on) return;
+        if (!this.canAttack()) { this.stop(); return; }
+        const w = game.player.weapon, gap = Math.max(200, ((w && w.cooldown) || 0.3) * 1000 + 30);
+        if (performance.now() - this.atkT >= gap) { this.atkT = performance.now(); Input.pressed[' '] = true; }
+    },
+    // a little target where your finger is
+    draw(ctx, t) {
+        if (!this.on) return;
+        const x = this.vx, y = this.vy, r = 16 + Math.sin(t * 10) * 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,224,102,0.9)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - r - 6, y); ctx.lineTo(x - r + 6, y); ctx.moveTo(x + r - 6, y); ctx.lineTo(x + r + 6, y);
+        ctx.moveTo(x, y - r - 6); ctx.lineTo(x, y - r + 6); ctx.moveTo(x, y + r - 6); ctx.lineTo(x, y + r + 6); ctx.stroke();
+        ctx.restore();
+    },
+};
+
+// ---------- THE MOUSE (computer players) ----------
+//  CLICK = swing in front of you.  HOLD the button = swing toward the mouse.
+//  On the "WHO ARE YOU?" screen: click whatever you want to change.
+const Mouse = {
+    down: null,
+    init() {
+        window.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.id !== 'game') return;
+            Sound.init();
+            if (typeof game === 'undefined') return;
+            if (game.state === 'picker') { const v = Touch.toView(e.clientX, e.clientY); Picker.tap(v.x, v.y); return; }
+            if (!Aim.canAttack()) return;
+            e.preventDefault();
+            const d = this.down = { id: e.pointerId, x: e.clientX, y: e.clientY, t0: performance.now() };
+            setTimeout(() => { if (this.down === d && Aim.canAttack()) Aim.start(d.id, d.x, d.y); }, 220);
+        });
+        window.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || !this.down) return;
+            this.down.x = e.clientX; this.down.y = e.clientY;
+            if (Aim.on && Aim.id === e.pointerId) Aim.at(e.clientX, e.clientY);
+        });
+        const up = (e) => {
+            if (e.pointerType !== 'mouse' || !this.down) return;
+            const quick = !Aim.on;
+            this.down = null;
+            if (Aim.on) Aim.stop();
+            else if (quick && Aim.canAttack()) Input.pressed[' '] = true;     // just a click: swing in front
+        };
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+    },
+};
+Mouse.init();
 Touch.init();

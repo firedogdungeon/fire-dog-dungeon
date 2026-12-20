@@ -78,6 +78,9 @@ class Player {
         const w = this.weapon;
         if (this.rang && this.rang.dead) this.rang = null;
         if (Input.hit(' ', 'j') && this.swingCD <= 0 && !this.noWeapon) {
+            // holding your finger / the mouse somewhere? swing THAT way (behind you, beside you...)
+            const aim = typeof Aim !== 'undefined' && this === game.player ? Aim.angleFor(this) : null;
+            if (aim !== null) this.facing = aim;
             this.swingAngle = this.facing;
             this.swingHits.clear();
             if (w.style === 'throw') {

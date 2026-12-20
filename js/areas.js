@@ -138,8 +138,8 @@ const AREAS = {
                     if (!e.dead) { e.dead = true; poof(e.x, e.y, 0.6); }
                 }
                 Sound.play('win');
-                game.showBanner(`YOU BEAT ${SETTINGS.bossName}!`, 'Grab your coins!', 3);
-                game.winTimer = 3.5;
+                game.showBanner(`YOU BEAT ${SETTINGS.bossName}!`, '', 2);
+                game.winTimer = 1.5;        // (then 5 seconds to grab your coins: game.areaComplete)
             }
             if (game.bossDefeated && game.state === 'play') {
                 game.winTimer -= dt;
@@ -912,7 +912,7 @@ const AREAS = {
                 game.dropLoot(F);
                 F.dead = true;
                 Sound.play('win');
-                Dialog.start(STORY.faceDefeated, () => { L.doorLocked = false; game.winTimer = 2.5; });
+                Dialog.start(STORY.faceDefeated, () => { L.doorLocked = false; game.winTimer = 1; });
             }
             if (game.bossDefeated && game.winTimer > 0) {
                 game.winTimer -= dt;
