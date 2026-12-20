@@ -170,7 +170,7 @@ function drawLizard(ctx, x, y, o = {}, time = 0) {
     } else {
         circle(ctx, x - Math.cos(facing) * 8, y + 6, 4, o.tailColor || '#5aa84e');                           // a little tail stub
     }
-    drawPerson(ctx, x, y, o.look || LIZARD_LOOK, { facing, moving: o.moving, walkT: o.walkT, noShadow: o.upside });
+    drawPerson(ctx, x, y, o.look || LIZARD_LOOK, { mouth: 'none', facing, moving: o.moving, walkT: o.walkT, noShadow: o.upside });
     // big googly eyes on top of his head
     const away = Math.sin(facing) < -0.6;
     const hy = y - 20 + (o.moving ? -Math.abs(Math.sin((o.walkT || 0) * 14)) * 2 : 0);

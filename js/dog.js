@@ -195,6 +195,12 @@ class Dog {
         ctx.fillStyle = dark;
         ctx.beginPath(); ctx.moveTo(8, -14); ctx.lineTo(10, -22); ctx.lineTo(14, -14); ctx.closePath(); ctx.fill();
         circle(ctx, 14, -11, 1.8, '#1b1b2f');
+        // happy doggy mouth (+ a little tongue)
+        if (!(this.breathTime > 0)) {
+            ctx.strokeStyle = '#3a2416'; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(21.5, -5); ctx.quadraticCurveTo(19, -2.5, 15.5, -4.5); ctx.stroke();
+            ellipse(ctx, 18, -2.6, 1.6, 2, '#ff8fa3');
+        }
         // collar + tag
         ctx.fillStyle = '#2f80ed'; ctx.fillRect(6, -5, 4, 7);
         circle(ctx, 8, 3, 2, '#ffd23f');

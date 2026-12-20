@@ -11,6 +11,27 @@
 //  (police shots and Shade magic orbs).
 // ============================================================
 
+// ---------- MOUTHS (everybody gets one!) ----------
+// kind: 'smile' (default), 'grin' (big open smile), 'frown', 'grr' (angry teeth), 'o' (surprised), 'flat'
+function drawMouth(ctx, x, y, w, kind = 'smile', color = '#5a2a2a') {
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = Math.max(1.3, w * 0.36); ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (kind === 'smile') { ctx.arc(x, y - w * 0.55, w, 0.35 * Math.PI - 0.1, 0.65 * Math.PI + 0.1); ctx.stroke(); }
+    else if (kind === 'frown') { ctx.arc(x, y + w * 0.75, w, 1.3 * Math.PI, 1.7 * Math.PI); ctx.stroke(); }
+    else if (kind === 'flat') { ctx.moveTo(x - w * 0.6, y); ctx.lineTo(x + w * 0.6, y); ctx.stroke(); }
+    else if (kind === 'o') { ctx.ellipse(x, y, w * 0.38, w * 0.48, 0, 0, Math.PI * 2); ctx.fill(); }
+    else if (kind === 'grin') {
+        ctx.moveTo(x - w, y - w * 0.2); ctx.quadraticCurveTo(x, y + w * 1.3, x + w, y - w * 0.2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x - w * 0.7, y - w * 0.15, w * 1.4, w * 0.3);
+    } else if (kind === 'grr') {
+        ctx.rect(x - w, y - w * 0.35, w * 2, w * 0.7); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        for (let i = 0; i < 3; i++) { const tx = x - w + (i + 0.5) * (w * 2 / 3); ctx.beginPath(); ctx.moveTo(tx - w * 0.28, y - w * 0.35); ctx.lineTo(tx + w * 0.28, y - w * 0.35); ctx.lineTo(tx, y + w * 0.1); ctx.fill(); }
+    }
+    ctx.restore();
+}
+
 function drawPerson(ctx, x, y, look, o = {}) {
     if (look.grown && !o._grown) {          // a grown-up: the same person, just bigger
         ctx.save(); ctx.translate(x, y + 13); ctx.scale(1.18, 1.18); drawPerson(ctx, 0, -13, look, { ...o, _grown: true }); ctx.restore(); return;
@@ -137,6 +158,13 @@ function drawPerson(ctx, x, y, look, o = {}) {
             ctx.beginPath(); ctx.arc(x + 4 + ex, hy + 1 + ey, 3.5, 0, Math.PI * 2); ctx.stroke();
         }
         if (look.sunglasses) { rrect(ctx, x - 8 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); rrect(ctx, x + 1 + ex, hy - 1 + ey, 7, 4, 1.5, '#0a0a0a'); }
+        // the MOUTH (shouting, masked and beard-covered faces skip it)
+        const mk = o.mouth || look.mouth || (o.glowEyes || look.evil ? 'frown' : 'smile');
+        if (!look.shout && !look.mask && mk !== 'none' && Math.abs(fx) < 0.95) {
+            drawMouth(ctx, x + ex * 1.1, hy + 6.2 + ey, 3.8, mk, shadeColor(look.skin, -75));
+        } else if (!look.shout && !look.mask && mk !== 'none') {
+            drawMouth(ctx, x + ex * 1.7, hy + 6.5 + ey, 2, mk === 'smile' ? 'flat' : mk, shadeColor(look.skin, -55));   // side view: a little dash
+        }
         if (look.beard) { ctx.fillStyle = look.beard; ctx.beginPath(); ctx.moveTo(x - 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.quadraticCurveTo(x - 9 + ex, hy + 15 + ey, x + ex, hy + 16 + ey); ctx.quadraticCurveTo(x + 9 + ex, hy + 15 + ey, x + 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.quadraticCurveTo(x + ex, hy + 9 + ey, x - 10 + ex * 0.4, hy + 2 + ey * 0.5); ctx.fill(); rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.beard); }
         if (look.shout) { ellipse(ctx, x + ex, hy + 8.5 + ey, 4.2, 3, '#3a1414'); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3 + ex, hy + 6.2 + ey, 6, 1.2); ellipse(ctx, x + ex, hy + 10 + ey, 2.2, 1.2, '#e86a7a'); }
         if (look.mustache) rrect(ctx, x - 5 + ex, hy + 5 + ey, 10, 3, 1.5, look.mustache);
