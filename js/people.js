@@ -24,6 +24,25 @@ function drawMouth(ctx, x, y, w, kind = 'smile', color = '#5a2a2a') {
     else if (kind === 'grin') {
         ctx.moveTo(x - w, y - w * 0.2); ctx.quadraticCurveTo(x, y + w * 1.3, x + w, y - w * 0.2); ctx.closePath(); ctx.fill();
         ctx.fillStyle = '#ffffff'; ctx.fillRect(x - w * 0.7, y - w * 0.15, w * 1.4, w * 0.3);
+    } else if (kind === 'fangs' || kind === 'jaws') {
+        // a MONSTER mouth: wide, dark, wobbly... with teeth
+        const h = kind === 'jaws' ? w * 0.9 : w * 0.75;
+        ctx.moveTo(x - w, y - h * 0.35);
+        ctx.quadraticCurveTo(x, y - h * 0.1, x + w, y - h * 0.35);
+        ctx.quadraticCurveTo(x + w * 0.6, y + h, x, y + h);
+        ctx.quadraticCurveTo(x - w * 0.6, y + h, x - w, y - h * 0.35);
+        ctx.fillStyle = '#2a0a12'; ctx.fill();
+        ctx.lineWidth = Math.max(1, w * 0.18); ctx.strokeStyle = color; ctx.stroke();
+        ellipse(ctx, x, y + h * 0.65, w * 0.38, h * 0.22, '#c2455a');                        // tongue
+        ctx.fillStyle = '#fffbe8';
+        const fang = (fx, fy, fw, fl, up) => { ctx.beginPath(); ctx.moveTo(fx - fw, fy); ctx.lineTo(fx + fw, fy); ctx.lineTo(fx, fy + (up ? -fl : fl)); ctx.closePath(); ctx.fill(); };
+        if (kind === 'fangs') {                                                                 // two big pointy fangs
+            fang(x - w * 0.5, y - h * 0.3, w * 0.2, h * 0.85, false);
+            fang(x + w * 0.5, y - h * 0.3, w * 0.2, h * 0.85, false);
+        } else {                                                                                // jagged teeth top AND bottom
+            for (let i = 0; i < 4; i++) fang(x - w * 0.72 + i * w * 0.48, y - h * 0.26, w * 0.2, h * 0.5, false);
+            for (let i = 0; i < 3; i++) fang(x - w * 0.48 + i * w * 0.48, y + h * 0.88, w * 0.18, h * 0.42, true);
+        }
     } else if (kind === 'grr') {
         ctx.rect(x - w, y - w * 0.35, w * 2, w * 0.7); ctx.fill();
         ctx.fillStyle = '#ffffff';

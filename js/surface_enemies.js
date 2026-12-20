@@ -58,8 +58,7 @@ class CinderRat extends Monster {
         circle(ctx, 7, -6, 3, '#d48a8a');                  // ear
         circle(ctx, 15, -1, 1.6, '#ff8fa3');               // nose
         circle(ctx, 10, -2, 1.4, '#ffb347');               // eye
-        ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(14.5, 1.5); ctx.lineTo(11, 2.2); ctx.stroke();   // mouth
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(13, 2, 1.2, 1.6);                                                               // a little rat tooth
+        drawMouth(ctx, 12, 2, 3, 'fangs', '#2a2320');                                                                          // a snarly rat mouth
         ctx.restore();
         this.drawFlash(ctx, 11, 7);
     }

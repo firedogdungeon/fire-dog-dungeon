@@ -114,7 +114,7 @@ class Glooblet extends Monster {
         // ONE big eye that follows you
         circle(ctx, this.x, y - 2, 7, '#ffffff');
         circle(ctx, this.x + Math.cos(this.lookA) * 3, y - 2 + Math.sin(this.lookA) * 3, 3.5, '#2b1b3d');
-        drawMouth(ctx, this.x, y + 8 * sy, 4.5, this.aggro ? 'grr' : 'grin', '#2b4a2b');
+        drawMouth(ctx, this.x, y + 7 * sy, 6, this.aggro ? 'jaws' : 'fangs', '#2b4a2b');
         // tiny antenna
         ctx.strokeStyle = '#3f9a40'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(this.x, y - this.r * sy); ctx.lineTo(this.x + 4, y - this.r * sy - 8); ctx.stroke();
@@ -158,7 +158,7 @@ class Zipwing extends Monster {
         ellipse(ctx, this.x, this.y, 6, 11, '#4b2d7f');
         circle(ctx, this.x - 2.5, this.y - 6, 2, '#ff6fd8');
         circle(ctx, this.x + 2.5, this.y - 6, 2, '#ff6fd8');
-        drawMouth(ctx, this.x, this.y - 1.5, 2, 'o', '#1e0f3a');
+        drawMouth(ctx, this.x, this.y - 1.5, 3.2, 'fangs', '#1e0f3a');
         // glowing antennae
         ctx.strokeStyle = '#4b2d7f'; ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -248,7 +248,6 @@ class Grumblestone extends Monster {
         ctx.fillStyle = eyeCol;
         ctx.fillRect(x - 11, y - 4, 8, 4);
         ctx.fillRect(x + 4, y - 4, 8, 4);
-        drawMouth(ctx, x + 1, y + 7, 6, this.state === 'windup' || this.state === 'charge' ? 'grr' : this.state === 'dizzy' ? 'o' : 'frown', '#3b3f4a');
         if (this.state === 'windup') outlinedText(ctx, '!', x, y - 40, 26, '#ff5e3a');
         if (this.state === 'dizzy') {                            // stars spinning around its head
             for (let i = 0; i < 3; i++) {
@@ -293,7 +292,7 @@ class Tadpolly extends Monster {
         circle(ctx, this.x, this.y, this.r, '#2e5a2c');
         circle(ctx, this.x + Math.cos(a - 0.6) * 5, this.y + Math.sin(a - 0.6) * 5, 3, '#ffffff');
         circle(ctx, this.x + Math.cos(a + 0.6) * 5, this.y + Math.sin(a + 0.6) * 5, 3, '#ffffff');
-        drawMouth(ctx, this.x + Math.cos(a) * 7, this.y + Math.sin(a) * 7, 2.4, 'o', '#e86a7a');
+        drawMouth(ctx, this.x + Math.cos(a) * 7, this.y + Math.sin(a) * 6, 3.4, 'fangs', '#132b12');
         this.drawFlash(ctx, 10, 10);
     }
 }
