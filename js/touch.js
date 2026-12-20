@@ -68,6 +68,7 @@ const Touch = {
                 <button data-k="e" title="Friends">FRIENDS</button>
                 <button data-k="n" title="Map">MAP</button>
                 <button data-k="t" title="Fast travel">TRAVEL</button>
+                <button data-k="c" id="tLook" title="Change how you look">MY LOOK</button>
                 <button id="tMoreBtn" title="More keys">&middot;&middot;&middot;</button>
             </div>
             <div id="tRight">
@@ -181,7 +182,7 @@ const Touch = {
     // On a phone every piece of text gets swapped as it's drawn:
     // ENTER -> OK, SPACE -> ATTACK, N -> MAP, arrow keys -> JOYSTICK...
     // (Story words like "WHO DARES ENTER MY CAVE?" are left alone: only KEY talk changes.)
-    BTN: { ENTER: 'OK', SPACE: 'ATTACK', TAB: 'WEAPON', ESC: 'II', N: 'MAP', F: 'FIRE', Q: 'SPECIAL', H: 'SOUP', T: 'TRAVEL', P: 'II' },
+    BTN: { C: 'MY LOOK', ENTER: 'OK', SPACE: 'ATTACK', TAB: 'WEAPON', ESC: 'II', N: 'MAP', F: 'FIRE', Q: 'SPECIAL', H: 'SOUP', T: 'TRAVEL', P: 'II' },
     WHOLE: {
         'Type your name, then press ENTER': 'Tap the orange box, type your name, then tap Done',
         'UP/DOWN = pick a row     LEFT/RIGHT = change it     R = random     ENTER = done!': 'JOYSTICK UP/DOWN = pick a row     LEFT/RIGHT = change it     OK = done!',
@@ -465,6 +466,7 @@ const Touch = {
         }
         // a few buttons only matter sometimes
         ui.querySelector('[data-k="t"]').style.display = pr.seen && pr.seen.caveFinale ? '' : 'none';
+        ui.querySelector('#tLook').style.display = game.state === 'map' || (game.state === 'play' && game.areaId === 'shelter' && !(typeof Dialog !== 'undefined' && Dialog.active)) ? '' : 'none';
         this.layout();
         const onTitle = game.state === 'title';
         ui.querySelector('#tStickHint').classList.toggle('play', game.state === 'play' && !(typeof Dialog !== 'undefined' && Dialog.active));
