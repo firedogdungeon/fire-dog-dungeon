@@ -374,7 +374,7 @@ function bossUpdate(dt) {
             B.h = 0; B.x = B.toX; B.z = B.toZ; warnCircle.visible = false; shake = 0.6; SFX.slam();
             shockRing.position.set(B.x, surfY(B.x, B.z) + 0.08, B.z); shockRing.userData.t = 0;
             if (W.inSwamp(B.x, B.z)) { splash(B.x, B.z, 40, 9); for (let i = 0; i < 4; i++) setTimeout(() => ripple(B.x, B.z, 3 + i * 1.5, 1.4), i * 150); } else puff(B.x, W.groundY(B.x, B.z) + 0.3, B.z, 0xb8a890, 30, 7, 0.35, 0.7);
-            if (Math.hypot(hero.x - B.x, hero.z - B.z) < SLAM_R && hero.y - W.groundY(hero.x, hero.z) < 0.5) hurtHero(1, B.x, B.z, 12);     // (in the air? the slam MISSES you)
+            if (Math.hypot(hero.x - B.x, hero.z - B.z) < SLAM_R && hero.y - Math.max(W.groundY(hero.x, hero.z), W.solidTop(hero.x, hero.z, 0.4)) < 0.5) hurtHero(1, B.x, B.z, 12);     // (in the air? the slam MISSES you)
             B.hopsLeft--; B.state = B.hopsLeft > 0 ? 'crouch' : 'idle'; B.t = B.hopsLeft > 0 ? 0.6 : 2.0;      // long rest after landing = your chance to hit him
         }
     } else if (B.state === 'aim') {
@@ -399,7 +399,9 @@ function bossUpdate(dt) {
 }
 function bossDraw(t) {
     const B = boss;
-    B.y = W.groundY(B.x, B.z);
+    // he stands ON his rock (not sunk inside it): the ground under him = the ground, or the top of the rock
+    const baseY = Math.max(W.groundY(B.x, B.z), W.solidTop(B.x, B.z, 1.2));
+    B.y = B.y === undefined || B.y === 0 ? baseY : B.y + (baseY - B.y) * Math.min(1, B.state === 'air' ? 0.15 : 0.5);
     const crouch = B.state === 'crouch' ? 1 - B.t / 0.6 : 0, breathe = Math.sin(t * 2.4) * 0.03;
     bossM.position.set(B.x, B.y + B.h, B.z); bossM.rotation.y = B.face;
     const sy = 1.25 * (1 - crouch * 0.18 + breathe + (B.state === 'air' ? 0.12 : 0)), sxz = 1.25 * (1 + crouch * 0.1 - breathe * 0.5);
