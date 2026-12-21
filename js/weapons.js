@@ -78,22 +78,40 @@ function drawWeapon(ctx, id, len = 44) {
             ctx.strokeStyle = '#ffd08a'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(5, -9); ctx.lineTo(13, 0); ctx.stroke();
             break;
-        default: {   // sword and flame sword
-            const fire = id === 'flamesword';
-            ctx.fillStyle = '#7a4b2a'; ctx.fillRect(0, -2, 8, 4);
-            ctx.fillStyle = fire ? '#ff5e3a' : '#e0b030'; ctx.fillRect(7, -6, 3, 12);
-            if (fire) {
+        default: {   // sword and flame sword (the flame sword = your normal sword... ON FIRE)
+            const fire = id === 'flamesword', t = performance.now() / 1000;
+            if (fire) {   // a hot glow around the blade
                 ctx.globalCompositeOperation = 'lighter';
-                ctx.fillStyle = 'rgba(255,140,40,0.45)';
-                ctx.beginPath(); ctx.ellipse(10 + len / 2, 0, len / 2 + 4, 8, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = `rgba(255,120,30,${0.28 + Math.sin(t * 13) * 0.06})`;
+                ctx.beginPath(); ctx.ellipse(10 + len / 2, 0, len / 2 + 6, 10, 0, 0, Math.PI * 2); ctx.fill();
                 ctx.globalCompositeOperation = 'source-over';
             }
-            ctx.fillStyle = fire ? '#ff8c3a' : '#dfe6ee';
+            ctx.fillStyle = '#7a4b2a'; ctx.fillRect(0, -2, 8, 4);
+            ctx.fillStyle = '#e0b030'; ctx.fillRect(7, -6, 3, 12);
+            ctx.fillStyle = fire ? '#e8d6c8' : '#dfe6ee';          // (the steel is a little heated)
             ctx.beginPath();
             ctx.moveTo(10, -3); ctx.lineTo(10 + len - 6, -3); ctx.lineTo(10 + len, 0);
             ctx.lineTo(10 + len - 6, 3); ctx.lineTo(10, 3);
             ctx.closePath(); ctx.fill();
-            ctx.fillStyle = fire ? '#ffe066' : '#ffffff'; ctx.fillRect(10, -3, len - 6, 1.5);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(10, -3, len - 6, 1.5);
+            if (fire) {   // flames licking up off both edges of the blade
+                ctx.globalCompositeOperation = 'lighter';
+                const n = Math.max(4, Math.round(len / 8));
+                for (const side of [-1, 1]) for (let i = 0; i < n; i++) {
+                    const x = 14 + i * (len - 10) / n, k = i / n;
+                    const h = (side < 0 ? 9 : 5) * (0.75 + 0.45 * Math.sin(t * 17 + i * 1.9 + side)) * (1 - k * 0.35);
+                    const sway = Math.sin(t * 11 + i * 2.3) * 2.5;
+                    for (const [col, sc] of [['rgba(255,90,20,0.85)', 1], ['rgba(255,200,60,0.9)', 0.55]]) {
+                        ctx.fillStyle = col;
+                        ctx.beginPath(); ctx.moveTo(x - 3.5 * sc, side * 2.5);
+                        ctx.quadraticCurveTo(x - 2 * sc + sway * 0.5, side * (3 + h * 0.6 * sc), x + sway, side * (3 + h * sc + 2));
+                        ctx.quadraticCurveTo(x + 2.5 * sc + sway * 0.5, side * (3 + h * 0.5 * sc), x + 3.5 * sc, side * 2.5);
+                        ctx.closePath(); ctx.fill();
+                    }
+                }
+                circle(ctx, 10 + len, 0, 3 + Math.sin(t * 20) * 1, 'rgba(255,220,120,0.8)');   // the hot tip
+                ctx.globalCompositeOperation = 'source-over';
+            }
         }
     }
 }
