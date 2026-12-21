@@ -78,7 +78,9 @@ class Player {
         // ---- 3. ATTACK (Space) ----
         const w = this.weapon;
         if (this.rang && this.rang.dead) this.rang = null;
-        if (Input.hit(' ', 'j') && this.swingCD <= 0 && !this.noWeapon) {
+        const asF = this === game.player && typeof playingAs === 'function' ? playingAs(game) : null;     // playing as a friend? (playas.js)
+        if (asF && Input.hit(' ', 'j') && this.swingCD <= 0) friendAttack(this, game, asF);
+        else if (Input.hit(' ', 'j') && this.swingCD <= 0 && !this.noWeapon) {
             // holding your finger / the mouse somewhere? swing THAT way (behind you, beside you...)
             const aim = typeof Aim !== 'undefined' && this === game.player ? Aim.angleFor(this) : null;
             if (aim !== null) this.facing = aim;
@@ -101,8 +103,8 @@ class Player {
         }
         if (this.swingTime > 0) {
             this.swingTime -= dt;
-            if (w.style !== 'throw') this.checkSwordHits(game);
-            if (w.flames) {
+            if (asF ? PLAY_AS[asF.id].melee : w.style !== 'throw') this.checkSwordHits(game);
+            if (w.flames && !asF) {
                 const a = this.swingAngle + rand(-w.arc / 2, w.arc / 2);
                 flame(this.x + Math.cos(a) * w.reach * 0.7, this.y - 4 + Math.sin(a) * w.reach * 0.7, a, 60, 0.7);
             }
@@ -190,10 +192,12 @@ class Player {
     }
 
     // ---------- DRAWING ----------
-    draw(ctx, time) {
+    draw(ctx, time, game) {
         ctx.save();
         if (this.invuln > 0 && Math.floor(time * 16) % 2 === 0) ctx.globalAlpha = 0.45; // blink when hurt
         if (this.specialFx > 0) this.drawSpinStorm(ctx);
+        const asF = game && game.player === this && typeof playingAs === 'function' ? playingAs(game) : null;
+        if (asF) { drawAsFriend(this, ctx, time, asF); ctx.restore(); return; }     // (playing as a friend)
         const facingAway = Math.sin(this.facing) < -0.3;
         if (facingAway) this.drawSword(ctx);                         // weapon behind you
         drawPerson(ctx, this.x, this.y, this.look, { facing: this.facing, moving: this.moving, walkT: this.walkT });

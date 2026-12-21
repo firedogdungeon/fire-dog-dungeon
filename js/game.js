@@ -234,6 +234,7 @@ const game = {
         this.makeHero(this.level.playerStart);
         const st = this.level.playerStart;
         this.allies = this.progress.party.map((id, i) => makeAlly(id, st.x + 30, st.y + 20 + i * 20, i));
+        this.heroBuddy = null;
         this.snapCamera();
         this.state = 'play';
         this.area.onEnter(this);
@@ -273,6 +274,7 @@ const game = {
             label += `   [${key.toUpperCase()}]`;
             return { label, fn: () => { this.pendingPower = key; } };
         });
+        opts.unshift({ label: 'SWITCH CHARACTER (play as a friend)', fn: () => openSwitchMenu(this) });
         opts.push({ label: 'Never mind', fn: () => {} });
         Choice.open('FRIENDS: who should help?', opts);
         Sound.play('select');
@@ -522,7 +524,9 @@ const game = {
         if (typeof Aim !== 'undefined') Aim.tick();             // holding your finger / mouse = keep swinging that way
         p.update(dt, this);
         this.dog.update(dt, this);
-        for (const a of this.allies) a.update(dt, this);
+        const asFriend = syncHeroBuddy(this);           // (playing as a friend? see playas.js)
+        for (const a of this.allies) { if (a === asFriend) updateControlledAlly(a, dt, this); else a.update(dt, this); }
+        if (this.heroBuddy) this.heroBuddy.update(dt, this);
         if (Input.hit('h')) this.drinkSoup();
         for (let i = 0; i < this.enemies.length; i++) {
             const e = this.enemies[i];
@@ -814,7 +818,8 @@ const game = {
         for (const k of this.pickups) drawPickup(ctx, k, this.time);
         if (A.drawGround) A.drawGround(ctx, this);
         // draw things lower on the screen last, so they look "in front"
-        const things = [this.dog, ...this.allies, ...this.enemies.filter((e) => !e.dead), ...this.npcs, ...(this.po ? PostOffices.things(this) : [])];
+        const asF = playingAs(this);
+        const things = [this.dog, ...this.allies.filter((a) => a !== asF), ...(this.heroBuddy ? [this.heroBuddy] : []), ...this.enemies.filter((e) => !e.dead), ...this.npcs, ...(this.po ? PostOffices.things(this) : [])];
         if (this.player.hp > 0 && !this.player.hidden) things.push(this.player);
         const sortY = (a) => (a.isBoss && a.state === 'air' ? 1e9 : a.y);
         things.sort((a, b) => sortY(a) - sortY(b));
