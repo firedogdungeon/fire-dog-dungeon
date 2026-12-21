@@ -274,8 +274,9 @@ class FrogBoss extends Monster {
         }
 
         const scale = (1 + this.height / 450) * (this.state === 'crouch' ? 0.92 : 1);
-        const body = this.enraged ? '#6aa33f' : '#4caf50';
-        const dark = this.enraged ? '#3d6b22' : '#2e7d32';
+        const grr = this.grumpy && this.state !== 'sleep';    // (the rematch: he's FURIOUS you beat him last time)
+        const body = grr ? '#5f8f35' : this.enraged ? '#6aa33f' : '#4caf50';
+        const dark = grr ? '#2f5418' : this.enraged ? '#3d6b22' : '#2e7d32';
         ctx.save();
         ctx.translate(this.x, this.y - this.height);
         ctx.scale(scale, scale);
@@ -301,21 +302,30 @@ class FrogBoss extends Monster {
         // big bulgy eyes
         for (const side of [-1, 1]) {
             circle(ctx, 30, side * 24, 14, body);
-            circle(ctx, 33, side * 24, 10, '#fff8dc');
+            circle(ctx, 33, side * 24, 10, grr ? '#ffd2b8' : '#fff8dc');
+            if (grr) { ctx.strokeStyle = 'rgba(220,40,40,0.7)'; ctx.lineWidth = 1.5; for (const v of [-0.5, 0.4, 1.3]) { ctx.beginPath(); ctx.moveTo(33 + Math.cos(v + side) * 9, side * 24 + Math.sin(v + side) * 9); ctx.lineTo(33 + Math.cos(v + side) * 5, side * 24 + Math.sin(v + side) * 5); ctx.stroke(); } }
             if (this.state === 'sleep') {
                 ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.moveTo(33, side * 24 - 7); ctx.lineTo(33, side * 24 + 7); ctx.stroke();
             } else {
                 circle(ctx, 37, side * 24, 5, '#111111');
             }
-            if (this.enraged) {                                  // angry eyebrows
-                ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(24, side * 36); ctx.lineTo(42, side * 16); ctx.stroke();
+            if (this.enraged || grr) {                           // angry eyebrows
+                ctx.strokeStyle = '#1b1b1b'; ctx.lineWidth = grr ? 6 : 3; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(22, side * 40); ctx.lineTo(44, side * 14); ctx.stroke();
             }
         }
-        // mouth
-        ctx.strokeStyle = dark; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(28, 0, 26, -0.6, 0.6); ctx.stroke();
+        if (grr) {
+            // a big angry SCOWL full of teeth
+            ctx.fillStyle = '#3a1010';
+            ctx.beginPath(); ctx.moveTo(46, -22); ctx.quadraticCurveTo(38, 0, 46, 22); ctx.lineTo(53, 16); ctx.quadraticCurveTo(48, 0, 53, -16); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fff8dc';
+            for (let i = -3; i <= 3; i++) { const y = i * 5.5, x = 44 + Math.abs(i) * 0.9; ctx.beginPath(); ctx.moveTo(x, y - 2.5); ctx.lineTo(x + 5, y); ctx.lineTo(x, y + 2.5); ctx.fill(); }
+        } else {
+            // mouth
+            ctx.strokeStyle = dark; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(28, 0, 26, -0.6, 0.6); ctx.stroke();
+        }
         // golden crown
         ctx.fillStyle = '#ffd23f';
         ctx.beginPath();
@@ -336,6 +346,14 @@ class FrogBoss extends Monster {
         }
         ctx.restore();
 
+        if (this.grumpy && this.state !== 'sleep' && !this.dead) {   // angry steam puffs
+            for (let i = 0; i < 2; i++) {
+                const k = (time * 1.1 + i * 0.5) % 1;
+                ctx.globalAlpha = 0.7 * (1 - k);
+                circle(ctx, this.x + (i ? 34 : -34) + (i ? 1 : -1) * k * 14, this.y - this.height - 66 - k * 50, 8 + k * 12, '#eef2f5');
+            }
+            ctx.globalAlpha = 1;
+        }
         if (this.state === 'sleep') {
             const z = (time * 0.8) % 1;
             ctx.globalAlpha = 1 - z;

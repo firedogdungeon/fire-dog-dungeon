@@ -101,6 +101,67 @@ function drawSusRecording(ctx, time) {
     }
 }
 
+// ============================================================
+//  THE REMATCH IS HARDER: the AMPHIBIAN SHIELD
+//  Every 3 good hits, Croakus throws up a shimmery bubble shield and
+//  spits out tadpoles. He CAN'T be hurt until every one of them is
+//  beaten... but he can still hurt YOU. (Raf's idea!)
+// ============================================================
+class FrogBoss2 extends FrogBoss {
+    constructor(x, y, arena) {
+        super(x, y, arena);
+        this.grumpy = true; this.hitCount = 0; this.hitCd = 0; this.shield = false; this.shieldT = 0; this.shieldTads = []; this.clinkT = 0; this.shieldPop = 0;
+    }
+    takeHit(dmg, a, knock, game) {
+        if (!this.canBeHit()) return;
+        if (this.shield) {                 // BONK. the bubble shrugs it off
+            if (this.clinkT <= 0) { FloatText.add(this.x, this.y - 90, 'SHIELDED!', '#9be7ff', 18); Sound.play('thud'); this.clinkT = 0.35; }
+            return;
+        }
+        super.takeHit(dmg, a, knock, game);
+        if (this.dead || dmg < 1 || this.hitCd > 0) return;   // (little ally zaps don't count toward it)
+        this.hitCd = 0.25;
+        if (++this.hitCount >= 3) { this.hitCount = 0; this.raiseShield(game); }
+    }
+    raiseShield(game) {
+        this.shield = true; this.shieldT = 0;
+        if (this.state !== 'air') { this.state = 'idle'; this.timer = 0.8; }
+        const before = game.enemies.length;
+        this.spawnTadpoles(game);
+        this.shieldTads = game.enemies.slice(before);
+        game.showBanner('AMPHIBIAN SHIELD!', 'Beat the tadpoles to break it!', 2.2);
+        game.shake = 8;
+    }
+    update(dt, game) {
+        super.update(dt, game);
+        this.hitCd -= dt; this.clinkT -= dt; this.shieldPop -= dt;
+        if (this.shield) {
+            this.shieldT += dt;
+            // (a safety net: if a tadpole gets stuck somewhere, the shield gives out eventually)
+            if (this.shieldTads.every((t) => t.dead) || this.shieldT > 25) {
+                this.shield = false; this.shieldPop = 0.5;
+                poof(this.x, this.y - this.height, 1.5, ['#9be7ff', '#ffffff']);
+                game.showBanner('SHIELD DOWN!', 'Get him!', 1.4);
+                Sound.play('poof');
+            }
+        }
+    }
+    draw(ctx, time) {
+        super.draw(ctx, time);
+        if (!this.shield && this.shieldPop <= 0) return;
+        const k = this.shield ? 1 : this.shieldPop / 0.5, R = (this.r + 22) * (this.shield ? 1 : 1 + (1 - k) * 0.5);
+        const x = this.x, y = this.y - this.height - 4;
+        ctx.save();
+        ctx.globalAlpha = 0.22 * k; circle(ctx, x, y, R, '#9be7ff');
+        ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = '#d6f6ff'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 0.6 * k; ctx.lineWidth = 3;            // the shimmer
+        ctx.beginPath(); ctx.arc(x, y, R - 8, time * 2, time * 2 + 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, R - 8, time * 2 + Math.PI, time * 2 + Math.PI + 0.8); ctx.stroke();
+        ctx.restore();
+    }
+}
+
 AREAS.oldtunnel = {
     node: 'city',
     look: 'dark',
@@ -109,7 +170,7 @@ AREAS.oldtunnel = {
     setup(game) {
         const L = game.level = new Level(OLDTUNNEL_1, DUNGEON_THEME);
         game.enemies = []; game.pickups = [];
-        game.boss = new FrogBoss(L.bossSpawn.x, L.bossSpawn.y, L.arena);
+        game.boss = new FrogBoss2(L.bossSpawn.x, L.bossSpawn.y, L.arena);
         game.enemies.push(game.boss);
         game.gateOpen = true; L.doorLocked = false;
         game.bossFight = false; game.bossDefeated = false; game.cutPic = null;
@@ -125,7 +186,7 @@ AREAS.oldtunnel = {
         game.player.special = old.special;
         for (const a of game.allies) a.teleportTo(game.player);
         game.enemies = game.enemies.filter((e) => !e.isBoss && !(e instanceof Tadpolly));
-        game.boss = new FrogBoss(game.level.bossSpawn.x, game.level.bossSpawn.y, game.level.arena);
+        game.boss = new FrogBoss2(game.level.bossSpawn.x, game.level.bossSpawn.y, game.level.arena);
         game.enemies.push(game.boss);
         game.shots = []; game.level.doorLocked = false; game.bossFight = false;
         Particles.list = []; FloatText.list = [];
@@ -168,10 +229,10 @@ AREAS.oldtunnel = {
     gateHint() { return false; },
     drawGround(ctx, game) { if (game.boss && !game.boss.dead) game.boss.drawGround(ctx, game.time); },
     drawOverlay(ctx, game) { game.drawVignette(); if (game.cutPic && Dialog.active) game.cutPic(ctx, game.time); },
-    goal(game) { return game.bossDefeated ? '...' : game.bossFight ? `Defeat ${SETTINGS.bossName}!` : 'Keep going down the tunnel home...'; },
+    goal(game) { return game.bossDefeated ? '...' : game.bossFight ? (game.boss.shield ? 'Beat the tadpoles to break his AMPHIBIAN SHIELD!' : `Defeat ${SETTINGS.bossName}!`) : 'Keep going down the tunnel home...'; },
     drawHud(ctx, game) {
         const b = game.boss;
-        if (game.bossFight && b && !b.dead) drawBossBar(ctx, SETTINGS.bossName + ' (AGAIN!)', b.hp, b.maxHp, b.enraged ? '#ff6a3d' : '#59c25a');
+        if (game.bossFight && b && !b.dead) drawBossBar(ctx, SETTINGS.bossName + (b.shield ? ' - SHIELDED!' : ' (AGAIN!)'), b.hp, b.maxHp, b.shield ? '#7fd3ff' : b.enraged ? '#ff6a3d' : '#59c25a');
     },
     win() { return { title: '', lines: [] }; },
 };
