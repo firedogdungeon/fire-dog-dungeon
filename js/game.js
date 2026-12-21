@@ -541,7 +541,7 @@ const game = {
         // monsters that touch you hurt you
         for (const e of this.enemies) {
             if (e.dead || !e.canTouch() || !e.touchDamage || e.stunT > 0) continue;
-            if (dist(e, p) < e.r + p.r - 4) p.hurt(e.touchDamage, e.x, e.y, this);
+            if (dist(e, p) < e.r + p.r - 4) p.hurt(e.isBoss ? e.touchDamage : e.touchDamage * 0.5, e.x, e.y, this);     // regular monsters bump you for HALF a heart (Raf's rule); bosses hit full
         }
         // ...and your friends too (once they have health bars)
         if (this.progress.partyHealth) {
@@ -944,7 +944,12 @@ const game = {
         // hearts
         for (let i = 0; i < p.maxHp; i++) {
             const bonus = this.progress.rested && i === p.maxHp - 1;     // the gold one is from a good night's sleep
-            drawHeart(ctx, 26 + i * 30, 26, 11, i < p.hp ? (bonus ? '#ffd23f' : '#ff4d6d') : '#3a2a35');
+            const full = bonus ? '#ffd23f' : '#ff4d6d';
+            if (p.hp >= i + 1) drawHeart(ctx, 26 + i * 30, 26, 11, full);
+            else if (p.hp > i) {          // HALF a heart
+                drawHeart(ctx, 26 + i * 30, 26, 11, '#3a2a35');
+                ctx.save(); ctx.beginPath(); ctx.rect(26 + i * 30 - 16, 0, 16, 60); ctx.clip(); drawHeart(ctx, 26 + i * 30, 26, 11, full); ctx.restore();
+            } else drawHeart(ctx, 26 + i * 30, 26, 11, '#3a2a35');
         }
 
         // special meter
