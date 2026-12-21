@@ -182,7 +182,7 @@ function crystalCluster(color, size) {
 export const SOLIDS = [];
 export function solidHit(x, z, r, y = -1e9) {
     for (const o of SOLIDS) {
-        if (y > o.top - 0.05) continue;          // (you're up above it: jumped over / standing on it)
+        if (y > o.top - (o.step ? 0.45 : 0.05)) continue;          // (you're up above it: jumped over / standing on it. STEPS: you can walk up them)
         if (o.ax !== undefined) { const vx = o.bx - o.ax, vz = o.bz - o.az, t = clamp(((x - o.ax) * vx + (z - o.az) * vz) / (vx * vx + vz * vz), 0, 1); if (Math.hypot(x - o.ax - vx * t, z - o.az - vz * t) < o.r + r) return true; }
         else if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true;
     }
@@ -334,7 +334,14 @@ export function buildDecor(scene) {
     // the throne ROCK at the back of the arena
     const throne = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 4.2, 1.2, 12), realMat({ color: 0x6e6a5e, gradientMap: gradientMap() }));
     throne.position.set(0, groundY(0, 108) + 0.4, 108); scene.add(throne);
-    SOLIDS.push({ x: 0, z: 108, r: 3.9, top: groundY(0, 108) + 1.0 });       // solid: jump UP onto it (C)
+    const tg = groundY(0, 108);
+    SOLIDS.push({ x: 0, z: 108, r: 3.9, top: tg + 1.0, step: true });       // solid: jump UP onto it (C), or walk up the STEPS
+    // STONE STEPS up the side of the rock (so you can climb up onto Croakus's rock)
+    const stepM = realMat({ color: 0x7a7466, gradientMap: gradientMap() });
+    for (const [x, z, r, h] of [[5.6, 108.4, 0.85, 0.36], [4.5, 108.2, 0.85, 0.7]]) {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.92, r, h + 0.4, 10), stepM); st.position.set(x, tg + h / 2 - 0.2, z); scene.add(st);
+        SOLIDS.push({ x, z, r, top: tg + h, step: true });
+    }
     // TORCHES in the Start Grotto (they flicker)
     for (const [x, z] of [[-5.5, 2], [5.5, 2], [-2, 5.8], [2, 5.8]]) {
         const y = groundY(x, z);
