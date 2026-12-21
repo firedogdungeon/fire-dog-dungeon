@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Fire Dog Dungeon 3D test: King Croakus</title>
+<meta name="claude:search" content="A playable 3D cartoon test level for a kids' adventure game: explore a glowing crystal cave and a sunlit underground lake with a hero and a fire-breathing dog, beat slime monsters, then fight a giant crowned frog king in a murky swamp, dodge-rolling his attacks and breaking his bubble shield. Works with keyboard, mouse, or phone touch controls.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140e1c;font-family:Fredoka,system-ui,sans-serif;color:#fff;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ui{position:fixed;pointer-events:none}
+#top{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#hearts{display:flex;gap:4px;flex-wrap:wrap;max-width:50vw}
+.h{width:22px;height:20px;display:inline-block;background:#ff5a6e;clip-path:path('M11 19 L2 10 C-1 6 2 1 6 1 C8 1 10 2 11 4 C12 2 14 1 16 1 C20 1 23 6 20 10 Z');filter:drop-shadow(0 1px 0 #000)}
+.h.e{background:#4a3040}.h.half{background:linear-gradient(90deg,#ff5a6e 50%,#4a3040 50%)}
+#right{text-align:right;text-shadow:0 2px 0 #000,0 0 6px #000}
+#coinrow{font-size:24px;font-weight:700;color:#ffe066}#coinrow i{display:inline-block;width:20px;height:20px;border-radius:50%;background:#ffd23f;border:3px solid #b8860b;vertical-align:-3px;margin-right:6px}
+#goal{font-size:17px;margin-top:4px}
+#bossbar{bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(520px,70vw);display:none;text-align:center;font-weight:700;text-shadow:0 2px 0 #000}
+#bossbar.on{display:block}#bossbar .bar{height:16px;border-radius:8px;background:#2a1a22;border:3px solid #000;overflow:hidden;margin-top:4px}#bossfill{height:100%;background:linear-gradient(#7ee07a,#3f9a40);width:100%;transition:width .2s}
+#banner{top:22%;left:50%;transform:translate(-50%,-10px);text-align:center;opacity:0;transition:.35s;text-shadow:0 3px 0 #000,0 0 12px #000}
+#banner.on{opacity:1;transform:translate(-50%,0)}#banner b{display:block;font-size:clamp(28px,6vw,52px);color:#ffe066;line-height:1.05}#banner small{display:block;font-size:clamp(16px,2.6vw,22px);margin-top:6px}
+#pops{position:fixed;inset:0;pointer-events:none;overflow:hidden}.pop{position:absolute;left:0;top:0;font-weight:700;text-shadow:0 2px 0 #000,0 0 4px #000;white-space:nowrap}
+#help{bottom:max(10px,env(safe-area-inset-bottom));left:12px;font-size:14px;opacity:.85;text-shadow:0 1px 0 #000}
+body.touch #help{display:none}
+#btns{display:none;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));pointer-events:auto;gap:14px;align-items:flex-end}
+body.touch #btns{display:flex}
+#btns button{font:700 17px Fredoka,sans-serif;color:#fff;border-radius:50%;border:4px solid #f5c98a;touch-action:none}
+#bAtk{width:96px;height:96px;background:#8a2a20}#bFire{width:74px;height:74px;background:#a8541a;margin-bottom:60px}
+#btns button.down{filter:brightness(1.4);transform:scale(.94)}#bFire.cool,#bRoll.cool{opacity:.45}#bRoll{width:70px;height:70px;background:#2a5a8a;margin-bottom:8px}#bJump{width:70px;height:70px;background:#3a7a3a;margin-bottom:8px}
+#stick{position:fixed;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid rgba(255,255,255,.35);background:rgba(0,0,0,.15);display:none;pointer-events:none}
+#stick.on{display:block}#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.45)}
+#title,#end,#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(60,30,50,.55),rgba(10,6,14,.92))}
+#paused{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,6,14,.6);z-index:20;cursor:pointer}#paused.on{display:flex}#paused h2{font-size:64px;margin:0;color:#ffe066;text-shadow:0 4px 0 #000}#paused p{font-size:20px}
+#pauseBtn{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:15;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(20,12,22,.6);color:#fff;font-size:16px;cursor:pointer}
+#title .soon{font-size:clamp(18px,3.4vw,28px);font-weight:800;color:#ffd23f;letter-spacing:.06em;margin:4px 0 6px;text-shadow:0 3px 0 #000;animation:soonp 1.6s ease-in-out infinite}@keyframes soonp{50%{transform:scale(1.06)}}
+#title .back{margin-top:18px;color:#cdbfe6;font-size:15px}
+#title.off,#loading.done{display:none}#end{display:none}#end.on{display:flex}
+h1,h2{margin:0;font-size:clamp(34px,7vw,64px);line-height:1.05;color:#ffe066;text-shadow:0 4px 0 #6a2a10}
+#title p,#end p{max-width:560px;font-size:18px;line-height:1.45;margin:14px 0 22px}
+.big{font:700 24px Fredoka,sans-serif;padding:14px 36px;border-radius:16px;border:4px solid #ffcf8a;background:#c0511d;color:#fff;cursor:pointer}
+.big:focus-visible{outline:3px solid #fff}
+#loadwrap{width:260px;height:12px;border-radius:6px;background:#2a1a22;margin-top:14px;overflow:hidden}#loadbar{height:100%;width:0;background:#ffb347}
+.tag{font-size:14px;color:#cfc0e0;margin-top:6px}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="pops"></div>
+<div class="ui" id="top"><div id="hearts"></div><div id="right"><div id="coinrow"><i></i><span id="coins">0</span></div><div id="goal"></div></div></div>
+<div class="ui" id="banner"></div>
+<div class="ui" id="bossbar">KING CROAKUS<div class="bar"><div id="bossfill"></div></div></div>
+<div id="paused"><h2>PAUSED</h2><p>Press P (or tap) to keep playing</p></div>
+<button id="pauseBtn" aria-label="Pause">&#10074;&#10074;</button>
+<div class="ui" id="help">WASD or CLICK the ground = move &nbsp; SPACE or click a monster = sword &nbsp; F = Sparky's fire &nbsp; C = jump &nbsp; SHIFT = dodge roll &nbsp; drag the mouse or Q/E = turn the camera &nbsp; M = music on/off &nbsp; P = pause</div>
+<div class="ui" id="btns"><button id="bJump">JUMP</button><button id="bRoll">ROLL</button><button id="bFire">FIRE</button><button id="bAtk">ATTACK</button></div>
+<div id="stick"><div id="knob"></div></div>
+<div id="title">
+  <h1>Fire Dog Dungeon</h1>
+  <div class="soon">THE 3D REMAKE &middot; COMING SOON!</div>
+  <div class="tag">a sneak peek: the first level</div>
+  <p>King Croakus's <b>Deep Dungeon</b>, in 3D. Explore the Crystal Hall and the Sunlit Lake, beat every monster to open the Boss Gate, find the hidden treasure... then face the frog king.</p>
+  <button class="big" id="go">PLAY</button>
+  <a class="back" href="../">&larr; play the original Fire Dog Dungeon</a>
+</div>
+<div id="loading"><h2>Loading...</h2><div id="loadwrap"><div id="loadbar"></div></div><p id="loadmsg" class="tag">building the cave</p></div>
+<div id="end"><h2></h2><p></p><button class="big" id="again">PLAY AGAIN</button></div>
+<script type="module" src="js/game.js"></script>
+</body></html>
