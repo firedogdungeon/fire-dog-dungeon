@@ -192,6 +192,12 @@ const AREAS = {
             game.cityCleared = false;
             game.cityWinT = 0;
             game.danaShade = null;
+            // ALREADY SAVED the city before? Then it stays safe: no Shades come back, and the police are their normal selves.
+            if (game.progress.done.city) {
+                game.enemies = game.enemies.filter((e) => e.isPolice);
+                for (const e of game.enemies) { e.corrupted = false; e.hp = e.maxHp; e.saidThanks = true; }
+                game.cityCleared = true;
+            }
             // FIRST visit: a Shade has taken over Officer Dana! Bonk the purple out of her.
             const pr = game.progress;
             if (!pr.seen.cityArrive && !pr.party.includes('dana')) {
@@ -218,6 +224,8 @@ const AREAS = {
             } else if (!game.progress.seen.cityArrive) {
                 game.progress.seen.cityArrive = true;
                 Dialog.start(STORY.cityArrive, () => game.showBanner('CINDER CITY', 'Beat every Shade in the city!', 3));
+            } else if (game.progress.done.city) {
+                game.showBanner('CINDER CITY', 'The city is safe now. No Shades here!', 3);
             } else {
                 game.showBanner('CINDER CITY', 'Beat every Shade in the city!', 3);
             }

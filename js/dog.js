@@ -94,18 +94,29 @@ class Dog {
             const range = this.big ? 240 : 160;
             const flip = Math.cos(this.facing) < 0 ? -1 : 1;
             const mx = this.x + flip * 20, my = this.y - 8;
-            for (let i = 0; i < (this.big ? 4 : 2); i++) flame(mx, my, this.breathAngle, range * 3.5, this.big ? 1.3 : 1);
+            const reach = this.wallDist(game, this.breathAngle, range);
+            for (let i = 0; i < (this.big ? 4 : 2); i++) flame(mx, my, this.breathAngle, reach * 3.5, this.big ? 1.3 : 1);
             this.tick -= dt;
             if (this.tick <= 0) { this.tick = 0.12; this.burn(game, range); }
         }
     }
+
+    // how far the fire can go in this direction before it hits a WALL (fire can't go through walls!)
+    wallDist(game, angle, range) {
+        const L = game.level; if (!L || !L.isSolid) return range;
+        const sx = this.x, sy = this.y - 8;
+        for (let d = 8; d <= range; d += 8) if (L.isSolid(Math.floor((sx + Math.cos(angle) * d) / TILE), Math.floor((sy + Math.sin(angle) * d) / TILE))) return d;
+        return range;
+    }
+    // can the fire actually REACH this monster? (no wall in between)
+    canReach(game, e) { const d = dist(this, e); return this.wallDist(game, angleTo(this, e), Math.max(0, d - e.r * 0.5)) >= d - e.r * 0.5 - 1; }
 
     nearestEnemy(game, range) {
         let best = null, bestD = range;
         for (const e of game.enemies) {
             if (e.dead || !e.canBeHit()) continue;
             const d = dist(this, e) - e.r;
-            if (d < bestD) { bestD = d; best = e; }
+            if (d < bestD && this.canReach(game, e)) { bestD = d; best = e; }
         }
         return best;
     }
@@ -130,6 +141,7 @@ class Dog {
             const a = angleTo(this, e);
             const slack = Math.atan2(e.r, Math.max(d, 1));
             if (Math.abs(angleDiff(this.breathAngle, a)) > 0.4 + slack) continue;
+            if (!this.canReach(game, e)) continue;      // a wall is in the way
             e.takeHit(SETTINGS.dogFireDamage * (this.big ? 1.5 : 1), a, 40, game);
             game.player.addSpecial(1.5);   // the dog helps fill your special meter too!
         }
