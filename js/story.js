@@ -530,7 +530,7 @@ const STORY = {
         ['hotdog', 'Now hold on, folks. That pup is a GOOD boy. He ate my hot dog very politely.'],
         ['chief', '{name}... I\'m sorry. Yesterday I thanked you for saving the city. And now this.'],
         ['chief', 'The whole city is scared. I have to take {dog} in. Just until we figure this out.'],
-        ['hero', 'WHAT?! {dog} didn\'t start any fire! He\'s been underground with me the WHOLE time!'],
+        ['hero', 'WHAT?! {dog} didn\'t start any fire! He\'s been with me the WHOLE time!'],
         ['dana', 'Chief, this is WRONG! {dog} saved this city. TWICE!'],
         ['dana', 'And YOU! All of you! You IGNORAMUSES!'],
         ['dana', 'The fire started up in the SKY! He\'s a DOG! He can\'t even reach the kitchen counter!'],
