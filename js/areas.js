@@ -78,15 +78,20 @@ const AREAS = {
 
         setup(game) {
             game.level = new Level(LEVEL_1, DUNGEON_THEME);
-            spawnFromLevel(game);
+            // Croakus is already beaten? Then he STAYS beaten: nobody down here anymore, just the ladder behind
+            // his throne. (His second fight is in the Old Tunnel: croak2.js)
+            const L = game.level, calm = L.calm = !!game.progress.done.dungeon;
+            if (!calm) spawnFromLevel(game);
+            else { L.ladder = { x: L.bossSpawn.x, y: L.arena.y1 + 30 }; L.doorLocked = false; }
             game.boss = new FrogBoss(game.level.bossSpawn.x, game.level.bossSpawn.y, game.level.arena);
-            game.enemies.push(game.boss);
-            game.gateOpen = false;
+            if (calm) game.boss.dead = true; else game.enemies.push(game.boss);
+            game.gateOpen = calm;
             game.bossFight = false;
-            game.bossDefeated = false;
+            game.bossDefeated = calm;
         },
 
         onEnter(game) {
+            if (game.level.calm) { game.showBanner('THE DEEP DUNGEON', `${SETTINGS.bossName} is gone. It is quiet down here now.`, 3.5); return; }
             game.showBanner('THE DEEP DUNGEON', 'Beat every monster to open the Boss Gate!', 3.5);
         },
 
@@ -113,6 +118,14 @@ const AREAS = {
 
         update(game, dt) {
             const L = game.level, p = game.player;
+            if (L.calm) {                                   // already won: look around, and leave by the stairs or the ladder
+                game.prompt = null;
+                const up = dist(p, L.ladder) < 70, out = dist(p, L.playerStart) < 50;
+                if (!up && !out) return;
+                game.prompt = { x: p.x, y: p.y - 56, text: up ? 'ENTER = climb the ladder' : 'ENTER = back up the stairs' };
+                if (Input.hit('enter')) { game.save(); Sound.play('gate'); game.enterArea('shelter', 'dungeon'); }
+                return;
+            }
             // every monster gone? open the Boss Gate!
             if (!game.gateOpen && game.monstersLeft() === 0) {
                 game.gateOpen = true;
@@ -149,9 +162,18 @@ const AREAS = {
 
         gateHint(game) { return game.gateOpen && !game.bossFight && !game.bossDefeated; },
 
-        drawGround(ctx, game) { if (!game.boss.dead) game.boss.drawGround(ctx, game.time); },
+        drawGround(ctx, game) {
+            const q = game.level.calm && game.level.ladder;
+            if (q) {
+                ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(q.x, q.y - 40, 26, 12, 0, 0, 7); ctx.fill();      // the hole it goes up through
+                for (const x of [-14, 10]) rrect(ctx, q.x + x, q.y - 44, 4, 56, 2, '#a8763e');
+                for (let i = 0; i < 5; i++) rrect(ctx, q.x - 14, q.y - 36 + i * 11, 28, 4, 2, '#c8935a');
+            }
+            if (!game.boss.dead) game.boss.drawGround(ctx, game.time);
+        },
 
         goal(game) {
+            if (game.level.calm) return 'All quiet. (The ladder out is behind his throne)';
             if (game.bossDefeated) return 'You did it!';
             if (game.bossFight) return `Defeat ${SETTINGS.bossName}!`;
             if (game.gateOpen) return 'The Boss Gate is OPEN - go find it!';
