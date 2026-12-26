@@ -9,7 +9,7 @@
 //    H  POLICE HQ (D = its front doors)
 //    J  CINDER CITY JAIL  F  the fence  g  the front gate (LOCKED)
 //    _  the jail yard     T  the guard tower
-//    G  a sewer grate in the alley (goes right under the jail...)
+//    G  a sewer grate in the alley (down to the sewers, and up into the jail: sewer.js)
 //    c  a parked police cruiser    l  a street lamp
 //    Q  back to the Cinder City streets      P  where you start
 //    n  Hot Dog Hank (after they take Sparky away)
@@ -295,10 +295,10 @@ const BLVD_AREA = {
         }
         if (near(B.grate, 56)) {
             const canGo = (pr.done.hq && pr.seen.arrest) || SETTINGS.unlockEverything;
-            game.prompt = { x: B.grate.x, y: B.grate.y - 40, text: canGo ? 'ENTER = climb down the sewer grate (into the JAIL)' + (pr.done.jail ? ' (done!)' : '') : 'ENTER = look at the grate' };
+            game.prompt = { x: B.grate.x, y: B.grate.y - 40, text: canGo ? 'ENTER = climb down into the SEWERS (the jail is on the other side)' + (pr.done.jail ? ' (done!)' : '') : 'ENTER = look at the grate' };
             if (Input.hit('enter')) {
                 if (!canGo) Dialog.start(STORY.blvdGrate);
-                else { game.save(); Sound.play('gate'); game.enterArea('jail'); }
+                else { game.save(); Sound.play('gate'); game.enterArea('sewer'); }
             }
         }
     },

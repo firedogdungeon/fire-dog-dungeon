@@ -44,6 +44,7 @@ const SETTINGS = {
 
     // ---- Cinder City Jail ----
     wardenName: 'WARDEN KNUCKLES',
+    viperHeadHealth: 7,     // the HYDRA VIPER in the sewers: each of his three heads
     wardenHealth: 18,       // he has the JAIL KEY
     chiefHealth: 40,        // Chief Brickley (beat his whole health bar... then someone shows up!)
     soupHeal: 4,            // how many hearts Granny's Healing Soup fills (press H)

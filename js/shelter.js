@@ -402,7 +402,7 @@ function drawGrannyMap(ctx, game) {
         mapSpot(ctx, 470, 520, 'Drippy', 'cave 1', '#2f9a46', 11); mapSpot(ctx, 610, 480, 'Shivering Dark', 'cave 2', '#5a4a9a', 11); mapSpot(ctx, 740, 520, 'Rumbly', 'cave 3', '#a0501a', 11, true);
         mapSpot(ctx, 850, 420, 'the BIG open caverns', '...then head NORTH', '#7a5236', 12);
     } else outlinedText(ctx, '(this corner of the map is folded over... and taped shut)', 660, 500, 12, '#9a8060');
-    mapYouAreHere(ctx, game, { shelter: [260, 380], dungeon: [140, 470], city: [260, 190], blvd: [520, 190], hq: [520, 190], jail: [520, 190], tunnels: [400, 510], caves: [470, 520], scary: [610, 480], tailcave: [740, 520], granny: [420, 380], wideopen: [850, 420], inn: [850, 420] });
+    mapYouAreHere(ctx, game, { shelter: [260, 380], dungeon: [140, 470], city: [260, 190], blvd: [520, 190], hq: [520, 190], jail: [520, 190], sewer: [520, 190], tunnels: [400, 510], caves: [470, 520], scary: [610, 480], tailcave: [740, 520], granny: [420, 380], wideopen: [850, 420], inn: [850, 420] });
     outlinedText(ctx, mapFooter(game), VIEW_W / 2, VIEW_H - 42, 13, '#5a3a22');
 }
 
@@ -442,6 +442,6 @@ function drawAtlas(ctx, game) {
     outlinedText(ctx, 'Every big town has a post office. Dustin drives the mail truck.', 76, VIEW_H - 62, 10, '#5a3a22', 'left');
     if (pr.done.capital) outlinedText(ctx, '(...past the capital? Grandfather\'s ink runs out.)', VIEW_W - 76, VIEW_H - 62, 10, '#7a5236', 'right');
     const Y = { home: [130, 330], dun: [90, 430], city: [130, 150], blvd: [250, 150], tun: [250, 430], wide: [400, 330], burrow: [490, 410], crack: [380, 490], hush: [570, 480], mtn: [400, 170], clock: [620, 170], low: [620, 300], harbor: [740, 390], resort: [840, 290], reef: [740, 490], cap: [830, 150] };
-    mapYouAreHere(ctx, game, { shelter: Y.home, granny: Y.home, flashback: Y.home, dungeon: Y.dun, city: Y.city, blvd: Y.blvd, hq: Y.blvd, jail: Y.blvd, tunnels: Y.tun, caves: Y.tun, scary: Y.tun, tailcave: Y.tun, wideopen: Y.wide, inn: Y.wide, club: Y.burrow, reaper: Y.crack, stitches: Y.wide, crack: Y.crack, mountain: Y.mtn, hollow: Y.mtn, snowinn: Y.mtn, clockville: Y.clock, clockshop: Y.clock, train: Y.clock, lowroad: Y.low, grincave: Y.low, harbor: Y.harbor, warehouse: Y.harbor, reef: Y.reef, coast: [790, 340], resort: Y.resort, studio: Y.resort, backway: Y.hush, hush: Y.hush, quiet: Y.hush, stairs: Y.hush, roots: Y.cap, factory: Y.cap, capital: Y.cap, rooftop: Y.cap });
+    mapYouAreHere(ctx, game, { shelter: Y.home, granny: Y.home, flashback: Y.home, dungeon: Y.dun, city: Y.city, blvd: Y.blvd, hq: Y.blvd, jail: Y.blvd, sewer: Y.blvd, tunnels: Y.tun, caves: Y.tun, scary: Y.tun, tailcave: Y.tun, wideopen: Y.wide, inn: Y.wide, club: Y.burrow, reaper: Y.crack, stitches: Y.wide, crack: Y.crack, mountain: Y.mtn, hollow: Y.mtn, snowinn: Y.mtn, clockville: Y.clock, clockshop: Y.clock, train: Y.clock, lowroad: Y.low, grincave: Y.low, harbor: Y.harbor, warehouse: Y.harbor, reef: Y.reef, coast: [790, 340], resort: Y.resort, studio: Y.resort, backway: Y.hush, hush: Y.hush, quiet: Y.hush, stairs: Y.hush, roots: Y.cap, factory: Y.cap, capital: Y.cap, rooftop: Y.cap });
     outlinedText(ctx, mapFooter(game), VIEW_W / 2, VIEW_H - 42, 13, '#5a3a22');
 }

@@ -478,7 +478,7 @@ const AREAS = {
 
     // ========================================================
     // CINDER CITY JAIL: break Sparky out!
-    //   1. sneak in alone (MEGA-COP shuts off the turrets)
+    //   1. sneak in alone, past the guards (stealth.js). Then MEGA-COP shuts off the turrets
     //   2. Officer Dana joins your party
     //   3. beat the Warden, get the JAIL KEY, free Sparky
     //   4. Chief Brickley blocks the yard... then MEGA-COP shows up
@@ -577,18 +577,7 @@ const AREAS = {
             if (game.cinematic) return;
             this.handleTalk(game);
 
-            // MEGA-COP secretly switches off the turrets and alarms
-            if (!game.turretsOff && game.trigger && p.x > game.trigger.x - 10 && p.y > game.trigger.y - 4 * TILE) {
-                game.turretsOff = true;
-                game.shots = game.shots.filter((s) => s.team !== 'bad');
-                Dialog.start(STORY.megacopRadio, () => {
-                    game.alarmOn = false;
-                    for (const e of game.enemies) if (e instanceof JailTurret) e.switchOff();
-                    Sound.play('powerdown');
-                    game.jailCheckpoint = { x: game.player.x, y: game.player.y };
-                    game.showBanner('TURRETS: OFF', `Thanks, ${SETTINGS.robotName}! (Shhh...)`, 2.5);
-                });
-            }
+            // (sneaking in, and MEGA-COP's call that ends it: stealth.js)
 
             // the Warden is beaten - he has something to say
             if (game.warden && game.warden.dizzy && !game.wardenTalked) {

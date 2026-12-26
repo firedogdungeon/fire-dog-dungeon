@@ -548,22 +548,8 @@ const STORY = {
     ],
 
     // ---- CINDER CITY JAIL ----
-    jailArrive: [
-        ['narrator', 'You sneak in through a sewer grate under Cinder City Jail. It smells... not great.'],
-        ['hero', 'Okay. No {dog} this time. Just me.'],
-        ['narrator', 'The jail is on LOCKDOWN. Red lights. Laser turrets. Guards everywhere.'],
-        ['narrator', 'The guards aren\'t bad guys. They just believe the posters. When you bonk them, they don\'t go poof. They just get DIZZY.'],
-        ['narrator', 'Find {dog}. Break him out. Good luck!'],
-    ],
-    megacopRadio: [
-        ['narrator', '*KSSHHHT* ...your pocket is TALKING?'],
-        ['robot', 'HELLO, FRIEND. THIS IS {robot}. I HAVE HACKED INTO THE JAIL COMPUTER.'],
-        ['robot', 'MY SENSORS SAY THE DOG DID NOT START THE FIRE. THE HUMANS ARE NOT LISTENING TO ME.'],
-        ['robot', 'LASER TURRETS: OFF. ALARMS: OFF.'],
-        ['robot', 'YOU DID NOT HEAR THIS FROM ME. {robot}... OUT. *KSSHHHT*'],
-        ['hero', 'Thanks, big guy!'],
-        ['narrator', 'TIP: The turrets are asleep, but the guards are still awake!'],
-    ],
+    // (jailArrive: stealth.js)
+    // (megacopRadio: stealth.js)
     danaJoins: [
         ['dana', '{name}?! What are you DOING here?!'],
         ['dana', 'They put me on guard duty. Guarding... {dog}. Can you believe that?'],
@@ -618,32 +604,9 @@ const STORY = {
         ['chief', '*huff* *puff* You\'re tough, kid. But I\'ve got one more trick.'],
         ['chief', 'OFFICERS! DROP THE STUN NET!'],
     ],
-    rescueTalk: [
-        ['robot', 'CHIEF BRICKLEY. PLEASE STAND DOWN.'],
-        ['chief', 'M-MEGA-COP?! You\'re supposed to be guarding Police HQ!'],
-        ['robot', 'I AM PROTECTING THE CITY. THAT IS MY JOB.'],
-        ['robot', 'THE DOG DID NOT START THE FIRE. THE SHADES STARTED THAT RUMOR. I CHECKED.'],
-        ['robot', 'FRIEND. TAKE YOUR DOG AND GO. THE HOLE IN THE WALL IS FOR YOU.'],
-        ['hero', 'Come with us!'],
-        ['robot', 'NOT YET. THERE IS SOMETHING I MUST DO. FAR AWAY.'],
-        ['robot', 'GOODBYE, FRIEND. GOODBYE, DOG.'],
-        ['dog', 'Woof... *wags tail*'],
-    ],
-    afterRescue: [
-        ['narrator', '{robot} stomps off into the smoke. BOOM. Boom. boom... and then it\'s gone.'],
-        ['chief', '...'],
-        ['chief', 'Maybe... maybe I got this wrong, kid.'],
-        ['chief', 'But the city won\'t believe that. Not yet. To them, you\'re outlaws now. All three of you.'],
-        ['chief', 'So go. Quick. Before I change my mind.'],
-        ['dana', 'Come on, {name}! Through the hole!'],
-    ],
-    jailWon: [
-        ['narrator', 'You squeeze through the hole in the wall and run off into the smoky streets.'],
-        ['dana', 'Well. I guess I\'m not a police officer anymore.'],
-        ['dana', 'So... where do outlaws even GO?'],
-        ['hero', 'I know a place. Somewhere safe. Somewhere with soup.'],
-        ['dog', 'WOOF! (Mushroom soup!)'],
-    ],
+    // (rescueTalk: blamed.js)
+    // (afterRescue: blamed.js)
+    // (jailWon: blamed.js)
     jailAfter: [
         ['narrator', 'You sneak out through the sewers and head down the old tunnel toward the Underground Home. Granny Tunnels will know what to do!'],
     ],
