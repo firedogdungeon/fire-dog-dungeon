@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Fire Dog Dungeon">
     <meta name="theme-color" content="#07050a">
     <link rel="manifest" href="manifest.json">
-    <meta name="fdd-version" content="20261225-234627">
+    <meta name="fdd-version" content="20261226-000139">
     <link rel="apple-touch-icon" href="img/icon-512.png">
     <link rel="icon" href="img/icon-512.png">
     <title>Fire Dog Dungeon</title>
@@ -114,72 +114,73 @@
 
     <!-- The game is split into files, one job each. Order matters:
          each file can use things from the files ABOVE it. -->
-    <script src="js/settings.js?v=20261225-234627"></script>        <!-- numbers you can change! -->
-    <script src="js/engine.js?v=20261225-234627"></script>          <!-- keyboard, sparkles, sounds -->
-    <script src="js/touch.js?v=20261225-234627"></script>           <!-- PHONE controls: floating joystick + buttons -->
-    <script src="js/level.js?v=20261225-234627"></script>           <!-- the dungeon map + how maps work -->
-    <script src="js/raf_art.js?v=20261225-234627"></script>
-    <script src="js/people.js?v=20261225-234627"></script>          <!-- how people are drawn -->
-    <script src="js/weapons.js?v=20261225-234627"></script>         <!-- swords, spears, hammers... -->
-    <script src="js/player.js?v=20261225-234627"></script>          <!-- you! -->
-    <script src="js/dog.js?v=20261225-234627"></script>             <!-- your fire-breathing dog -->
-    <script src="js/monsters.js?v=20261225-234627"></script>        <!-- the strange underground creatures -->
-    <script src="js/frog_boss.js?v=20261225-234627"></script>       <!-- KING CROAKUS -->
-    <script src="js/surface_enemies.js?v=20261225-234627"></script> <!-- robbers, Shades, police... -->
-    <script src="js/tech_enemies.js?v=20261225-234627"></script>    <!-- drones, turrets, robots! -->
-    <script src="js/robot_boss.js?v=20261225-234627"></script>      <!-- MEGA-COP 9000 + COMMANDER GLOOM -->
-    <script src="js/city.js?v=20261225-234627"></script>            <!-- CINDER CITY -->
-    <script src="js/hq.js?v=20261225-234627"></script>              <!-- POLICE HQ -->
-    <script src="js/jail.js?v=20261225-234627"></script>            <!-- CINDER CITY JAIL -->
-    <script src="js/caves.js?v=20261225-234627"></script>           <!-- THE DRIPPY CAVES (Secret Tunnels) -->
-    <script src="js/scary_cave.js?v=20261225-234627"></script>      <!-- THE SHIVERING DARK (spooky!) -->
-    <script src="js/grinchop.js?v=20261225-234627"></script>        <!-- GRINCHOP, the Goofy Evil (drawn by Raf!) + his axe -->
-    <script src="js/tail_cave.js?v=20261225-234627"></script>       <!-- THE RUMBLY CAVERNS + Uncle Doug -->
-    <script src="js/wide_open.js?v=20261225-234627"></script>       <!-- THE WIDE OPEN (the open world!) + the inn -->
-    <script src="js/mountain.js?v=20261225-234627"></script>        <!-- MT. MUSHROOM + the FIRE-SKI RUN -->
-    <script src="js/clockville.js?v=20261225-234627"></script>      <!-- CLOCKVILLE + Mr. Clockrete + the Shade swarm -->
-    <script src="js/harbor.js?v=20261225-234627"></script>          <!-- THE LOW ROAD + HARBOR TOWN + WAREHOUSE 9 -->
-    <script src="js/rowboat.js?v=20261225-234627"></script>         <!-- rowing under the docks (FIRST PERSON!) -->
-    <script src="js/reef.js?v=20261225-234627"></script>            <!-- snorkeling: THE REEF + the Kraken + the trident -->
-    <script src="js/coast.js?v=20261225-234627"></script>           <!-- THE COAST ROAD + the Warden's 3 toughest guards -->
-    <script src="js/resort.js?v=20261225-234627"></script>          <!-- THE RESORT: the welcome putt, the TV studio, KING BONGO -->
-    <script src="js/kayak.js?v=20261225-234627"></script>           <!-- THE KAYAK ESCAPE back to Harbor Town -->
-    <script src="js/rootrun.js?v=20261225-234627"></script>         <!-- MOSSBEARD'S ROOT CHUTE (bikes! to the capital) -->
-    <script src="js/reaper.js?v=20261225-234627"></script>          <!-- side quest: THE GRIM REAPER (Wide Open) -->
-    <script src="js/hush.js?v=20261225-234627"></script>            <!-- THE BACK WAY + HUSH CITY + the Quiet Room -->
-    <script src="js/glide.js?v=20261225-234627"></script>           <!-- THE PARAGLIDER ESCAPE -->
-    <script src="js/granny.js?v=20261225-234627"></script>          <!-- SAVE GRANNY (+ the flashback, + the tunnel) -->
-    <script src="js/capital.js?v=20261225-234627"></script>
-    <script src="js/claw.js?v=20261225-234627"></script>              <!-- THE CLAW (arcade claw machine, Harbor Town) -->
-    <script src="js/bocce.js?v=20261225-234627"></script>             <!-- THE PALLINO CLUB (bocce!) -->
-    <script src="js/train.js?v=20261225-234627"></script>             <!-- THE CLOCKVILLE EXPRESS (the train) -->
-    <script src="js/soccer.js?v=20261225-234627"></script>            <!-- SOCCER in Clockville (just for fun) -->
-    <script src="js/heli.js?v=20261225-234627"></script>              <!-- THE HELICOPTER CLIMB -->
-    <script src="js/ending.js?v=20261225-234627"></script>            <!-- THE CRACK IN THE SKY (the ending!) -->
-    <script src="js/ending_cuts.js?v=20261225-234627"></script>
-    <script src="js/moments.js?v=20261225-234627"></script>           <!-- SHOW IT HAPPENING (pictures for big moments) -->       <!-- the ending's picture scenes -->         <!-- THE CAPITAL (MEGA-COP vs 9 Trillion, the President) -->
-    <script src="js/story.js?v=20261225-234627"></script>           <!-- the story + speech bubbles -->
-    <script src="js/story_hush.js?v=20261225-234627"></script>      <!-- the story for Hush City -->
-    <script src="js/story_granny.js?v=20261225-234627"></script>    <!-- the story for Save Granny -->
-    <script src="js/story_capital.js?v=20261225-234627"></script>
-    <script src="js/story_ending.js?v=20261225-234627"></script>     <!-- the story for the ending -->   <!-- the story for the Capital -->
-    <script src="js/party.js?v=20261225-234627"></script>           <!-- friends who join your party -->
-    <script src="js/picker.js?v=20261225-234627"></script>          <!-- the character picker -->
-    <script src="js/worldmap.js?v=20261225-234627"></script>        <!-- the World Map -->
-    <script src="js/shop.js?v=20261225-234627"></script>            <!-- Flint's shop -->
-    <script src="js/areas.js?v=20261225-234627"></script>           <!-- the rules for each place -->
-    <script src="js/tunnels.js?v=20261225-234627"></script>         <!-- THE SECRET TUNNELS (walk them!) + the cave folks -->
-    <script src="js/calvin.js?v=20261225-234627"></script>          <!-- CALVIN (Harbor Town) + HOBBES (lost in Clockville) -->
-    <script src="js/timecutter.js?v=20261225-234627"></script>        <!-- THE TIMECUTTER (Granny's heirloom sword, on the capital roof) -->
-    <script src="js/stitches.js?v=20261225-234627"></script>
-    <script src="js/fish.js?v=20261225-234627"></script>
-    <script src="js/crybaby.js?v=20261225-234627"></script>
-    <script src="js/weirdhead.js?v=20261225-234627"></script>        <!-- STITCHES, the ghost mini-boss (Raf drew him) -->
-    <script src="js/blvd.js?v=20261225-234627"></script>            <!-- PUBLIC SAFETY BLVD: Police HQ + the Jail, across the street -->
-    <script src="js/post.js?v=20261225-234627"></script>
-    <script src="js/shelter.js?v=20261225-234627"></script>
-    <script src="js/croak2.js?v=20261225-234627"></script>          <!-- the old tunnel home after the jailbreak: KING CROAKUS is back + the "HE'S SUS!" recording -->         <!-- THE UNDERGROUND HOME (walkable; no more World Map) + the N maps -->            <!-- POST OFFICES in every big town + Dustin's route -->
-    <script src="js/playas.js?v=20261225-234627"></script>          <!-- PLAY AS A FRIEND (friends menu -> switch character) -->
-    <script src="js/game.js?v=20261225-234627"></script>            <!-- puts it all together -->
+    <script src="js/settings.js?v=20261226-000139"></script>        <!-- numbers you can change! -->
+    <script src="js/engine.js?v=20261226-000139"></script>          <!-- keyboard, sparkles, sounds -->
+    <script src="js/touch.js?v=20261226-000139"></script>           <!-- PHONE controls: floating joystick + buttons -->
+    <script src="js/level.js?v=20261226-000139"></script>           <!-- the dungeon map + how maps work -->
+    <script src="js/raf_art.js?v=20261226-000139"></script>
+    <script src="js/people.js?v=20261226-000139"></script>          <!-- how people are drawn -->
+    <script src="js/weapons.js?v=20261226-000139"></script>         <!-- swords, spears, hammers... -->
+    <script src="js/player.js?v=20261226-000139"></script>          <!-- you! -->
+    <script src="js/dog.js?v=20261226-000139"></script>             <!-- your fire-breathing dog -->
+    <script src="js/monsters.js?v=20261226-000139"></script>        <!-- the strange underground creatures -->
+    <script src="js/frog_boss.js?v=20261226-000139"></script>       <!-- KING CROAKUS -->
+    <script src="js/surface_enemies.js?v=20261226-000139"></script> <!-- robbers, Shades, police... -->
+    <script src="js/tech_enemies.js?v=20261226-000139"></script>    <!-- drones, turrets, robots! -->
+    <script src="js/robot_boss.js?v=20261226-000139"></script>      <!-- MEGA-COP 9000 + COMMANDER GLOOM -->
+    <script src="js/city.js?v=20261226-000139"></script>            <!-- CINDER CITY -->
+    <script src="js/hq.js?v=20261226-000139"></script>              <!-- POLICE HQ -->
+    <script src="js/jail.js?v=20261226-000139"></script>            <!-- CINDER CITY JAIL -->
+    <script src="js/caves.js?v=20261226-000139"></script>           <!-- THE DRIPPY CAVES (Secret Tunnels) -->
+    <script src="js/scary_cave.js?v=20261226-000139"></script>      <!-- THE SHIVERING DARK (spooky!) -->
+    <script src="js/grinchop.js?v=20261226-000139"></script>        <!-- GRINCHOP, the Goofy Evil (drawn by Raf!) + his axe -->
+    <script src="js/tail_cave.js?v=20261226-000139"></script>       <!-- THE RUMBLY CAVERNS + Uncle Doug -->
+    <script src="js/wide_open.js?v=20261226-000139"></script>       <!-- THE WIDE OPEN (the open world!) + the inn -->
+    <script src="js/mountain.js?v=20261226-000139"></script>        <!-- MT. MUSHROOM + the FIRE-SKI RUN -->
+    <script src="js/clockville.js?v=20261226-000139"></script>      <!-- CLOCKVILLE + Mr. Clockrete + the Shade swarm -->
+    <script src="js/harbor.js?v=20261226-000139"></script>          <!-- THE LOW ROAD + HARBOR TOWN + WAREHOUSE 9 -->
+    <script src="js/rowboat.js?v=20261226-000139"></script>         <!-- rowing under the docks (FIRST PERSON!) -->
+    <script src="js/reef.js?v=20261226-000139"></script>            <!-- snorkeling: THE REEF + the Kraken + the trident -->
+    <script src="js/coast.js?v=20261226-000139"></script>           <!-- THE COAST ROAD + the Warden's 3 toughest guards -->
+    <script src="js/resort.js?v=20261226-000139"></script>          <!-- THE RESORT: the welcome putt, the TV studio, KING BONGO -->
+    <script src="js/kayak.js?v=20261226-000139"></script>           <!-- THE KAYAK ESCAPE back to Harbor Town -->
+    <script src="js/rootrun.js?v=20261226-000139"></script>         <!-- MOSSBEARD'S ROOT CHUTE (bikes! to the capital) -->
+    <script src="js/reaper.js?v=20261226-000139"></script>          <!-- side quest: THE GRIM REAPER (Wide Open) -->
+    <script src="js/hush.js?v=20261226-000139"></script>            <!-- THE BACK WAY + HUSH CITY + the Quiet Room -->
+    <script src="js/glide.js?v=20261226-000139"></script>           <!-- THE PARAGLIDER ESCAPE -->
+    <script src="js/granny.js?v=20261226-000139"></script>          <!-- SAVE GRANNY (+ the flashback, + the tunnel) -->
+    <script src="js/capital.js?v=20261226-000139"></script>
+    <script src="js/claw.js?v=20261226-000139"></script>              <!-- THE CLAW (arcade claw machine, Harbor Town) -->
+    <script src="js/pong.js?v=20261226-000139"></script>              <!-- PONG (Raf's arcade machine, in every big town) -->
+    <script src="js/bocce.js?v=20261226-000139"></script>             <!-- THE PALLINO CLUB (bocce!) -->
+    <script src="js/train.js?v=20261226-000139"></script>             <!-- THE CLOCKVILLE EXPRESS (the train) -->
+    <script src="js/soccer.js?v=20261226-000139"></script>            <!-- SOCCER in Clockville (just for fun) -->
+    <script src="js/heli.js?v=20261226-000139"></script>              <!-- THE HELICOPTER CLIMB -->
+    <script src="js/ending.js?v=20261226-000139"></script>            <!-- THE CRACK IN THE SKY (the ending!) -->
+    <script src="js/ending_cuts.js?v=20261226-000139"></script>
+    <script src="js/moments.js?v=20261226-000139"></script>           <!-- SHOW IT HAPPENING (pictures for big moments) -->       <!-- the ending's picture scenes -->         <!-- THE CAPITAL (MEGA-COP vs 9 Trillion, the President) -->
+    <script src="js/story.js?v=20261226-000139"></script>           <!-- the story + speech bubbles -->
+    <script src="js/story_hush.js?v=20261226-000139"></script>      <!-- the story for Hush City -->
+    <script src="js/story_granny.js?v=20261226-000139"></script>    <!-- the story for Save Granny -->
+    <script src="js/story_capital.js?v=20261226-000139"></script>
+    <script src="js/story_ending.js?v=20261226-000139"></script>     <!-- the story for the ending -->   <!-- the story for the Capital -->
+    <script src="js/party.js?v=20261226-000139"></script>           <!-- friends who join your party -->
+    <script src="js/picker.js?v=20261226-000139"></script>          <!-- the character picker -->
+    <script src="js/worldmap.js?v=20261226-000139"></script>        <!-- the World Map -->
+    <script src="js/shop.js?v=20261226-000139"></script>            <!-- Flint's shop -->
+    <script src="js/areas.js?v=20261226-000139"></script>           <!-- the rules for each place -->
+    <script src="js/tunnels.js?v=20261226-000139"></script>         <!-- THE SECRET TUNNELS (walk them!) + the cave folks -->
+    <script src="js/calvin.js?v=20261226-000139"></script>          <!-- CALVIN (Harbor Town) + HOBBES (lost in Clockville) -->
+    <script src="js/timecutter.js?v=20261226-000139"></script>        <!-- THE TIMECUTTER (Granny's heirloom sword, on the capital roof) -->
+    <script src="js/stitches.js?v=20261226-000139"></script>
+    <script src="js/fish.js?v=20261226-000139"></script>
+    <script src="js/crybaby.js?v=20261226-000139"></script>
+    <script src="js/weirdhead.js?v=20261226-000139"></script>        <!-- STITCHES, the ghost mini-boss (Raf drew him) -->
+    <script src="js/blvd.js?v=20261226-000139"></script>            <!-- PUBLIC SAFETY BLVD: Police HQ + the Jail, across the street -->
+    <script src="js/post.js?v=20261226-000139"></script>
+    <script src="js/shelter.js?v=20261226-000139"></script>
+    <script src="js/croak2.js?v=20261226-000139"></script>          <!-- the old tunnel home after the jailbreak: KING CROAKUS is back + the "HE'S SUS!" recording -->         <!-- THE UNDERGROUND HOME (walkable; no more World Map) + the N maps -->            <!-- POST OFFICES in every big town + Dustin's route -->
+    <script src="js/playas.js?v=20261226-000139"></script>          <!-- PLAY AS A FRIEND (friends menu -> switch character) -->
+    <script src="js/game.js?v=20261226-000139"></script>            <!-- puts it all together -->
 </body>
 </html>

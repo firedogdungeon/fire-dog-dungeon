@@ -232,6 +232,7 @@ const game = {
         Particles.list = [];
         FloatText.list = [];
         this.area.setup(this);
+        Pong.setup(this);                    // (Raf's PONG machine, in every big town)
         if (typeof PostOffices !== 'undefined') PostOffices.setup(this);      // (a post office in every big town)
         this.makeHero(this.level.playerStart);
         const st = this.level.playerStart;
@@ -402,7 +403,7 @@ const game = {
         this.updateEmbers(dt);
         if (Sound.ctx) Sound.healthy();            // checks the sound still works (and fixes it if it doesn't)
         const inPlay = this.state === 'play';
-        Music.update(this.state === 'glide' || this.state === 'heli' ? 'boss' : this.state === 'credits' ? 'cozy' : this.state === 'soccer' ? 'clock' : this.state === 'bocce' ? 'cozy' : this.state === 'claw' ? 'resort' : this.state === 'kayak' ? 'harbor' : this.state === 'rootrun' ? 'boss' : this.state === 'putt' ? 'resort' : this.state === 'row' ? 'reef' : this.state === 'ski' ? 'ski' : inPlay && this.area ? (this.bossFight ? 'boss' : this.area.music || null) : null);
+        Music.update(this.state === 'glide' || this.state === 'heli' ? 'boss' : this.state === 'credits' ? 'cozy' : this.state === 'soccer' ? 'clock' : this.state === 'bocce' ? 'cozy' : this.state === 'claw' ? 'resort' : this.state === 'pong' ? (this.area && this.area.music) || null : this.state === 'kayak' ? 'harbor' : this.state === 'rootrun' ? 'boss' : this.state === 'putt' ? 'resort' : this.state === 'row' ? 'reef' : this.state === 'ski' ? 'ski' : inPlay && this.area ? (this.bossFight ? 'boss' : this.area.music || null) : null);
         // a little menu is open ("Sleep here?")
         if (Choice.active) { Choice.update(dt); return; }
         // a puzzle screen is open (the secret knock, the handshake, the laundry...)
@@ -467,6 +468,9 @@ const game = {
                 break;
             case 'bocce':
                 Bocce.update(dt, this);
+                break;
+            case 'pong':
+                Pong.update(dt, this);
                 break;
             case 'claw':
                 Claw.update(dt, this);
@@ -562,6 +566,7 @@ const game = {
         FloatText.update(dt);
         this.area.update(this, dt);
         if (this.po && this.state === 'play') PostOffices.update(this);
+        if (this.pongBox && this.state === 'play') Pong.near(this);
         this.updateCamera(dt);
         if (this.banner) { this.banner.t -= dt; if (this.banner.t <= 0) this.banner = null; }
         this.shake = Math.max(0, this.shake - 30 * dt);
@@ -798,6 +803,7 @@ const game = {
             case 'soccer': Soccer.draw(ctx, this); break;
             case 'bocce':  Bocce.draw(ctx, this); break;
             case 'claw':   Claw.draw(ctx, this); break;
+            case 'pong':   Pong.draw(ctx, this); break;
             case 'credits': Credits.draw(ctx, this); break;
             default:       this.drawWorld(); break;
         }
@@ -821,7 +827,7 @@ const game = {
         if (A.drawGround) A.drawGround(ctx, this);
         // draw things lower on the screen last, so they look "in front"
         const asF = playingAs(this);
-        const things = [this.dog, ...this.allies.filter((a) => a !== asF), ...(this.heroBuddy ? [this.heroBuddy] : []), ...this.enemies.filter((e) => !e.dead), ...this.npcs, ...(this.po ? PostOffices.things(this) : [])];
+        const things = [this.dog, ...this.allies.filter((a) => a !== asF), ...(this.heroBuddy ? [this.heroBuddy] : []), ...this.enemies.filter((e) => !e.dead), ...this.npcs, ...Pong.things(this), ...(this.po ? PostOffices.things(this) : [])];
         if (this.player.hp > 0 && !this.player.hidden) things.push(this.player);
         const sortY = (a) => (a.isBoss && a.state === 'air' ? 1e9 : a.y);
         things.sort((a, b) => sortY(a) - sortY(b));

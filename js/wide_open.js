@@ -1546,6 +1546,7 @@ const SPORTS_SPOTS = [
     { name: 'BOCCE', where: 'The Pallino Club', note: 'secret door in Burrowtown (the Wide Open)', x: 210, y: 250, icon: 'bocce' },
     { name: 'SOCCER', where: 'Cogs Stadium', note: 'Clockville, the far corner (NE)', x: 470, y: 180, icon: 'soccer' },
     { name: 'THE CLAW', where: 'Harbor Town arcade', note: 'win prizes! (bring coins)', x: 720, y: 250, icon: 'claw' },
+    { name: 'PONG', where: 'every big town', note: '+ Burrowtown. 15 coins if you win!', x: 590, y: 330, icon: 'pong' },
     { name: 'SNORKELING', where: 'The dive spot', note: 'Harbor Town docks. Ask Coral!', x: 760, y: 410, icon: 'snorkel' },
     { name: '???', where: 'coming soon', note: 'Tilly heard a rumor about a BIG oval ball...', x: 420, y: 420, icon: 'soon' },
 ];
@@ -1553,6 +1554,7 @@ function drawSportsIcon(ctx, kind, x, y, time) {
     if (kind === 'bocce') { circle(ctx, x - 9, y + 2, 8, '#d83a3a'); circle(ctx, x + 9, y + 2, 8, '#2f9a46'); circle(ctx, x, y - 8, 4, '#f8f8f0'); return; }
     if (kind === 'soccer') { circle(ctx, x, y, 13, '#ffffff'); ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 1.2566; ctx.lineTo(x + Math.cos(a) * 5, y + Math.sin(a) * 5); } ctx.fill(); return; }
     if (kind === 'claw') { rrect(ctx, x - 12, y - 14, 24, 28, 4, '#ff6fd8'); ctx.fillStyle = '#9fe0ff'; ctx.fillRect(x - 8, y - 10, 16, 12); ctx.strokeStyle = '#555'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y - 10); ctx.lineTo(x, y - 4); ctx.moveTo(x - 3, y - 1); ctx.lineTo(x, y - 4); ctx.lineTo(x + 3, y - 1); ctx.stroke(); return; }
+    if (kind === 'pong') { rrect(ctx, x - 15, y - 12, 30, 24, 3, '#050805'); ctx.fillStyle = '#7fff7f'; ctx.fillRect(x - 12, y - 6 + Math.sin(time * 3) * 4, 3, 9); ctx.fillRect(x + 9, y - 4 + Math.sin(time * 3 - 0.5) * 4, 3, 9); ctx.fillRect(x + Math.sin(time * 2) * 7 - 1, y - 1, 3, 3); return; }
     if (kind === 'snorkel') { ellipse(ctx, x, y + 4, 16, 6, '#3a8ad0'); rrect(ctx, x - 9, y - 10, 18, 10, 4, '#ffd23f'); ctx.fillStyle = '#9fe0ff'; ctx.fillRect(x - 6, y - 8, 12, 6); ctx.fillStyle = '#ff7b2e'; ctx.fillRect(x + 8, y - 20, 3, 14); return; }
     ctx.save(); ctx.translate(x, y); ctx.rotate(-0.4 + Math.sin(time * 2) * 0.1); ellipse(ctx, 0, 0, 15, 9, '#b0603a'); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(6, 0); ctx.stroke(); ctx.restore();
     outlinedText(ctx, '?', x + 16, y - 10, 16, '#7a5236');
