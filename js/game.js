@@ -109,7 +109,8 @@ const game = {
         if (!s) { this.newGame(); return; }
         this.progress = s;
         // pick up right where you left off (the place AND the spot you were standing on)
-        const r = s.resume;
+        let r = s.resume;
+        if (r && r.area === 'stitches' && !canMeetStitches(s)) r = { area: 'wideopen', entry: 'stitches' };      // (saved in his cave without Jupiter, before that was a rule)
         if (r && AREAS[r.area]) {
             try {
                 this.enterArea(r.area, r.entry || undefined);
@@ -212,6 +213,7 @@ const game = {
 
     enterArea(id, entry) {
         if (this.endingSpot() && !['rooftop', 'crack', 'timecrack', 'past', 'corewalk', 'home'].includes(id)) { this.resumeEnding(); return; }
+        if (id === 'stitches' && !canMeetStitches(this.progress)) { id = 'wideopen'; entry = 'stitches'; }      // no Jupiter, no Stitches
         this.entry = entry || null;
         this.coinGrab = null; this.coinGrabDone = false;
         this.areaId = id;

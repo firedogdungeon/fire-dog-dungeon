@@ -19,13 +19,15 @@
 //  SECRET: he's a GHOST. Your attacks go right through him...
 //  unless you use JUPITER. Her Moonbeam makes him SOLID for a few
 //  seconds (then everybody can hit him), and her sparkles sting him.
-//  (So come back once Jupiter is in your party!)
+//  RULE: you can't even get IN until Jupiter is in your party. The
+//  stitches are magic thread, and only she can undo them.
 //
 //  Beat him: the last stitch pops... and he can TALK again.
 //  He gives you 100 coins he's been sitting on for 99 years.
 // ============================================================
 
 const STITCH_HOLE = [8, 1];          // a little nook at the top of the north-west cave (Wide Open tiles)
+const canMeetStitches = (pr) => pr.done.stitches || pr.party.includes('jupiter');      // no Jupiter? the hole stays sewn shut
 const STITCH_1 = [
     '##########################',
     '##########....############',
@@ -342,6 +344,15 @@ Object.assign(STORY, {
         ['narrator', 'From the other side comes a long, sad, muffled hum. "Mmmmmmmmm..."'],
         ['hero', '...Somebody\'s in there.'],
     ],
+    stitchLocked: [
+        ['hero', '*cuts a stitch* ...Hey. It sewed itself right back up!'],
+        ['lizard', 'That is MAGIC thread. I am not touching it. I have very delicate fingers.'],
+        ['narrator', 'You need a friend who knows MAGIC. Come back when you find one!'],
+    ],
+    stitchOpen: [
+        ['jupiter', 'Ooh, magic thread! Grandpa taught me this one. Okay okay okay... UN-sew!'],
+        ['narrator', 'The stitches wiggle, and wiggle... and slide right out. (It only took her three tries.)'],
+    ],
     stitchMeet: [
         ['narrator', 'A round little cavern. Buttons all over the floor. Loose thread hanging off every wall. And in the middle: a ghost. His mouth is stitched shut.'],
         ['stitchesM', 'Mmf! MMF mmf mm-MMMF!!'],
@@ -354,9 +365,6 @@ Object.assign(STORY, {
     stitchJupiterHint: [
         ['jupiter', '*whispering* You can\'t hit a ghost with a sword. It goes right through. But MAGIC... magic makes them solid.'],
         ['jupiter', 'Let me Moonbeam him. Then you hit him while he\'s solid!'],
-    ],
-    stitchNoMagic: [
-        ['lizard', 'Um. Quick question. How do you punch a GHOST?'],
     ],
     stitchAgain: [
         ['stitchesM', '*cracks his knuckles. Ghost knuckles. It doesn\'t make a sound.* Mmf.'],
@@ -403,11 +411,11 @@ const STITCH_AREA = {
         if (pr.done.stitches) { game.showBanner('STITCHES\' CAVE', 'Buttons, thread... and one VERY chatty ghost.', 2.5); return; }
         game.cinematic = true;
         const lines = pr.seen.stitchMet ? [...STORY.stitchAgain] : [...STORY.stitchMeet];
-        lines.push(...STORY[pr.party.includes('jupiter') ? 'stitchJupiterHint' : 'stitchNoMagic']);
+        lines.push(...STORY.stitchJupiterHint);
         Dialog.start(lines, () => {
             pr.seen.stitchMet = true; game.save();
             game.cinematic = false; game.bossFight = true; game.boss.awake = true; game.checkpoint = 'boss';
-            game.showBanner('STITCHES', pr.party.includes('jupiter') ? 'JUPITER\'s Moonbeam makes him SOLID. Then HIT HIM!' : 'He\'s a ghost... you can\'t hurt him. Not yet.', 4.5);
+            game.showBanner('STITCHES', 'JUPITER\'s Moonbeam makes him SOLID. Then HIT HIM!', 4.5);
         });
     },
 

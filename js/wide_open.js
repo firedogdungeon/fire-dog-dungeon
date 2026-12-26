@@ -988,9 +988,11 @@ const WIDE_AREA = {
         // the SEWN-SHUT hole up in the north-west nook (Stitches...)
         const sh = { x: (STITCH_HOLE[0] + 0.5) * TILE, y: (STITCH_HOLE[1] + 0.8) * TILE };
         if (near(sh, 75)) {
-            game.prompt = { x: sh.x, y: sh.y + 110, text: pr.done.stitches ? 'ENTER = visit Stitches' : 'ENTER = cut the stitches and squeeze in...' };
+            game.prompt = { x: sh.x, y: sh.y + 110, text: pr.done.stitches ? 'ENTER = visit Stitches' : canMeetStitches(pr) ? 'ENTER = undo the stitches and squeeze in...' : 'ENTER = look at the stitches' };
             if (Input.hit('enter')) {
-                if (!pr.seen.stitchDoor) { pr.seen.stitchDoor = true; game.save(); Dialog.start(STORY.stitchDoor, () => { Sound.play('yoink'); game.enterArea('stitches'); }); }
+                const lines = pr.seen.stitchDoor || pr.done.stitches ? [] : [...STORY.stitchDoor];
+                if (!canMeetStitches(pr)) { pr.seen.stitchDoor = true; game.save(); Dialog.start([...lines, ...STORY.stitchLocked]); return; }      // JUPITER has to be in your party
+                if (!pr.seen.stitchOpen && !pr.done.stitches) { pr.seen.stitchDoor = pr.seen.stitchOpen = true; game.save(); Dialog.start([...lines, ...STORY.stitchOpen], () => { Sound.play('yoink'); game.enterArea('stitches'); }); }
                 else { game.save(); game.enterArea('stitches'); }
             }
             return;
